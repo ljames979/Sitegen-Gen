@@ -710,6 +710,62 @@
           <% if (ab.note) { %><p class="sg-ab-note sg-ap-note"><%= ab.note %></p><% } %>
         </div>
         <% if (ab.pic !== false) { %><div class="sg-ap-art"><span class="sg-ap-shape" aria-hidden="true"></span><% abPic(ab.main, 'sg-ap-pic') %></div><% } %>
+      <% } else if (at === 'quotehero') { %>
+        <% const _qc = site.sections.contact || {}, _qTel = String(_qc.phone || '').replace(/[^0-9+]/g, ''),
+             _qStatic = typeof staticExport !== 'undefined' && staticExport, _qNl = typeof netlifyForms !== 'undefined' && netlifyForms,
+             _qForm = firstScreen.formOn(site, _qStatic, _qNl), _qCustom = formsLib.normalize(_qc.form).mode === 'custom',
+             _qRate = ab.rating !== false ? firstScreen.rating(site, typeof googleData !== 'undefined' ? googleData : null) : null,
+             _qArea = ab.label || firstScreen.areaLine(site), _qId = blk.id || ('q' + blk._i), _qSvc = (_mbSvc || []).filter(x => x && x.title),
+             _qBp = typeof basePath !== 'undefined' ? basePath : '', _qPv = typeof preview !== 'undefined' && preview; %>
+        <% if (ab.pic !== false && ab.main.photo) { %><div class="sg-qh-bg" aria-hidden="true"><img src="<%= ab.main.photo %>" alt="" loading="eager" fetchpriority="high" decoding="async"></div><% } %>
+        <div class="sg-qh-words" data-reveal>
+          <% if (_qArea) { %><p class="sg-qh-area"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span><%= _qArea %></span></p><% } %>
+          <% if (blk.heading) { %><h1 class="sg-qh-h"><%- ab.headingHtml %></h1><% } %>
+          <% (ab.text || []).forEach(t => { %><p class="sg-qh-p"><%= t %></p><% }) %>
+          <% if ((ab.check || []).length) { %><ul class="sg-qh-checks" role="list"><% ab.check.forEach(c => { if (!c.words) return; %><li><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7"/></svg><span><%= c.words %></span></li><% }) %></ul><% } %>
+          <% if (_qRate) { %><p class="sg-qh-rate"><span class="sg-qh-stars" aria-hidden="true">★★★★★<span style="width: <%= Math.round(_qRate.value / 5 * 100) %>%">★★★★★</span></span><% if (_qRate.url) { %><a href="<%= _qRate.url %>" target="_blank" rel="noopener"><%= firstScreen.ratingWords(_qRate) %></a><% } else { %><span><%= firstScreen.ratingWords(_qRate) %></span><% } %></p><% } else if (_pv && ab.rating !== false) { %><p class="sg-qh-rate sg-qh-pvnote"><em>Only you see this: your star rating shows here once the Reviews section is linked to Google, or has 3 or more reviews with stars.</em></p><% } %>
+          <% if (ab.button || _qTel) { %><div class="sg-qh-btns">
+            <% if (ab.button) { %><a class="sg-qh-btn" href="<%= ab.button.url %>"<%- /^https?:/i.test(ab.button.url) ? ' target="_blank" rel="noopener"' : '' %>><%= ab.button.text %></a><% } %>
+            <% if (_qTel) { %><a class="sg-qh-btn sg-qh-call" href="tel:<%= _qTel %>"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>Call <%= _qc.phone %></a><% } %>
+          </div><% } %>
+        </div>
+        <div class="sg-qh-card" id="quote" data-reveal>
+          <h2 class="sg-qh-fh"><%= ab.formhead || 'Request a quote' %></h2>
+          <% if (_qForm && _qCustom) { %>
+            <%- include('_quote-form', { site, basePath: _qBp, preview: _qPv, services: _mbSvc || [], selected: '', compact: true, netlifyForms: _qNl }) %>
+          <% } else if (_qForm) { %>
+            <form method="POST" action="<%= _qNl ? 'thank-you.html' : _qBp + '/contact' %>" enctype="multipart/form-data" class="sg-qh-form" <%- _qNl ? 'name="contact" data-netlify="true" netlify-honeypot="website"' : '' %> <%= _qPv ? 'onsubmit="return false;"' : '' %>>
+              <% if (_qNl) { %><input type="hidden" name="form-name" value="contact"><% } %>
+              <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <label for="qn-<%= _qId %>">Name</label>
+              <input id="qn-<%= _qId %>" type="text" name="name" autocomplete="name" maxlength="100" required>
+              <label for="qp-<%= _qId %>">Phone</label>
+              <input id="qp-<%= _qId %>" type="tel" name="phone" autocomplete="tel" maxlength="40" required>
+              <% if (_qSvc.length) { %>
+                <label for="qs-<%= _qId %>">What do you need?</label>
+                <select id="qs-<%= _qId %>" name="service"><option value="">Choose one</option><% _qSvc.forEach(sv => { %><option value="<%= sv.title %>"><%= sv.title %></option><% }) %></select>
+              <% } else { %>
+                <label for="qm-<%= _qId %>">What do you need?</label>
+                <input id="qm-<%= _qId %>" type="text" name="message" maxlength="300">
+              <% } %>
+              <button type="submit" class="sg-qh-send"><%= ab.send || 'Request a quote' %></button>
+            </form>
+          <% } else if (_qTel || _qc.email) { %>
+            <p class="sg-qh-ways">
+              <% if (_qTel) { %><a class="sg-qh-send" href="tel:<%= _qTel %>">Call <%= _qc.phone %></a><% } %>
+              <% if (_qc.email) { %><a class="sg-qh-mail" href="mailto:<%= _qc.email %>"><%= _qc.email %></a><% } %>
+            </p>
+          <% } else if (_pv) { %>
+            <p class="sg-qh-pvnote"><em>Only you see this: turn on "Take messages" in the Contact section, or add a phone or email, and they show here.</em></p>
+          <% } %>
+          <% if (ab.formnote) { %><p class="sg-qh-note"><%= ab.formnote %></p><% } %>
+        </div>
+      <% } else if (at === 'proofbar') { %>
+        <% const _pf = firstScreen.proof(site, ab, typeof googleData !== 'undefined' ? googleData : null); %>
+        <% if (_pf.rating || _pf.items.length) { %><ul class="sg-pb-list" role="list">
+          <% if (_pf.rating) { %><li class="sg-pb-rate"><span class="sg-qh-stars" aria-hidden="true">★★★★★<span style="width: <%= Math.round(_pf.rating.value / 5 * 100) %>%">★★★★★</span></span><% if (_pf.rating.url) { %><a href="<%= _pf.rating.url %>" target="_blank" rel="noopener"><%= _pf.ratingText %></a><% } else { %><span><%= _pf.ratingText %></span><% } %></li><% } %>
+          <% _pf.items.forEach(w => { %><li><span class="sg-pb-dot" aria-hidden="true"></span><span><%= w %></span></li><% }) %>
+        </ul><% } else if (_pv) { %><p class="sg-pb-empty"><em>Only you see this: add your own facts in this block, or fill in the Trust section (numbers, badges, towns), and they show here.</em></p><% } %>
       <% } else if (at === 'spotcards') { %>
         <% if (ab.label || blk.heading || (ab.text || []).length) { %><div class="sg-sp-head"><% abWords('ht') %></div><% } %>
         <% if (ab.item.length) { %><ul class="sg-sp-grid" role="list">
