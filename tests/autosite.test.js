@@ -77,11 +77,14 @@ test('plan: industry blocks filled from the site, laid out as a Blocks home page
     const p = auto.plan(s, { industryId: id, label: 'Label', gallery });
     assert.ok(p.blocks.length >= 2, id);
     const types = p.blocks.map(b => b.type);
-    assert.deepEqual(types.filter(t => auto.PICKS[auto.groupOf(id)].includes(t) || t === 'aboutstory').length, types.length, id + ' ' + types);
+    assert.deepEqual(types.filter(t => auto.PICKS[auto.groupOf(id)].includes(t) || ['aboutstory', 'quotehero', 'proofbar'].includes(t)).length, types.length, id + ' ' + types);
     // every block has an id, is on the home page, and is in the Mix list exactly once
     for (const b of s.sections.blocks.items) assert.match(b.id, /^b[a-z0-9]{7}$/);
     for (const b of p.blocks) assert.equal(p.mix.filter(m => m.k === 'blk' && m.v === b.id).length, 1, id);
-    assert.equal(p.mix[0].f, 'hero');
+    // service trades open with the quote-form page top in the hero's place; the others keep the hero
+    const top = s.sections.blocks.items.find(b => b.type === 'quotehero');
+    if (auto.QUOTE_TOP[auto.groupOf(id)]) { assert.ok(top, id); assert.equal(p.mix[0].v, top.id, id); assert.ok(!p.mix.some(m => m.f === 'hero'), id); }
+    else { assert.ok(!top, id); assert.equal(p.mix[0].f, 'hero', id); }
     assert.equal(p.mix[p.mix.length - 1].v, p.blocks[p.blocks.length - 1].id, 'the contact block closes the page');
     assert.ok(!p.mix.some(m => m.f === 'about'), 'the new About block takes the About spot');
     assert.deepEqual(mixPage.clean(p.mix), p.mix);

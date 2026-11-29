@@ -26,6 +26,7 @@ const shapeForm = require('./shapeform');
 const roundPhoto = require('./roundphoto');
 const photoPairs = require('./photopairs');
 const offsetPhoto = require('./offsetphoto');
+const firstScreen = require('./firstscreen');
 const { TEMPLATES, GENERIC_TEMPLATE } = require('./templates');
 
 // ---- 1. industry ----
@@ -237,6 +238,39 @@ const PICKS = {
 const SOCIAL_PICK = { pets: 'socialfeed', beauty: 'socialfeed', food: 'socialfeed', events: 'socialfeed' };   // others: socialphoto
 const GROUP_NAMES = { pets: 'Pets', trades: 'Home services and trades', beauty: 'Beauty, wellness and fitness', food: 'Food and flowers', pro: 'Offices and clinics', care: 'Care and learning', events: 'Events and photos', generic: 'General' };
 
+// Page order per trade (Leo, 2026-11-29: "pick an order and start building", after the layout research). Rival templates
+// and local-business agencies sell one proven order: proof and services first, then the work, reviews, the area and a
+// way to reach you. Each slot still gets its own look; this only fixes the order of the home page's sections.
+const RECIPES = {
+  trades: ['hero', 'services', 'why', 'gallery', 'testimonials', 'about', 'stats', 'pricing', 'areas', 'faq', 'cta', 'contact'],
+  pets: ['hero', 'services', 'pricing', 'about', 'gallery', 'testimonials', 'why', 'stats', 'faq', 'areas', 'cta', 'contact'],
+  beauty: ['hero', 'services', 'pricing', 'about', 'gallery', 'testimonials', 'why', 'stats', 'faq', 'areas', 'cta', 'contact'],
+  care: ['hero', 'services', 'about', 'why', 'testimonials', 'pricing', 'gallery', 'stats', 'faq', 'areas', 'cta', 'contact'],
+  food: ['hero', 'about', 'services', 'gallery', 'pricing', 'testimonials', 'why', 'stats', 'faq', 'areas', 'cta', 'contact'],
+  events: ['hero', 'about', 'gallery', 'services', 'pricing', 'testimonials', 'why', 'stats', 'faq', 'areas', 'cta', 'contact'],
+  pro: ['hero', 'services', 'about', 'why', 'testimonials', 'stats', 'pricing', 'faq', 'areas', 'gallery', 'cta', 'contact']
+};
+RECIPES.generic = RECIPES.trades;
+// groups whose home page opens with the page top that holds a short quote form; the words on its form card
+const QUOTE_TOP = { trades: 'Request a quote', pets: 'Request an appointment', care: 'Ask us a question', pro: 'Request a consultation', generic: 'Request a quote' };
+
+// Put the sections in the trade's order. A content block stays right after the section it followed; sections the
+// recipe doesn't name (banner, logos, bento) stay after their neighbour too.
+// the first of the brand colors that stands out on the dark shade (3:1 or better), else amber
+function btnOn(shade, list) {
+  const contrast = require('./contrast');
+  return list.find(c => /^#[0-9a-f]{6}$/i.test(c || '') && contrast.ratio(c, shade) >= 3) || '#f59e0b';
+}
+function arrange(list, group) {
+  const order = RECIPES[group] || RECIPES.generic;
+  let last = -1;
+  return list.map((m, i) => {
+    let r;
+    if (m.k !== 'blk' && order.includes(m.f)) { r = order.indexOf(m.f); last = r; } else r = last + 0.5;
+    return { m, r, i };
+  }).sort((a, b) => a.r - b.r || a.i - b.i).map(x => x.m);
+}
+
 // a lighter or darker shade of a color (amount > 0 mixes in white, < 0 black)
 function mix(hex, amount) {
   const c = hexRgb(hex), t = amount > 0 ? 255 : 0, a = Math.abs(amount);
@@ -331,6 +365,21 @@ function makeBlock(type, ctx) {
       return { ...base, heading: 'Get in touch', imageUrl: photo(), side: 'left',
         body: lines([c.phone ? `text: Call ${flat(c.phone, 40)} or send us a message.` : 'text: Send us a message and we will get back to you.', `color: ${P}`, `accent: ${mix(A, 0.35)}`, `panel: ${mix(P, 0.75)}`, `bg: ${mix(P, 0.94)}`]) };
     }
+    case 'quotehero': {   // the page top with the short quote form: the service and the town as the heading
+      const c = s.contact || {};
+      if (c.acceptSubmissions === false && !c.phone) return null;
+      const svc = ctx.label && ctx.label !== 'About us' ? ctx.label : ((services[0] && services[0].title) || '');
+      const sub = (s.hero && s.hero.subheadline) || '';
+      const line = sub && !/compelling tagline goes here/i.test(sub) ? sub : (sentences(about, 1)[0] || '');
+      const checks = (trust.badges || []).map(b => flat(b, 60)).filter(Boolean).slice(0, 3);
+      return { ...base, heading: svc && ctx.city ? `${flat(svc, 60)} in [${flat(ctx.city, 50)}]` : flat(svc || name, 110), imageUrl: (s.hero && s.hero.imageUrl) || photo(), side: 'right',
+        body: lines([line ? `text: ${flat(line, 300)}` : '', ...checks.map(w => `check: ${w}`), ctx.formHead && ctx.formHead !== 'Request a quote' ? `formhead: ${ctx.formHead}` : '', `color: ${btnOn(mix(P, -0.6), [A, P, mix(A, 0.35), mix(P, 0.4)])}`, `shade: ${mix(P, -0.6)}`]) };
+    }
+    case 'proofbar': {   // only when the site already holds two or more real facts
+      const p = firstScreen.proof({ sections: s }, { auto: true, fact: [] }, null);
+      if (p.items.length + (p.rating ? 1 : 0) < 2) return null;
+      return { ...base, body: lines([`band: ${mix(P, -0.45)}`]) };
+    }
     case 'socialfeed': {
       const ig = ((s.contact || {}).social || {}).instagram || '';
       const handle = (ig.match(/instagram\.com\/([A-Za-z0-9._]{1,30})/i) || [])[1];
@@ -356,7 +405,7 @@ function plan(site, opts) {
   const photo = () => (gallery.length ? gallery[(gi++) % gallery.length] : '');
   const social = (s.contact && s.contact.social) || {};
   const ctx = { name: site.name, sections: s, colors: o.colors || { primary: theme.primaryColor, accent: theme.accentColor }, photo, gallery,
-    cta: flat((s.hero && s.hero.ctaText) || 'Contact Us', 40), label: flat(o.label || 'About us', 60), city: flat((s.meta && s.meta.city) || '', 60) };
+    cta: flat((s.hero && s.hero.ctaText) || 'Contact Us', 40), label: flat(o.label || 'About us', 60), city: flat((s.meta && s.meta.city) || '', 60), formHead: QUOTE_TOP[group] || '' };
   const [aboutType, serviceType, closeType] = PICKS[group];
   const items = (s.blocks && Array.isArray(s.blocks.items)) ? s.blocks.items : [];
   const taken = new Set(items.map(b => b.id).filter(Boolean));
@@ -365,8 +414,11 @@ function plan(site, opts) {
   const aboutBlk = add(aboutType), serviceBlk = add(serviceType);
   const socialBlk = (social.instagram || social.facebook) ? add(social.instagram && SOCIAL_PICK[group] ? 'socialfeed' : 'socialphoto') : null;
   const closeBlk = add(closeType);
+  const lay0 = theme.homeLayout, ownHome = lay0 !== 'atelier' && lay0 !== 'stylelib';
+  const topBlk = ownHome && QUOTE_TOP[group] ? add('quotehero') : null;
+  const proofBlk = ownHome ? add('proofbar') : null;
   s.blocks = { ...(s.blocks || {}), items };
-  const added = [aboutBlk, serviceBlk, socialBlk, closeBlk].filter(Boolean);
+  const added = [topBlk, proofBlk, aboutBlk, serviceBlk, socialBlk, closeBlk].filter(Boolean);
 
   let mix = null;
   const lay = theme.homeLayout;
@@ -386,8 +438,12 @@ function plan(site, opts) {
     }
     if (!servicesSeen) out.splice(Math.min(out.length, aboutPlaced ? 2 : 1), 0, ...blk(serviceBlk), ...own);
     if (socialBlk && !out.some(m => m.k === 'blk' && m.v === socialBlk.id)) out.push(...blk(socialBlk));
-    out.push(...blk(closeBlk));
-    mix = mixPage.clean(out);
+    const page = arrange(out, group);
+    // the quote-form page top takes the hero's place; the proof bar sits right under the page top
+    if (topBlk) { const h = page.findIndex(m => m.f === 'hero'); if (h >= 0) page.splice(h, 1, ...blk(topBlk)); else page.unshift(...blk(topBlk)); }
+    if (proofBlk) page.splice(1, 0, ...blk(proofBlk));
+    page.push(...blk(closeBlk));
+    mix = mixPage.clean(page);
   }
   const decor = (mix && o.decor !== false) ? addDecor(group, s, mix, ctx.colors, { about: aboutBlk, service: serviceBlk, close: closeBlk }) : [];
   if (decor.length) mix = mixPage.clean(mix);
@@ -438,4 +494,4 @@ function recolor(items, ids, from, to) {
   }
 }
 
-module.exports = { DECOR, recolorDecor, EXTRA, detect, aiDetect, wordRe, PALETTES, matchPalette, deltaE, logoColors, GROUP_OF, PICKS, groupOf, plan, makeBlock, mix, recolor, industryFits };
+module.exports = { RECIPES, QUOTE_TOP, arrange, DECOR, recolorDecor, EXTRA, detect, aiDetect, wordRe, PALETTES, matchPalette, deltaE, logoColors, GROUP_OF, PICKS, groupOf, plan, makeBlock, mix, recolor, industryFits };

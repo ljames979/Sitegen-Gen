@@ -6029,7 +6029,7 @@ test('Content blocks in Page sections and on the Blocks screen: fixed ids, own e
   // the add-a-block picker: every design as a card, in its group
   assert.match(editor, /<div class="blkpick-group" data-group="words"[\s\S]*?data-newblock="steps"/);
   // every design is one card, except the Decorative card: one card per card style (6), and its Invitation Reveal card
-  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 72);
+  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 74);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="(royal|minimal|deco|stamp|ribbon|glass)" data-find/g) || []).length, 6);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="royal" data-dcreveal="envelope"/g) || []).length, 1);
   const order = `hero,blk:${ids[1]},about,services,testimonials,whyChoose,gallery,faq,blog,extraPages,hours,contact,blk:${ids[0]}`;
@@ -7277,4 +7277,41 @@ test('Generate a site: AI writes the words of the added blocks and section headi
   assert.match(frame, /ZZ fresh words/);
   assert.doesNotMatch(frame, /We answer the phone 24\/7/);   // an AI piece with a claim they never made is not used
   assert.doesNotMatch(frame, /sg-hl">Confirm with client/);  // headings never carry the note (brackets mean highlight)
+});
+
+test('first screen blocks: quote-form page top (h1, area, checks, real rating, short form, Call) and proof bar from real facts', async () => {
+  const c = makeClient();
+  const { siteId, editPath } = await basicSite(c, 'firstscreen@example.com', 'Drip Fix', {});
+  const common = { name: 'Drip Fix', hero_headline: 'Hello', services_heading: 'Services', service_title: ['Leak repair', 'Drain cleaning'], service_description: ['Fast', 'Clean'], service_detail: ['', ''],
+    contact_heading: 'Contact', contact_email: 'owner@biz.test', contact_phone: '(407) 555-0100', contact_acceptSubmissions: '1', meta_city: 'Kissimmee, FL',
+    trust_badges: 'Licensed & Insured', trust_stat_value: ['12'], trust_stat_label: ['Years in business'], trust_serviceAreas: 'Kissimmee, St. Cloud',
+    testimonials_heading: 'Reviews', testimonial_quote: ['Great', 'Quick', 'Kind'], testimonial_author: ['A', 'B', 'C'], testimonial_rating: ['5', '5', '4'], testimonial_date: ['', '', ''] };
+  const blocks = { block_type: ['quotehero', 'proofbar'], block_heading: ['Plumbing in [Kissimmee]', ''],
+    block_body: ['text: Same team, fair prices.\ncheck: Free estimates\ncheck: Upfront prices\nformnote: We reply within one business day', 'fact: Family owned'],
+    block_image: ['/uploads/van.jpg', ''], block_side: ['right', ''], block_buttonText: ['', ''], block_buttonUrl: ['', ''],
+    block_edge: ['none', 'none'], block_bg: ['none', 'none'], block_place: ['bottom', 'bottom'], block_page: ['home', 'home'] };
+  await c.post(editPath, { ...common, ...blocks });
+  const html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.match(html, /class="blk blk-tops blk-quotehero blk-bg-none"/);
+  assert.match(html, /<div class="sg-qh-bg" aria-hidden="true"><img src="\/uploads\/van\.jpg" alt="" loading="eager"/, 'the page top photo is never lazy');
+  assert.match(html, /<p class="sg-qh-area">[\s\S]*?<span>Serving Kissimmee and St\. Cloud<\/span><\/p>/, 'the area falls back to the Trust towns');
+  assert.match(html, /<h1 class="sg-qh-h">Plumbing in <em class="sg-hl">Kissimmee<\/em><\/h1>/);
+  assert.match(html, /<li><svg[^>]*>[\s\S]*?<\/svg><span>Free estimates<\/span><\/li>/);
+  assert.match(html, /<span>4\.7 from 3 reviews<\/span>/, 'the rating comes from the three reviews with stars');
+  assert.match(html, /<a class="sg-qh-btn sg-qh-call" href="tel:4075550100">/);
+  assert.match(html, /<h2 class="sg-qh-fh">Request a quote<\/h2>/);
+  assert.match(html, /<form method="POST" action="[^"]*\/contact"[^>]*class="sg-qh-form"/);
+  assert.match(html, /name="phone" autocomplete="tel"/); assert.match(html, /<option value="Drain cleaning">Drain cleaning<\/option>/);
+  assert.match(html, /<p class="sg-qh-note">We reply within one business day<\/p>/);
+  assert.match(html, /class="blk blk-words blk-proofbar blk-bg-none"/);
+  assert.match(html, /<ul class="sg-pb-list" role="list">[\s\S]*?4\.7 from 3 reviews[\s\S]*?<span>Family owned<\/span>[\s\S]*?<span>12 years in business<\/span>[\s\S]*?<span>Licensed &amp; Insured<\/span>/);
+  assert.equal((html.match(/<h1[\s>]/g) || []).length >= 1, true);
+  // no messages, no rating -> Call and email in the card; switch off -> only own facts
+  await c.post(editPath, { ...common, contact_acceptSubmissions: '', testimonial_rating: ['5', '', ''], ...blocks,
+    block_body: ['rating: off', 'fact: Family owned\nauto: off'] });
+  const h2 = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.doesNotMatch(h2, /class="sg-qh-form"/); assert.match(h2, /<a class="sg-qh-send" href="tel:4075550100">Call \(407\) 555-0100<\/a>/);
+  assert.doesNotMatch(h2, /sg-qh-rate/); assert.doesNotMatch(h2, /years in business<\/span>/);
+  const editor = await (await c.get(editPath)).text();
+  assert.match(editor, /data-newblock="quotehero"/); assert.match(editor, /<template id="tpl-block-proofbar">/);
 });

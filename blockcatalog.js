@@ -18,6 +18,7 @@ const GROUPS = [
 
 // [type, group, one-line description]; the short name comes from mixpage's BLOCK_KINDS
 const LIST = [
+  ['quotehero', 'tops', aboutBlocks.SPECS.quotehero.desc],
   ['apphero', 'tops', aboutBlocks.SPECS.apphero.desc],
   ['herocard', 'tops', 'Big title, a picture or video reel, and a bar along the bottom'],
   ['mosaic', 'tops', 'Huge title over six stepped photos that can take turns, optional menu bar'],
@@ -55,6 +56,7 @@ const LIST = [
   ['tipcards', 'words', aboutBlocks.SPECS.tipcards.desc],
   ['spotcards', 'words', aboutBlocks.SPECS.spotcards.desc],
   ['compare', 'words', aboutBlocks.SPECS.compare.desc],
+  ['proofbar', 'words', aboutBlocks.SPECS.proofbar.desc],
   ['decocard', 'words', 'Your words framed in a card like a business card or an invitation: royal, minimal, art deco, stamp, ribbon or frosted glass'],
   ['crossband', 'tops', 'A tall photo and a colored card with a checklist, over a color band'],
   ['advice', 'tops', 'A big photo, a heading, and points that each have a small round photo'],
@@ -127,6 +129,8 @@ const PICS = {
   numcards: aboutBlocks.SPECS.numcards.pic,
   tipcards: aboutBlocks.SPECS.tipcards.pic,
   apphero: aboutBlocks.SPECS.apphero.pic,
+  quotehero: aboutBlocks.SPECS.quotehero.pic,
+  proofbar: aboutBlocks.SPECS.proofbar.pic,
   spotcards: aboutBlocks.SPECS.spotcards.pic,
   compare: aboutBlocks.SPECS.compare.pic,
   advice: 'p 2 3 26 34; T 32 6 22; o 35 16 3; t 40 15 16; o 35 24 3; t 40 23 14; o 35 32 3; t 40 31 16',
