@@ -843,6 +843,78 @@
           <% if (ab.fine) { %><p class="sg-gu-fine"><%= ab.fine %></p><% } %>
           <% abWords('b') %>
         </div>
+      <% } else if (at === 'menutabs') { %>
+        <% const _mt = localBlocks.menuTabs(ab.dish), _mtId = 'mt' + (blk.id || blk._i), _mtWays = [['order', 'Order online'], ['reserve', 'Reserve a table'], ['gift', 'Gift cards']].filter(w => ab[w[0]]); %>
+        <% if (ab.label || blk.heading || (ab.text || []).length) { %><div class="sg-mt-head"><% abWords('h') %><% (ab.text || []).forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %></div><% } %>
+        <% if (_mtWays.length) { %><p class="sg-mt-ways"><% _mtWays.forEach(([k, w], i) => { %><a class="sg-mt-way<%= i ? ' sg-mt-way2' : '' %>" href="<%= ab[k] %>" target="_blank" rel="noopener"><%= w %></a><% }) %></p><% } %>
+        <% if (_mt.length) { %><div class="sg-mt-card" data-reveal>
+          <% if (_mt.length > 1) { %><div class="sg-mt-tabs" role="tablist" aria-label="Menu" hidden><% _mt.forEach((t, i) => { %><button type="button" role="tab" id="<%= _mtId %>-t<%= i %>" aria-controls="<%= _mtId %>-p<%= i %>" aria-selected="<%= i === 0 ? 'true' : 'false' %>"<%- i ? ' tabindex="-1"' : '' %>><%= t.name %></button><% }) %></div><% } %>
+          <% _mt.forEach((t, i) => { %><section class="sg-mt-panel" id="<%= _mtId %>-p<%= i %>"<%- _mt.length > 1 ? ' role="tabpanel" aria-labelledby="' + _mtId + '-t' + i + '"' : '' %>>
+            <% if (_mt.length > 1) { %><h3 class="sg-mt-pt"><%= t.name %></h3><% } %>
+            <ul class="sg-mt-list" role="list"><% t.dishes.forEach(d => { %><li>
+              <p class="sg-mt-line"><span class="sg-mt-name"><%= d.name %></span><span class="sg-mt-dots" aria-hidden="true"></span><% if (d.price) { %><span class="sg-mt-price"><%= d.price %></span><% } %></p>
+              <% if (d.words || d.tag) { %><p class="sg-mt-words"><% if (d.tag) { %><span class="sg-mt-tag"><%= d.tag %></span> <% } %><%= d.words %></p><% } %>
+            </li><% }) %></ul>
+          </section><% }) %>
+          <% if (ab.note) { %><p class="sg-mt-note"><%= ab.note %></p><% } %>
+        </div>
+        <% if (_mt.length > 1) { %><script>(function () {
+          if (window.__sgMenuTabs) return; window.__sgMenuTabs = 1;
+          function pick(list, i, focus) { var tabs = list.querySelectorAll('[role=tab]'); tabs.forEach(function (b, j) { var on = i === j, p = document.getElementById(b.getAttribute('aria-controls')); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; if (p) p.hidden = !on; }); if (focus) tabs[i].focus(); }
+          function init() { document.querySelectorAll('.sg-mt-tabs').forEach(function (list) {
+            if (list.__on) return; list.__on = 1; list.hidden = false; list.closest('.sg-mt-card').classList.add('sg-mt-js'); pick(list, 0);
+            var tabs = Array.prototype.slice.call(list.querySelectorAll('[role=tab]'));
+            tabs.forEach(function (b, i) { b.addEventListener('click', function () { pick(list, i); }); });
+            list.addEventListener('keydown', function (e) { var i = tabs.indexOf(document.activeElement); if (i < 0) return; var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null; if (n === null) return; e.preventDefault(); pick(list, (n + tabs.length) % tabs.length, true); });
+          }); }
+          if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+        })();</script><% } %>
+        <% } else if (_pv) { %><p class="sg-mt-head"><em>Only you see this: add your dishes below.</em></p><% } %>
+      <% } else if (at === 'pricelist') { %>
+        <% const _pl = localBlocks.priceRows(site, ab.row, typeof basePath !== 'undefined' ? basePath : ''); %>
+        <% if (ab.label || blk.heading || (ab.text || []).length) { %><div class="sg-pl-head"><% abWords('h') %><% (ab.text || []).forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %></div><% } %>
+        <% if (_pl.length) { %><div class="sg-pl-card" data-reveal><ul class="sg-pl-list" role="list">
+          <% _pl.forEach(r => { %><li class="sg-pl-row">
+            <div class="sg-pl-what"><p class="sg-pl-name"><%= r.name %></p><% if (r.words || r.time) { %><p class="sg-pl-words"><% if (r.time) { %><span class="sg-pl-time"><%= r.time %></span><% } %><%= r.words %></p><% } %></div>
+            <% if (r.price) { %><p class="sg-pl-price"><%= r.price %></p><% } %>
+            <% if (r.href) { %><a class="sg-pl-btn" href="<%= r.href %>" aria-label="<%= (ab.book || 'Book') + ': ' + r.name %>"><%= ab.book || 'Book' %></a><% } else { %><span class="sg-pl-nobtn" aria-hidden="true"></span><% } %>
+          </li><% }) %>
+        </ul><% if (ab.note) { %><p class="sg-pl-note"><%= ab.note %></p><% } %></div>
+        <% } else if (_pv) { %><p class="sg-pl-head"><em>Only you see this: add your services and prices below.</em></p><% } %>
+        <% if (ab.button) { %><div class="sg-pl-head"><% abWords('b') %></div><% } %>
+      <% } else if (at === 'areamap') { %>
+        <% const _am = localBlocks.areaMap(site, ab, typeof basePath !== 'undefined' ? basePath : '', typeof areas !== 'undefined' ? areas : []); %>
+        <div class="sg-am-art">
+          <% if (_am.base) { %><svg class="sg-am-map" viewBox="-70 -10 <%= _am.w + 140 %> <%= _am.h + 20 %>" aria-hidden="true" focusable="false">
+            <path class="sg-am-land" d="M70 120C95 52 190 30 275 38c80 8 120-14 190 6 78 22 118 84 112 158-6 70 30 112-8 160-40 50-130 40-205 44-86 5-120 18-190-6-72-25-138-46-152-122-12-62 22-92 48-158z"/>
+            <ellipse class="sg-am-reach" cx="<%= _am.base.x %>" cy="<%= _am.base.y %>" rx="<%= _am.towns.length > 6 ? 258 : 186 %>" ry="<%= _am.towns.length > 6 ? 184 : 140 %>"/>
+            <% _am.towns.forEach(t => { %><path class="sg-am-road" d="M<%= _am.base.x %> <%= _am.base.y %> Q<%= Math.round((_am.base.x + t.x) / 2 + (t.y - _am.base.y) * .18) %> <%= Math.round((_am.base.y + t.y) / 2 - (t.x - _am.base.x) * .18) %> <%= t.x %> <%= t.y %>"/><% }) %>
+            <% _am.towns.forEach(t => { %><g class="sg-am-town"><circle cx="<%= t.x %>" cy="<%= t.y %>" r="7"/><text x="<%= t.x + (t.anchor === 'start' ? 12 : t.anchor === 'end' ? -12 : 0) %>" y="<%= t.y + (t.anchor === 'middle' ? (t.below ? 24 : -14) : 5) %>" text-anchor="<%= t.anchor %>"><%= t.name %></text></g><% }) %>
+            <g class="sg-am-home"><circle cx="<%= _am.base.x %>" cy="<%= _am.base.y %>" r="20"/><path d="M<%= _am.base.x - 9 %> <%= _am.base.y + 1 %>l9-8 9 8v8h-6v-5h-6v5h-6z"/><text x="<%= _am.base.x %>" y="<%= _am.base.y + 46 %>" text-anchor="middle"><%= _am.base.name %></text></g>
+          </svg><% } %>
+        </div>
+        <div class="sg-am-words" data-reveal>
+          <% abWords('h') %><% (ab.text || []).forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %>
+          <% if (ab.reach) { %><p class="sg-am-reachw"><%= ab.reach %><%= _am.base ? ' of ' + _am.base.name : '' %></p><% } %>
+          <% if (_am.base) { %><ul class="sg-am-list" role="list"><% [_am.base].concat(_am.towns).forEach(t => { %><li><% if (t.href) { %><a href="<%= t.href %>"><%= t.name %></a><% } else { %><span><%= t.name %></span><% } %></li><% }) %></ul>
+          <% } else if (_pv) { %><p class="sg-ab-p"><em>Only you see this: add your towns below, or in the Trust section.</em></p><% } %>
+          <p class="sg-am-draw">A drawing of the towns we serve, not to scale.</p>
+          <% abWords('b') %>
+        </div>
+      <% } else if (at === 'emailband') { %>
+        <% const _ebStatic = typeof staticExport !== 'undefined' && staticExport, _ebNl = typeof netlifyForms !== 'undefined' && netlifyForms, _ebOn = firstScreen.formOn(site, _ebStatic, _ebNl), _ebId = 'eb' + (blk.id || blk._i), _ebBp = typeof basePath !== 'undefined' ? basePath : ''; %>
+        <div class="sg-eb-words"><% abWords('h') %><% (ab.text || []).forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %></div>
+        <div class="sg-eb-side">
+          <% if (_ebOn) { %><form method="POST" action="<%= _ebNl ? 'thank-you.html' : _ebBp + '/contact' %>" enctype="multipart/form-data" class="sg-eb-form<%= ab.short === false ? ' sg-eb-two' : '' %>" <%- _ebNl ? 'name="contact" data-netlify="true" netlify-honeypot="website"' : '' %> <%= _pv ? 'onsubmit="return false;"' : '' %>>
+            <% if (_ebNl) { %><input type="hidden" name="form-name" value="contact"><input type="hidden" name="message" value="Please add me to the email list."><% } %>
+            <input type="hidden" name="sg_list" value="1">
+            <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <% if (ab.short === false) { %><label class="sg-eb-lab" for="<%= _ebId %>-n">First name</label><input id="<%= _ebId %>-n" type="text" name="name" autocomplete="given-name" maxlength="100" placeholder="First name"><% } %>
+            <label class="sg-eb-lab" for="<%= _ebId %>-e">Email</label><input id="<%= _ebId %>-e" type="email" name="email" autocomplete="email" maxlength="254" required placeholder="you@example.com">
+            <button type="submit" class="sg-eb-btn"><%= ab.send || 'Join' %></button>
+          </form><% } else if (_pv) { %><p class="sg-eb-note"><em>Only you see this: turn on "Take messages" in the Contact section and the email box shows here.</em></p><% } %>
+          <% if (ab.note && _ebOn) { %><p class="sg-eb-note"><%= ab.note %></p><% } %>
+        </div>
       <% } else if (at === 'spotcards') { %>
         <% if (ab.label || blk.heading || (ab.text || []).length) { %><div class="sg-sp-head"><% abWords('ht') %></div><% } %>
         <% if (ab.item.length) { %><ul class="sg-sp-grid" role="list">

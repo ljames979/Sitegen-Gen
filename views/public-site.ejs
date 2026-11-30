@@ -1467,8 +1467,11 @@
     // links like /contact?service=Roof%20Repair preselect that service in the quote form
     (function () {
       const want = new URLSearchParams(location.search).get('service');
+      if (!want) return;
+      // the booking page: the same service ticked (the price list's Book buttons link here)
+      for (const r of document.querySelectorAll('input[type=radio][name=service]')) if (r.value === want) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
       const sel = document.querySelector('select[name=service]');
-      if (!want || !sel) return;
+      if (!sel) return;
       for (const o of sel.options) if (o.value === want) sel.value = want;
     })();
 

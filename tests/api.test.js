@@ -6029,7 +6029,7 @@ test('Content blocks in Page sections and on the Blocks screen: fixed ids, own e
   // the add-a-block picker: every design as a card, in its group
   assert.match(editor, /<div class="blkpick-group" data-group="words"[\s\S]*?data-newblock="steps"/);
   // every design is one card, except the Decorative card: one card per card style (6), and its Invitation Reveal card
-  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 78);
+  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 82);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="(royal|minimal|deco|stamp|ribbon|glass)" data-find/g) || []).length, 6);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="royal" data-dcreveal="envelope"/g) || []).length, 1);
   const order = `hero,blk:${ids[1]},about,services,testimonials,whyChoose,gallery,faq,blog,extraPages,hours,contact,blk:${ids[0]}`;
@@ -7363,4 +7363,55 @@ test('proof and offer blocks: at a glance, offers with end dates, recent jobs, g
   const editor = await (await c.get(editPath)).text();
   assert.match(editor, /name="ann_urgent" value="1" checked/);
   ['glance', 'offers', 'jobs', 'guarantee'].forEach(t => assert.match(editor, new RegExp(`data-newblock="${t}"`)));
+});
+
+test('menu with tabs, price list you can book, drawn area map and the email list band', async () => {
+  const Database = require('better-sqlite3');
+  const c = makeClient();
+  const { siteId, editPath } = await basicSite(c, 'localblocks@example.com', 'Wag Inn', {});
+  const common = { name: 'Wag Inn', hero_headline: 'Hello', services_heading: 'Services', service_title: ['Nail trim'], service_description: ['Quick'], service_detail: [''],
+    contact_heading: 'Contact', contact_email: 'owner@wag.test', contact_phone: '407-555-0100', contact_acceptSubmissions: '1',
+    trust_serviceAreas: 'Kissimmee, St. Cloud', area_name: ['St. Cloud'], area_text: ['We groom in St. Cloud.'],
+    bk_enabled: '1', bk_service_name: ['Full groom'], bk_service_minutes: ['90'],
+    layout_order: 'hero,about,services,testimonials,whyChoose,gallery,faq,blog,extraPages,hours,contact' };
+  const blocks = { block_type: ['menutabs', 'pricelist', 'areamap', 'emailband'], block_heading: ['Treats menu', 'Prices', 'Where we work', 'Get grooming tips'],
+    block_body: ['order: https://order.example.com\ndish: Treats | Pup cake | Peanut butter | $6 | New\ndish: Drinks | Pup latte | | $3\ndish: Treats | Bone cookie | | $2',
+      'row: Full groom | Bath, cut and nails | From $65 | 90 min\nrow: Nail trim | | $15\nrow: Teeth | | $10\nbook: Book now',
+      'reach: Within 20 miles', 'text: One email a month.\nnote: Unsubscribe any time.'],
+    block_image: ['', '', '', ''], block_side: ['', '', 'right', ''], block_buttonText: ['', '', '', ''], block_buttonUrl: ['', '', '', ''],
+    block_edge: ['none', 'none', 'none', 'none'], block_bg: ['none', 'none', 'none', 'none'], block_place: ['bottom', 'bottom', 'bottom', 'bottom'], block_page: ['home', 'home', 'home', 'home'] };
+  await c.post(editPath, { ...common, ...blocks });
+  await c.post(`/sites/${siteId}/publish`, { published: '1' });
+  const html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  // menu: tabs (hidden until the script runs, so every dish shows without it), dishes in their tab, only typed links
+  assert.match(html, /<a class="sg-mt-way" href="https:\/\/order\.example\.com" target="_blank" rel="noopener">Order online<\/a>/);
+  assert.doesNotMatch(html, /Reserve a table/);
+  assert.match(html, /<div class="sg-mt-tabs" role="tablist" aria-label="Menu" hidden><button type="button" role="tab" id="mt[^"]+-t0"[^>]*aria-selected="true">Treats<\/button><button[^>]*>Drinks<\/button><\/div>/);
+  assert.match(html, /<h3 class="sg-mt-pt">Treats<\/h3>[\s\S]*?Pup cake[\s\S]*?Bone cookie[\s\S]*?<h3 class="sg-mt-pt">Drinks<\/h3>[\s\S]*?Pup latte/);
+  assert.match(html, /<span class="sg-mt-price">\$6<\/span>/); assert.match(html, /<span class="sg-mt-tag">New<\/span>/);
+  // price list: booking, quote form, no button
+  assert.match(html, /<a class="sg-pl-btn" href="[^"]*\/book\?service=Full%20groom" aria-label="Book now: Full groom">Book now<\/a>/);
+  assert.match(html, /<a class="sg-pl-btn" href="[^"]*\/contact\?service=Nail%20trim#contact"/);
+  assert.match(html, /<p class="sg-pl-name">Teeth<\/p><\/div>\s*<p class="sg-pl-price">\$10<\/p>\s*<span class="sg-pl-nobtn"/);
+  // area map: a drawing, the towns as links when they have a page
+  assert.match(html, /<svg class="sg-am-map"[^>]*aria-hidden="true"/);
+  assert.match(html, /<p class="sg-am-reachw">Within 20 miles of Kissimmee<\/p>/);
+  assert.match(html, /<li><span>Kissimmee<\/span><\/li><li><a href="[^"]*\/areas\/st-cloud">St\. Cloud<\/a><\/li>/);
+  assert.match(html, /not to scale/);
+  // email list band: posts to the contact handler, marked as a list sign-up
+  assert.match(html, /<form method="POST" action="[^"]*\/contact"[^>]*class="sg-eb-form"/); assert.match(html, /<input type="hidden" name="sg_list" value="1">/);
+  assert.match(html, /<p class="sg-eb-note">Unsubscribe any time\.<\/p>/);
+  // the Book link chooses the service on the booking page, even before any script runs
+  const book = await (await fetch(`${BASE}/site/wag-inn/book?service=Full%20groom`)).text();
+  assert.match(book, /<input type="radio" name="service" value="Full groom"[^>]*checked/);
+  // a sign-up lands in Leads with the list message, and needs a real email
+  const raw = new Database(TEST_DB);
+  await fetch(`${BASE}/site/wag-inn/contact`, { method: 'POST', body: new URLSearchParams({ sg_list: '1', email: 'fan@x.test', message: 'ignored' }), redirect: 'manual' });
+  const r = await fetch(`${BASE}/site/wag-inn/contact`, { method: 'POST', body: new URLSearchParams({ sg_list: '1', email: 'nope' }), redirect: 'manual' });
+  assert.match(r.headers.get('location'), /contact_error=1/);
+  const leads = raw.prepare('SELECT email, message FROM contact_submissions WHERE site_id = ?').all(siteId);
+  raw.close();
+  assert.deepEqual(leads, [{ email: 'fan@x.test', message: 'Please add me to the email list.' }]);
+  const editor = await (await c.get(editPath)).text();
+  ['menutabs', 'pricelist', 'areamap', 'emailband'].forEach(t => assert.match(editor, new RegExp(`data-newblock="${t}"`)));
 });
