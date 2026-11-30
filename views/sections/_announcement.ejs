@@ -9,3 +9,7 @@
 </div>
 <label>Visitors can close it</label>
 <select name="ann_dismissible"><option value="1" <%= an.dismissible !== false ? 'selected' : '' %>>Yes</option><option value="0" <%= an.dismissible === false ? 'selected' : '' %>>No, always show</option></select>
+<div style="margin-top:14px; padding:10px 12px; border:1.5px solid #fecaca; border-radius:10px; background:#fef2f2;">
+  <label style="display:flex; align-items:center; gap:8px; font-weight:600; margin:0;"><input type="checkbox" style="width:auto;" name="ann_urgent" value="1" <%= an.urgent ? 'checked' : '' %>> Emergency mode</label>
+  <p class="muted" style="font-size:13px; margin:6px 0 0;">Only tick this while the business really takes emergency calls (for example a burst pipe or a storm). The bar turns red on every page, cannot be closed and gets a Call button with the phone number from the Contact section, and the Call button at the bottom of phones says "Emergency? Call now". It uses the message above, or "Emergency service available now" when the message is empty. Untick it when the emergency service stops.</p>
+</div>

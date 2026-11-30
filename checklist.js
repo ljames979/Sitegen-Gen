@@ -180,7 +180,11 @@ function buildChecklist(site, opts = {}) {
     if (!(s.booking.services || []).length) warn('Online booking is on but has no services to book.', F('#bookingBlock'));
     if (!s.contact.email && !s.contact.notifyEmail) tip('Online booking is on but there is no email address to send new booking alerts to.');
   }
-  if (s.announcement && s.announcement.enabled && !(s.announcement.text || '').trim()) tip('The announcement bar is on but has no text, so it will not show.', F('[name=ann_text]'));
+  if (s.announcement && s.announcement.enabled && !s.announcement.urgent && !(s.announcement.text || '').trim()) tip('The announcement bar is on but has no text, so it will not show.', F('[name=ann_text]'));
+  if (s.announcement && s.announcement.urgent) {
+    if (!(s.contact && s.contact.phone)) warn('Emergency mode is on but there is no phone number in the Contact section, so the red bar has no Call button.', F('[name=ann_urgent]'));
+    tip('Emergency mode is on. Untick it when the business stops taking emergency calls.', F('[name=ann_urgent]'));
+  }
 
   // per-page search settings and redirects
   const seoPages = (s.seo && s.seo.pages) || {};

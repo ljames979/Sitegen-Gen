@@ -6029,7 +6029,7 @@ test('Content blocks in Page sections and on the Blocks screen: fixed ids, own e
   // the add-a-block picker: every design as a card, in its group
   assert.match(editor, /<div class="blkpick-group" data-group="words"[\s\S]*?data-newblock="steps"/);
   // every design is one card, except the Decorative card: one card per card style (6), and its Invitation Reveal card
-  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 74);
+  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 78);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="(royal|minimal|deco|stamp|ribbon|glass)" data-find/g) || []).length, 6);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="royal" data-dcreveal="envelope"/g) || []).length, 1);
   const order = `hero,blk:${ids[1]},about,services,testimonials,whyChoose,gallery,faq,blog,extraPages,hours,contact,blk:${ids[0]}`;
@@ -7314,4 +7314,53 @@ test('first screen blocks: quote-form page top (h1, area, checks, real rating, s
   assert.doesNotMatch(h2, /sg-qh-rate/); assert.doesNotMatch(h2, /years in business<\/span>/);
   const editor = await (await c.get(editPath)).text();
   assert.match(editor, /data-newblock="quotehero"/); assert.match(editor, /<template id="tpl-block-proofbar">/);
+});
+
+test('proof and offer blocks: at a glance, offers with end dates, recent jobs, guarantee seal and emergency mode', async () => {
+  const c = makeClient();
+  const { siteId, editPath } = await basicSite(c, 'salesblocks@example.com', 'Drip Fix', {});
+  const common = { name: 'Drip Fix', hero_headline: 'Hello', services_heading: 'Services', service_title: ['Leak repair', 'Drain cleaning'], service_description: ['Fast', 'Clean'], service_detail: ['', ''],
+    contact_heading: 'Contact', contact_email: 'owner@biz.test', contact_phone: '(407) 555-0100', contact_acceptSubmissions: '1',
+    trust_serviceAreas: 'Kissimmee, St. Cloud', area_name: ['St. Cloud'], area_text: ['We fix leaks all over St. Cloud.'],
+    hours_day: ['Mon-Fri'], hours_time: ['8am-6pm'] };
+  const blocks = { block_type: ['glance', 'offers', 'jobs', 'guarantee'], block_heading: ['At a glance', 'Current offers', 'Recent jobs', 'If it leaks again within a year, we fix it free'],
+    block_body: ['price: Most repairs $150 to $400\nrow: Payment | Cash and card',
+      'offer: $50 off | Any water heater install | One per household | 2099-12-31\noffer: 10% off | Old deal | | 2020-01-01',
+      'job: /uploads/after.jpg | /uploads/before.jpg | St. Cloud | Water heater replacement | Tank leaking | New 50 gallon tank | Hot water the same day\njob: | | Kissimmee | Drain cleaning | Slow drain | Cleared the line | Drains fine',
+      'big: 1 YEAR\nsmall: Workmanship guarantee\nfine: Labour only. Parts carry their own warranty.'],
+    block_image: ['', '', '', ''], block_side: ['', '', '', 'right'], block_buttonText: ['', '', '', ''], block_buttonUrl: ['', '', '', ''],
+    block_edge: ['none', 'none', 'none', 'none'], block_bg: ['none', 'none', 'none', 'none'], block_place: ['bottom', 'bottom', 'bottom', 'bottom'], block_page: ['home', 'home', 'home', 'home'] };
+  await c.post(editPath, { ...common, ...blocks });
+  const html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.match(html, /class="blk blk-words blk-glance blk-bg-none"/);
+  assert.match(html, /<dt>What we do<\/dt><dd>Leak repair, Drain cleaning<\/dd>/);
+  assert.match(html, /<dt>Where<\/dt><dd>Serving Kissimmee and St\. Cloud<\/dd>/);
+  assert.match(html, /<dt>Hours<\/dt><dd>Mon-Fri 8am-6pm <span class="open-badge sg-gl-open" hidden data-week=/);
+  assert.match(html, /<dt>Prices<\/dt><dd>Most repairs \$150 to \$400<\/dd>/); assert.match(html, /<dt>Payment<\/dt><dd>Cash and card<\/dd>/);
+  assert.match(html, /<dt>How to book<\/dt><dd>Call \(407\) 555-0100<\/dd>/);
+  assert.match(html, /<ul class="sg-of-grid sg-of-n1" role="list">/, 'the ended offer is left out');
+  assert.match(html, /<li class="sg-of-card" data-reveal data-ends="2099-12-31">/);
+  assert.match(html, /<p class="sg-of-amt">\$50 off<\/p>/); assert.match(html, /<p class="sg-of-ends">Ends Dec 31, 2099<\/p>/);
+  assert.match(html, /<a class="sg-of-btn" href="[^"]*\/contact" data-sg-offer="\$50 off Any water heater install">Claim this offer<\/a>/);
+  assert.doesNotMatch(html, /Old deal/);
+  assert.match(html, /class="blk blk-photos blk-jobs blk-bg-none"/);
+  assert.match(html, /<div class="sg-jb-pair"><figure><img src="\/uploads\/before\.jpg"[^>]*><figcaption>Before<\/figcaption><\/figure><figure><img src="\/uploads\/after\.jpg"/);
+  assert.match(html, /<p class="sg-jb-town"><a href="[^"]*\/areas\/st-cloud">St\. Cloud<\/a><\/p>/, 'the town links to its own page');
+  assert.match(html, /<p class="sg-jb-town">Kissimmee<\/p>/, 'a town with no page is plain words');
+  assert.equal((html.match(/class="sg-jb-card"/g) || []).length, 2); assert.equal((html.match(/sg-jb-pic/g) || []).length, 0, 'no borrowed photo for a job without one');
+  assert.match(html, /<dt>What we did<\/dt><dd>New 50 gallon tank<\/dd>/);
+  assert.match(html, /sg-ab-guarantee sg-ab-side-right/); assert.match(html, /<span class="sg-gu-big">1 YEAR<\/span>/);
+  assert.match(html, /<h2 class="sg-ab-h sg-gu-h">If it leaks again within a year, we fix it free<\/h2>/);
+  assert.match(html, /<p class="sg-gu-fine">Labour only\. Parts carry their own warranty\.<\/p>/);
+  assert.doesNotMatch(html, /ann-urgent/); assert.match(html, /<a class="mb-call" href="tel:4075550100">Call Now<\/a>/);
+  // a quote form on the page -> Claim goes to it; emergency mode -> red bar with Call, phone bar says so
+  await c.post(editPath, { ...common, ann_urgent: '1', ...blocks, block_type: ['quotehero', 'offers', 'jobs', 'guarantee'] });
+  const h2 = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.match(h2, /<a class="sg-of-btn" href="#quote"/);
+  assert.match(h2, /<div class="ann-bar ann-urgent" role="region" aria-label="Emergency service">\s*<span>Emergency service available now<\/span><a class="ann-call" href="tel:4075550100">Call \(407\) 555-0100<\/a>/);
+  assert.doesNotMatch(h2, /id="annClose"/);
+  assert.match(h2, /<div class="mobile-bar mb-urgent">\s*<a class="mb-call" href="tel:4075550100">Emergency\? Call now<\/a>/);
+  const editor = await (await c.get(editPath)).text();
+  assert.match(editor, /name="ann_urgent" value="1" checked/);
+  ['glance', 'offers', 'jobs', 'guarantee'].forEach(t => assert.match(editor, new RegExp(`data-newblock="${t}"`)));
 });

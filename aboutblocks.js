@@ -18,7 +18,8 @@ const collageBlock = require('./collageblock');
 const socialBlocks = require('./socialblocks');
 const petListBlocks = require('./petlistblocks');
 const appBlocks = require('./appblocks');
-const firstScreen = require('./firstscreen');   // page top with a quote form, proof bar (Leo, 2026-11-29)   // app hero, photo cards grid, comparison table (Leo, 2026-11-17)
+const firstScreen = require('./firstscreen');   // page top with a quote form, proof bar, at a glance (Leo, 2026-11-29)
+const salesBlocks = require('./salesblocks');   // offers, recent jobs, guarantee seal (Leo, 2026-11-29)   // app hero, photo cards grid, comparison table (Leo, 2026-11-17)
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const PHOTO = /^(https:\/\/|\/uploads\/)[^\s"'<>()|]+$/;
@@ -145,9 +146,9 @@ const SPECS = {
 };
 const ABOUT_TYPES = Object.keys(SPECS);
 ABOUT_TYPES.forEach(t => { SPECS[t].group = 'about'; });
-Object.assign(SPECS, socialBlocks.SPECS, petListBlocks.SPECS, appBlocks.SPECS, firstScreen.SPECS);
+Object.assign(SPECS, socialBlocks.SPECS, petListBlocks.SPECS, appBlocks.SPECS, firstScreen.SPECS, salesBlocks.SPECS);
 const TYPES = Object.keys(SPECS);
-const GROUP_NAMES = { about: 'About us', social: 'Social media', words: 'Words and lists', tops: 'Page tops' };
+const GROUP_NAMES = { about: 'About us', social: 'Social media', words: 'Words and lists', tops: 'Page tops', photos: 'Photos and video' };
 const LINK_OK = (v) => { const u = String(v || '').trim(); return (/^https:\/\/[^\s"'<>|]+$/.test(u) || /^~?\/[^\s"'<>|]*$/.test(u) || /^#[\w-]*$/.test(u)) && u.length <= 300 ? u : ''; };
 
 function parse(type, v) {
@@ -212,7 +213,9 @@ function view(type, site, blk, services) {
       const want = f.fill || (f.cols.length === 1 ? f.max : own[f.k].length);
       const rows = own[f.k].slice();
       if (f.k !== 'portrait') while (rows.length < want) rows.push({ photo: '' });
-      out[f.k] = rows.map(r => ({ ...r, ...(f.k === 'portrait' ? { photo: r.photo, cut: CUT.test(r.photo) } : pic(r.photo)) })).filter(r => r.photo);
+      // nofill: a row keeps only its own photo (a job card never borrows another photo of the site)
+      out[f.k] = f.nofill ? own[f.k].map(r => ({ ...r, cut: CUT.test(r.photo || '') }))
+        : rows.map(r => ({ ...r, ...(f.k === 'portrait' ? { photo: r.photo, cut: CUT.test(r.photo) } : pic(r.photo)) })).filter(r => r.photo);
     }
   });
   if (spec.group === 'social') {
