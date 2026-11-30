@@ -306,7 +306,12 @@
   <% if (site.theme.nameFx) { %><style><%- nameFx.css(site.theme, nameFx.backgrounds(site.theme, extraTheme, { nav: headerColor.barColor(site.theme), pageBg: basePageBg, ink: baseInk, agency: isAgency, dark: site.theme.darkMode && !lookfeel.isDarkStyle(site.theme.style, extraTheme) ? lookfeel.darkPalette(site.theme.primaryColor, site.theme.accentColor)['--page-bg'] : '' })) %></style><% } %>
 </head>
 <body class="style-<%= site.theme.style %> layout-<%= layoutName %><%= (typeof bare !== 'undefined' && bare) ? ' sg-bare' : '' %> hero-<%= heroVariant %><%= site.theme.buttonShape ? ' btn-' + site.theme.buttonShape : '' %><%= site.theme.corners ? ' corners-' + site.theme.corners : '' %><%= site.theme.spacing ? ' space-' + site.theme.spacing : '' %><%= site.theme.headerLayout === 'centered' ? ' hdr-centered' : '' %><%= site.theme.hoverLift ? ' hover-lift' : '' %><%= ['large','xl'].includes(site.theme.headingScale) ? ' hs-' + site.theme.headingScale : '' %><%= site.theme.bands ? ' bands' : '' %><%= site.theme.doodles ? ' doodles' : '' %><%= (site.theme.emojiHeads && accFirst) ? ' emoji-heads' : '' %><%= site.theme.header === 'static' ? ' hdr-static' : '' %><%= site.theme.header === 'shrink' ? ' hdr-shrink' : '' %><%= ((site.theme.header === 'transparent' && page === 'home') || blendTop) ? ' hdr-transparent' : '' %><%= blendTop ? ' blend-top' : '' %><%= mhTop ? ' sg-mh-top' : '' %><%= headerColor.bodyClasses(site.theme) %><%= menuStyles.bodyClass(site.theme.menuStyle) %><%= _kit.phoneMenu && !menuStyles.usesPanel(site.theme.menuStyle) ? ' sg-kit-pm' : '' %><%= _kitLang ? ' sg-has-lang' : '' %><%= site.sections.hero.overlay ? ' hero-ov' : '' %><%= site.sections.hero.align ? ' heroalign-' + site.sections.hero.align : '' %><%= (site.sections.contact.phone || _kitBtn || (site.sections.contact.acceptSubmissions && !(typeof staticExport !== 'undefined' && staticExport))) ? ' has-mobile-bar' : '' %><%= lookfeel.bodyClasses(site.theme) %><%= motionFx.bodyClasses(site.theme) %><%= extraFx.bodyClasses(site.theme) %><%= gradients.bodyClasses(site.theme) %>" data-mtune="<%= JSON.stringify(motionFx.tune(site.theme)) %>"<% if (page === 'home' && site.sections.hero.rotate && motionFx.rotateWords(site.sections.services.items).length) { %> data-sg-rotate="<%= JSON.stringify({ prefix: site.sections.hero.rotatePrefix || '', words: motionFx.rotateWords(site.sections.services.items) }) %>"<% } %><% if (page === 'home' && site.sections.hero.highlight) { %> data-sg-hl="<%= JSON.stringify(site.sections.hero.highlight) %>"<% } %> data-motion="<%= motionLevel %>" data-motion-level="<%= mTier %>" data-shader="<%= mShader %>"<% if (typeof preview !== 'undefined' && preview && String(typeof basePath !== 'undefined' ? basePath : '').startsWith('/sites/')) { %> data-sg-pv="1"<% } %>>
-  <% const annB = site.sections.announcement || {}; if (annB.enabled && annB.text) { const annKey = (annB.text + '|' + annB.linkUrl).split('').reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7); %>
+  <% const annB = site.sections.announcement || {}, annUrgent = !!annB.urgent, annTel = String(site.sections.contact.phone || '').replace(/[^\d+]/g, ''); %>
+  <% if (annUrgent) { %>
+    <div class="ann-bar ann-urgent" role="region" aria-label="Emergency service">
+      <span><%= (annB.enabled && annB.text) || 'Emergency service available now' %></span><% if (annTel) { %><a class="ann-call" href="tel:<%= annTel %>">Call <%= site.sections.contact.phone %></a><% } else if (annB.linkText && annB.linkUrl) { %><a href="<%= annB.linkUrl %>"><%= annB.linkText %></a><% } %>
+    </div>
+  <% } else if (annB.enabled && annB.text) { const annKey = (annB.text + '|' + annB.linkUrl).split('').reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7); %>
     <div class="ann-bar" id="annBar" data-key="<%= annKey %>" role="region" aria-label="Announcement">
       <span><%= annB.text %></span><% if (annB.linkText && annB.linkUrl) { %><a href="<%= annB.linkUrl %>"><%= annB.linkText %></a><% } %>
       <% if (annB.dismissible !== false) { %><button type="button" aria-label="Dismiss announcement" id="annClose">&times;</button><% } %>
@@ -1423,8 +1428,8 @@
   <% } %>
 
   <% if (mbPhone || mbQuote || _kitBtn) { %>
-    <div class="mobile-bar">
-      <% if (mbPhone) { %><a class="mb-call" href="tel:<%= mbPhone %>">Call Now</a><% } %>
+    <div class="mobile-bar<%= annUrgent && mbPhone ? ' mb-urgent' : '' %>">
+      <% if (mbPhone) { %><a class="mb-call" href="tel:<%= mbPhone %>"><%= annUrgent ? 'Emergency? Call now' : 'Call Now' %></a><% } %>
       <% if (_kitBtn) { %><a class="mb-quote" href="<%= _kitBtn.url %>"<%- _kitBtn.newTab ? ' target="_blank" rel="noopener"' : '' %>><%= _kitBtn.text %></a><% } else if (mbQuote) { %><a class="mb-quote" href="<%= basePath %>/contact">Get a Quote</a><% } %>
     </div>
   <% } %>
@@ -1462,8 +1467,11 @@
     // links like /contact?service=Roof%20Repair preselect that service in the quote form
     (function () {
       const want = new URLSearchParams(location.search).get('service');
+      if (!want) return;
+      // the booking page: the same service ticked (the price list's Book buttons link here)
+      for (const r of document.querySelectorAll('input[type=radio][name=service]')) if (r.value === want) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
       const sel = document.querySelector('select[name=service]');
-      if (!want || !sel) return;
+      if (!sel) return;
       for (const o of sel.options) if (o.value === want) sel.value = want;
     })();
 

@@ -5,6 +5,8 @@
 //              up to 3 checks, the star rating, the block's own button and a Call button, beside a card with a short
 //              quote form (name, phone, what you need) that goes to the Leads inbox; photo behind with a color laid over it
 //   proofbar   a slim band of facts: the star rating and review count, years in business, licences, badges, the towns
+//   glance     "At a glance": one card with what you do, where, today's hours with Open now, price range and how to
+//              book, so a visitor (and an AI search engine) gets the short answer in one place
 // Nothing is made up: the rating only comes from Google reviews or from the site's own rated reviews (3 or more), and
 // every other fact is one the owner typed (here or in the Trust section). Markup in views/_blocks.ejs (the SPECS
 // branch), CSS in public/sg-site.css (.sg-qh-*, .sg-pb-*).
@@ -43,6 +45,25 @@ const SPECS = {
       { k: 'auto', kind: 'toggle', label: 'Also show facts from your site (rating, Trust numbers and badges, towns served)' },
       { k: 'band', kind: 'color', def: '#10243a', label: 'Own color for the band (unticked = deep navy)' },
       { k: 'accent', kind: 'color', def: '#f5b301', label: 'Own color for the stars and dots (unticked = gold)' }
+    ]
+  },
+  glance: {
+    group: 'words', name: 'At a glance',
+    desc: 'One card with the short answers: what you do, where, today\'s hours with Open now, your price range and how to book',
+    pic: 'k 8 4 44 32; T 12 8 18; t 12 15 8; t 24 15 22; t 12 21 8; t 24 21 18; t 12 27 8; t 24 27 20; b 24 31 12',
+    hint: 'Type a heading above (optional), e.g. At a glance. Empty lines are filled from your site when the switch is on: your first services, your address or towns, today\'s hours from the Hours section (with Open now when the hours can be read), and your phone. Only type a price range you really charge.',
+    fields: [
+      { k: 'label', kind: 'line', max: 60, ph: 'Small line over the heading (optional)' },
+      { k: 'what', kind: 'line', max: 160, ph: 'What we do (empty = your first three services)' },
+      { k: 'where', kind: 'line', max: 160, ph: 'Where (empty = your address, or Serving + your towns)' },
+      { k: 'hours', kind: 'toggle', label: 'Show today\'s hours from the Hours section, with Open now' },
+      { k: 'price', kind: 'line', max: 120, ph: 'Price range (optional, only if true), e.g. Most repairs $150 to $400' },
+      { k: 'book', kind: 'line', max: 160, ph: 'How to book (empty = Call + your phone number)' },
+      { k: 'row', kind: 'rows', grow: true, max: 4, label: 'Extra line', cols: [{ k: 'what', max: 30, ph: 'Label, e.g. Payment' }, { k: 'words', max: 160, ph: 'e.g. Cash, card and Zelle' }] },
+      { k: 'auto', kind: 'toggle', label: 'Fill empty lines from your site' },
+      { k: 'color', kind: 'color', def: '#0f766e', label: 'Own color for the labels and the button (unticked = teal)' },
+      { k: 'card', kind: 'color', def: '#ffffff', label: 'Own color for the card (unticked = white)' },
+      { k: 'bg', kind: 'color', def: '#f1f5f4', label: 'Own background color for the block (unticked = pale grey-green)' }
     ]
   }
 };
@@ -92,9 +113,27 @@ function proof(site, own, google) {
   return { rating: r, ratingText: ratingWords(r), items };
 }
 
+// The lines of the "At a glance" card: [{ k, label, words }], the owner's words first, then (switch on) the site's
+function glance(site, own) {
+  const o = own || {}, sec = (site && site.sections) || {}, auto = o.auto !== false, c = sec.contact || {};
+  const svc = ((sec.services && sec.services.items) || []).map(x => flat(x && x.title, 40)).filter(Boolean);
+  const out = [];
+  const add = (k, label, words) => { if (words) out.push({ k, label, words }); };
+  add('what', 'What we do', o.what || (auto && svc.length ? svc.slice(0, 3).join(', ') + (svc.length > 3 ? ' and more' : '') : ''));
+  add('where', 'Where', o.where || (auto ? flat(c.address, 160) || areaLine(site) : ''));
+  if (o.hours !== false) {
+    const rows = ((sec.hours && sec.hours.items) || []).filter(r => r && (r.day || r.time));
+    if (rows.length) out.push({ k: 'hours', label: 'Hours', words: rows.slice(0, 3).map(r => `${flat(r.day, 30)} ${flat(r.time, 40)}`.trim()).join(' · ') + (rows.length > 3 ? ' …' : '') });
+  }
+  add('price', 'Prices', o.price);
+  add('book', 'How to book', o.book || (auto && c.phone ? `Call ${flat(c.phone, 40)}` : ''));
+  (o.row || []).forEach(r => add('row', flat(r.what, 30), flat(r.words, 160)));
+  return out.filter(l => l.label);
+}
+
 // The short form needs the Contact section's "Take messages"; a static copy only has a form on Netlify
 function formOn(site, staticExport, netlify) {
   return !!((site && site.sections && site.sections.contact) || {}).acceptSubmissions && (!staticExport || !!netlify);
 }
 
-module.exports = { SPECS, MAX_FACTS, rating, ratingWords, areaLine, siteFacts, proof, formOn };
+module.exports = { SPECS, MAX_FACTS, glance, rating, ratingWords, areaLine, siteFacts, proof, formOn };

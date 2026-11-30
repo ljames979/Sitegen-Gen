@@ -217,6 +217,8 @@ app.locals.photoPairs = photoPairs;
 app.locals.offsetPhoto = offsetPhoto;
 app.locals.aboutBlocks = aboutBlocks;
 app.locals.firstScreen = require('./firstscreen');
+app.locals.salesBlocks = require('./salesblocks');
+app.locals.localBlocks = require('./localblocks');
 app.locals.photoBlend = photoBlend;
 app.locals.patternBlock = patternBlock;
 app.locals.textBoxes = textBoxes;
@@ -688,7 +690,7 @@ function renderSitePage(req, res, next, { site: siteIn, page, basePath, preview,
     googleData: (preview ? null : googleReviews.forSite(db, site, () => cache.clear())),
     contactSent: !!contactSent, contactError: !!contactError,
     reviewThanks: !!reviewThanks, reviewError: !!reviewError,
-    bookingView: bookingView || { mode: 'form', values: {} },
+    bookingView: bookingView || { mode: 'form', values: page === 'book' && req.query && typeof req.query.service === 'string' && ((site.sections.booking || {}).services || []).some(x => x && x.name === req.query.service) ? { service: req.query.service } : {} },
     memberView: memberView || { mode: 'login' },
     payOn: payReady(siteIn, site), payCur: (site.sections.payments || {}).currency || 'usd', buyLabel: (site.sections.payments || {}).buyLabel || 'Pay online'
   };
@@ -799,7 +801,15 @@ function handleContactSubmission(req, res, row, basePath) {
     const siteData = hydrateSite(row);
     const customForm = forms.normalize(siteData.sections.contact.form);
     let name, email, phone, message, service, answers = [];
-    if (customForm.mode === 'custom') {
+    // the email list band (localblocks.js emailband): an address (and maybe a first name), never the custom form
+    const listSignup = b.sg_list === '1';
+    if (listSignup) {
+      name = str(b.name, 100);
+      email = isValidEmail(b.email || '') ? str(b.email, 254) : '';
+      phone = ''; service = '';
+      message = 'Please add me to the email list.';
+      if (!email) return redirectTo('contact_error');
+    } else if (customForm.mode === 'custom') {
       const result = forms.validate(customForm, b, { services: siteData.sections.services.items.map(it => it.title), hasFile: !!req.file, isValidEmail });
       if (!result.ok) return redirectTo('contact_error');
       ({ name, email, phone, message, service } = result.values);
@@ -1073,7 +1083,8 @@ function parseSectionsFromBody(b) {
       text: cap(b.ann_text, 160),
       linkText: cap(b.ann_linkText, 40),
       linkUrl: isSafeUrl(b.ann_linkUrl) ? cap(b.ann_linkUrl, 500) : '',
-      dismissible: !(b.ann_dismissible === '0')
+      dismissible: !(b.ann_dismissible === '0'),
+      urgent: b.ann_urgent === '1' || b.ann_urgent === 'on'
     }
   };
 }
@@ -1181,7 +1192,7 @@ function parseThemeFromBody(b) {
 // editor, one entry per block; steps are one per line as "Title | text".
 // content blocks a site can have (hidden ones count too); was 20, which silently dropped new blocks (Leo, 2026-11-02)
 const MAX_BLOCKS = require('./blockcatalog').MAX_BLOCKS;
-const BLOCK_TYPES = ['photoText', 'steps', 'features', 'cta', 'chips', 'strip', 'split', 'pricing', 'team', 'stats', 'video', 'tabs', 'accordion', 'wall', 'cascade', 'photoBanner', 'beforeAfter', 'collage', 'trail', 'wave', 'bigwords', 'story', 'path', 'zoomword', 'morph', 'nodes', 'shapes', 'stack', 'herocard', 'aboutphone', 'thirds', 'mosaic', 'crossband', 'advice', 'photoblend', 'patterns', 'overlapcard', 'phototabs', 'reviewcard', 'twinphotos', 'ringcard', 'shapeform', 'framedphoto', 'roundphoto', 'photopairs', 'offsetphoto', 'aboutstory', 'aboutme', 'aboutbig', 'aboutfacts', 'aboutcollage', 'aboutnote', 'aboutpanel', 'socialshapes', 'socialphoto', 'socialcounts', 'socialonphoto', 'socialfeed', 'socialprofile', 'socialstrip', 'numcards', 'tipcards', 'decocard', 'apphero', 'spotcards', 'compare', 'quotehero', 'proofbar'];
+const BLOCK_TYPES = ['photoText', 'steps', 'features', 'cta', 'chips', 'strip', 'split', 'pricing', 'team', 'stats', 'video', 'tabs', 'accordion', 'wall', 'cascade', 'photoBanner', 'beforeAfter', 'collage', 'trail', 'wave', 'bigwords', 'story', 'path', 'zoomword', 'morph', 'nodes', 'shapes', 'stack', 'herocard', 'aboutphone', 'thirds', 'mosaic', 'crossband', 'advice', 'photoblend', 'patterns', 'overlapcard', 'phototabs', 'reviewcard', 'twinphotos', 'ringcard', 'shapeform', 'framedphoto', 'roundphoto', 'photopairs', 'offsetphoto', 'aboutstory', 'aboutme', 'aboutbig', 'aboutfacts', 'aboutcollage', 'aboutnote', 'aboutpanel', 'socialshapes', 'socialphoto', 'socialcounts', 'socialonphoto', 'socialfeed', 'socialprofile', 'socialstrip', 'numcards', 'tipcards', 'decocard', 'apphero', 'spotcards', 'compare', 'quotehero', 'proofbar', 'glance', 'offers', 'jobs', 'guarantee', 'menutabs', 'pricelist', 'areamap', 'emailband'];
 const BLOCK_PAGES = ['home', 'about', 'services', 'testimonials', 'whyChoose', 'gallery', 'faq', 'blog', 'hours', 'contact'];
 function parseBlocksFromBody(b) {
   const cap = (v, n) => str(v, n);

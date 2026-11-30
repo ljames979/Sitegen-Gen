@@ -766,6 +766,155 @@
           <% if (_pf.rating) { %><li class="sg-pb-rate"><span class="sg-qh-stars" aria-hidden="true">★★★★★<span style="width: <%= Math.round(_pf.rating.value / 5 * 100) %>%">★★★★★</span></span><% if (_pf.rating.url) { %><a href="<%= _pf.rating.url %>" target="_blank" rel="noopener"><%= _pf.ratingText %></a><% } else { %><span><%= _pf.ratingText %></span><% } %></li><% } %>
           <% _pf.items.forEach(w => { %><li><span class="sg-pb-dot" aria-hidden="true"></span><span><%= w %></span></li><% }) %>
         </ul><% } else if (_pv) { %><p class="sg-pb-empty"><em>Only you see this: add your own facts in this block, or fill in the Trust section (numbers, badges, towns), and they show here.</em></p><% } %>
+      <% } else if (at === 'glance') { %>
+        <% const _gl = firstScreen.glance(site, ab), _glWeek = ab.hours !== false ? openHours.parse((site.sections.hours || {}).items) : null; %>
+        <div class="sg-gl-card" data-reveal>
+          <% if (ab.label || blk.heading) { %><div class="sg-gl-head"><% abWords('h') %></div><% } %>
+          <% if (_gl.length) { %><dl class="sg-gl-list">
+            <% _gl.forEach(l => { %><div class="sg-gl-row"><dt><%= l.label %></dt><dd><%= l.words %><% if (l.k === 'hours' && _glWeek) { %> <span class="open-badge sg-gl-open" hidden data-week="<%= JSON.stringify(_glWeek) %>" data-tz="<%= (site.sections.hours || {}).timezone || (site.sections.booking || {}).timezone || '' %>"></span><% } %></dd></div><% }) %>
+          </dl><% } else if (_pv) { %><p class="sg-ab-p"><em>Only you see this: type the short answers in this block, or switch on "Fill empty lines from your site".</em></p><% } %>
+          <% if (ab.button) { %><p class="sg-gl-cta"><% abWords('b') %></p><% } %>
+        </div>
+        <% if (_glWeek) { %><script>(function () {
+          if (window.__sgGlOpen) return; window.__sgGlOpen = 1;
+          var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+          function fmt(m) { m = m % 1440; var h = Math.floor(m / 60), mm = m % 60; return (h % 12 || 12) + (mm ? ':' + (mm < 10 ? '0' : '') + mm : '') + (h < 12 ? ' AM' : ' PM'); }
+          function run() { document.querySelectorAll('.sg-gl-open').forEach(function (b) {
+            var w, p = {}; try { w = JSON.parse(b.getAttribute('data-week')); new Intl.DateTimeFormat('en-US', { timeZone: b.getAttribute('data-tz') || undefined, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; }); } catch (e) { return; }
+            var d = DAYS.indexOf(p.weekday), m = (+p.hour % 24) * 60 + +p.minute; if (d < 0 || isNaN(m)) return;
+            var until = null, next = null;
+            (w[d] || []).forEach(function (r) { if (m >= r[0] && m < r[1]) until = r[1]; else if (r[0] > m && (next === null || r[0] < next)) next = r[0]; });
+            (w[(d + 6) % 7] || []).forEach(function (r) { if (r[1] > 1440 && m < r[1] - 1440) until = r[1] - 1440; });
+            b.className = 'open-badge sg-gl-open ' + (until !== null ? 'is-open' : 'is-closed'); b.textContent = '';
+            b.appendChild(document.createElement('i')); b.appendChild(document.createTextNode(until !== null ? 'Open now' : 'Closed now'));
+            var more = until !== null ? (until >= 1440 ? '' : 'until ' + fmt(until)) : (next !== null ? 'opens ' + fmt(next) : '');
+            if (more) { var sm = document.createElement('small'); sm.textContent = more; b.appendChild(sm); }
+            b.hidden = false; }); }
+          run(); setInterval(run, 60000);
+        })();</script><% } %>
+      <% } else if (at === 'offers') { %>
+        <% const _ofToday = new Date().toISOString().slice(0, 10), _of = salesBlocks.liveOffers(ab.offer, _ofToday), _ofHref = salesBlocks.claimHref(site, typeof basePath !== 'undefined' ? basePath : ''); %>
+        <% if (ab.label || blk.heading || (ab.text || []).length) { %><div class="sg-of-head"><% abWords('h') %><% (ab.text || []).forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %></div><% } %>
+        <% if (_of.length) { %><ul class="sg-of-grid sg-of-n<%= _of.length %>" role="list">
+          <% _of.forEach(o => { %><li class="sg-of-card" data-reveal<%- o.ends && /^\d{4}-\d{2}-\d{2}$/.test(o.ends) ? ' data-ends="' + o.ends + '"' : '' %>>
+            <% if (o.amount) { %><p class="sg-of-amt"><%= o.amount %></p><% } %>
+            <% if (o.title) { %><h3 class="sg-of-t"><%= o.title %></h3><% } %>
+            <% if (o.terms) { %><p class="sg-of-terms"><%= o.terms %></p><% } %>
+            <% if (salesBlocks.endsWords(o.ends)) { %><p class="sg-of-ends"><%= salesBlocks.endsWords(o.ends) %></p><% } %>
+            <a class="sg-of-btn" href="<%= _ofHref %>" data-sg-offer="<%= [o.amount, o.title].filter(Boolean).join(' ') %>"><%= ab.claim || 'Claim this offer' %></a>
+          </li><% }) %>
+        </ul>
+        <script>(function () {
+          if (window.__sgOffers) return; window.__sgOffers = 1;
+          var t = new Date(), today = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+          document.querySelectorAll('.sg-of-card[data-ends]').forEach(function (c) { if (c.getAttribute('data-ends') < today) c.hidden = true; });
+          document.addEventListener('click', function (e) {
+            var a = e.target.closest && e.target.closest('[data-sg-offer]'); if (!a || a.getAttribute('href').charAt(0) !== '#') return;
+            var f = document.querySelector(a.getAttribute('href') + ' form'); if (!f) return;
+            var m = f.querySelector('[name="message"]'); if (m && !m.value) m.value = 'Offer: ' + a.getAttribute('data-sg-offer');
+            else if (!m) { var h = f.querySelector('input[type="hidden"][name="message"]') || f.appendChild(Object.assign(document.createElement('input'), { type: 'hidden', name: 'message' })); h.value = 'Offer: ' + a.getAttribute('data-sg-offer'); }
+          });
+        })();</script>
+        <% } else if (_pv) { %><p class="sg-of-head"><em>Only you see this: add an offer below, or an offer's end date has passed.</em></p><% } %>
+      <% } else if (at === 'jobs') { %>
+        <% const _jbAreas = typeof areas !== 'undefined' ? areas : [], _jbBp = typeof basePath !== 'undefined' ? basePath : ''; %>
+        <% if (ab.label || blk.heading || (ab.text || []).length) { %><div class="sg-jb-head"><% abWords('h') %><% (ab.text || []).forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %></div><% } %>
+        <% const _jb = (ab.job || []).filter(j => j.photo || j.town || j.kind || j.problem || j.done || j.result); %>
+        <% if (_jb.length) { %><ul class="sg-jb-grid" role="list">
+          <% _jb.forEach(j => { const _tl = salesBlocks.townLink(_jbAreas, j.town, _jbBp); %><li class="sg-jb-card" data-reveal>
+            <% if (j.photo && j.before) { %><div class="sg-jb-pair"><figure><img src="<%= j.before %>" alt="" loading="lazy" decoding="async"><figcaption>Before</figcaption></figure><figure><img src="<%= j.photo %>" alt="" loading="lazy" decoding="async"><figcaption>After</figcaption></figure></div>
+            <% } else if (j.photo) { %><div class="sg-jb-pic"><img src="<%= j.photo %>" alt="" loading="lazy" decoding="async"></div><% } %>
+            <div class="sg-jb-body">
+              <% if (j.town) { %><p class="sg-jb-town"><% if (_tl) { %><a href="<%= _tl %>"><%= j.town %></a><% } else { %><%= j.town %><% } %></p><% } %>
+              <% if (j.kind) { %><h3 class="sg-jb-t"><%= j.kind %></h3><% } %>
+              <% if (j.problem || j.done || j.result) { %><dl class="sg-jb-steps">
+                <% [['problem', 'The problem'], ['done', 'What we did'], ['result', 'The result']].forEach(([k, l]) => { if (j[k]) { %><div><dt><%= l %></dt><dd><%= j[k] %></dd></div><% } }) %>
+              </dl><% } %>
+            </div>
+          </li><% }) %>
+        </ul><% } else if (_pv) { %><p class="sg-jb-head"><em>Only you see this: add a job below.</em></p><% } %>
+        <% if (ab.button) { %><div class="sg-jb-head"><% abWords('b') %></div><% } %>
+      <% } else if (at === 'guarantee') { %>
+        <div class="sg-gu-seal" aria-hidden="true"><span class="sg-gu-ring"></span><span class="sg-gu-big"><%= ab.big || '✓' %></span><% if (ab.small) { %><span class="sg-gu-small"><%= ab.small %></span><% } %></div>
+        <div class="sg-gu-words" data-reveal>
+          <% if (ab.small) { %><p class="sg-ab-label sg-gu-label"><%= ab.small %></p><% } %>
+          <% if (blk.heading) { %><h2 class="sg-ab-h sg-gu-h"><%- ab.headingHtml %></h2><% } %>
+          <% (ab.text || []).forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %>
+          <% if (ab.fine) { %><p class="sg-gu-fine"><%= ab.fine %></p><% } %>
+          <% abWords('b') %>
+        </div>
+      <% } else if (at === 'menutabs') { %>
+        <% const _mt = localBlocks.menuTabs(ab.dish), _mtId = 'mt' + (blk.id || blk._i), _mtWays = [['order', 'Order online'], ['reserve', 'Reserve a table'], ['gift', 'Gift cards']].filter(w => ab[w[0]]); %>
+        <% if (ab.label || blk.heading || (ab.text || []).length) { %><div class="sg-mt-head"><% abWords('h') %><% (ab.text || []).forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %></div><% } %>
+        <% if (_mtWays.length) { %><p class="sg-mt-ways"><% _mtWays.forEach(([k, w], i) => { %><a class="sg-mt-way<%= i ? ' sg-mt-way2' : '' %>" href="<%= ab[k] %>" target="_blank" rel="noopener"><%= w %></a><% }) %></p><% } %>
+        <% if (_mt.length) { %><div class="sg-mt-card" data-reveal>
+          <% if (_mt.length > 1) { %><div class="sg-mt-tabs" role="tablist" aria-label="Menu" hidden><% _mt.forEach((t, i) => { %><button type="button" role="tab" id="<%= _mtId %>-t<%= i %>" aria-controls="<%= _mtId %>-p<%= i %>" aria-selected="<%= i === 0 ? 'true' : 'false' %>"<%- i ? ' tabindex="-1"' : '' %>><%= t.name %></button><% }) %></div><% } %>
+          <% _mt.forEach((t, i) => { %><section class="sg-mt-panel" id="<%= _mtId %>-p<%= i %>"<%- _mt.length > 1 ? ' role="tabpanel" aria-labelledby="' + _mtId + '-t' + i + '"' : '' %>>
+            <% if (_mt.length > 1) { %><h3 class="sg-mt-pt"><%= t.name %></h3><% } %>
+            <ul class="sg-mt-list" role="list"><% t.dishes.forEach(d => { %><li>
+              <p class="sg-mt-line"><span class="sg-mt-name"><%= d.name %></span><span class="sg-mt-dots" aria-hidden="true"></span><% if (d.price) { %><span class="sg-mt-price"><%= d.price %></span><% } %></p>
+              <% if (d.words || d.tag) { %><p class="sg-mt-words"><% if (d.tag) { %><span class="sg-mt-tag"><%= d.tag %></span> <% } %><%= d.words %></p><% } %>
+            </li><% }) %></ul>
+          </section><% }) %>
+          <% if (ab.note) { %><p class="sg-mt-note"><%= ab.note %></p><% } %>
+        </div>
+        <% if (_mt.length > 1) { %><script>(function () {
+          if (window.__sgMenuTabs) return; window.__sgMenuTabs = 1;
+          function pick(list, i, focus) { var tabs = list.querySelectorAll('[role=tab]'); tabs.forEach(function (b, j) { var on = i === j, p = document.getElementById(b.getAttribute('aria-controls')); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; if (p) p.hidden = !on; }); if (focus) tabs[i].focus(); }
+          function init() { document.querySelectorAll('.sg-mt-tabs').forEach(function (list) {
+            if (list.__on) return; list.__on = 1; list.hidden = false; list.closest('.sg-mt-card').classList.add('sg-mt-js'); pick(list, 0);
+            var tabs = Array.prototype.slice.call(list.querySelectorAll('[role=tab]'));
+            tabs.forEach(function (b, i) { b.addEventListener('click', function () { pick(list, i); }); });
+            list.addEventListener('keydown', function (e) { var i = tabs.indexOf(document.activeElement); if (i < 0) return; var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null; if (n === null) return; e.preventDefault(); pick(list, (n + tabs.length) % tabs.length, true); });
+          }); }
+          if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+        })();</script><% } %>
+        <% } else if (_pv) { %><p class="sg-mt-head"><em>Only you see this: add your dishes below.</em></p><% } %>
+      <% } else if (at === 'pricelist') { %>
+        <% const _pl = localBlocks.priceRows(site, ab.row, typeof basePath !== 'undefined' ? basePath : ''); %>
+        <% if (ab.label || blk.heading || (ab.text || []).length) { %><div class="sg-pl-head"><% abWords('h') %><% (ab.text || []).forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %></div><% } %>
+        <% if (_pl.length) { %><div class="sg-pl-card" data-reveal><ul class="sg-pl-list" role="list">
+          <% _pl.forEach(r => { %><li class="sg-pl-row">
+            <div class="sg-pl-what"><p class="sg-pl-name"><%= r.name %></p><% if (r.words || r.time) { %><p class="sg-pl-words"><% if (r.time) { %><span class="sg-pl-time"><%= r.time %></span><% } %><%= r.words %></p><% } %></div>
+            <% if (r.price) { %><p class="sg-pl-price"><%= r.price %></p><% } %>
+            <% if (r.href) { %><a class="sg-pl-btn" href="<%= r.href %>" aria-label="<%= (ab.book || 'Book') + ': ' + r.name %>"><%= ab.book || 'Book' %></a><% } else { %><span class="sg-pl-nobtn" aria-hidden="true"></span><% } %>
+          </li><% }) %>
+        </ul><% if (ab.note) { %><p class="sg-pl-note"><%= ab.note %></p><% } %></div>
+        <% } else if (_pv) { %><p class="sg-pl-head"><em>Only you see this: add your services and prices below.</em></p><% } %>
+        <% if (ab.button) { %><div class="sg-pl-head"><% abWords('b') %></div><% } %>
+      <% } else if (at === 'areamap') { %>
+        <% const _am = localBlocks.areaMap(site, ab, typeof basePath !== 'undefined' ? basePath : '', typeof areas !== 'undefined' ? areas : []); %>
+        <div class="sg-am-art">
+          <% if (_am.base) { %><svg class="sg-am-map" viewBox="-70 -10 <%= _am.w + 140 %> <%= _am.h + 20 %>" aria-hidden="true" focusable="false">
+            <path class="sg-am-land" d="M70 120C95 52 190 30 275 38c80 8 120-14 190 6 78 22 118 84 112 158-6 70 30 112-8 160-40 50-130 40-205 44-86 5-120 18-190-6-72-25-138-46-152-122-12-62 22-92 48-158z"/>
+            <ellipse class="sg-am-reach" cx="<%= _am.base.x %>" cy="<%= _am.base.y %>" rx="<%= _am.towns.length > 6 ? 258 : 186 %>" ry="<%= _am.towns.length > 6 ? 184 : 140 %>"/>
+            <% _am.towns.forEach(t => { %><path class="sg-am-road" d="M<%= _am.base.x %> <%= _am.base.y %> Q<%= Math.round((_am.base.x + t.x) / 2 + (t.y - _am.base.y) * .18) %> <%= Math.round((_am.base.y + t.y) / 2 - (t.x - _am.base.x) * .18) %> <%= t.x %> <%= t.y %>"/><% }) %>
+            <% _am.towns.forEach(t => { %><g class="sg-am-town"><circle cx="<%= t.x %>" cy="<%= t.y %>" r="7"/><text x="<%= t.x + (t.anchor === 'start' ? 12 : t.anchor === 'end' ? -12 : 0) %>" y="<%= t.y + (t.anchor === 'middle' ? (t.below ? 24 : -14) : 5) %>" text-anchor="<%= t.anchor %>"><%= t.name %></text></g><% }) %>
+            <g class="sg-am-home"><circle cx="<%= _am.base.x %>" cy="<%= _am.base.y %>" r="20"/><path d="M<%= _am.base.x - 9 %> <%= _am.base.y + 1 %>l9-8 9 8v8h-6v-5h-6v5h-6z"/><text x="<%= _am.base.x %>" y="<%= _am.base.y + 46 %>" text-anchor="middle"><%= _am.base.name %></text></g>
+          </svg><% } %>
+        </div>
+        <div class="sg-am-words" data-reveal>
+          <% abWords('h') %><% (ab.text || []).forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %>
+          <% if (ab.reach) { %><p class="sg-am-reachw"><%= ab.reach %><%= _am.base ? ' of ' + _am.base.name : '' %></p><% } %>
+          <% if (_am.base) { %><ul class="sg-am-list" role="list"><% [_am.base].concat(_am.towns).forEach(t => { %><li><% if (t.href) { %><a href="<%= t.href %>"><%= t.name %></a><% } else { %><span><%= t.name %></span><% } %></li><% }) %></ul>
+          <% } else if (_pv) { %><p class="sg-ab-p"><em>Only you see this: add your towns below, or in the Trust section.</em></p><% } %>
+          <p class="sg-am-draw">A drawing of the towns we serve, not to scale.</p>
+          <% abWords('b') %>
+        </div>
+      <% } else if (at === 'emailband') { %>
+        <% const _ebStatic = typeof staticExport !== 'undefined' && staticExport, _ebNl = typeof netlifyForms !== 'undefined' && netlifyForms, _ebOn = firstScreen.formOn(site, _ebStatic, _ebNl), _ebId = 'eb' + (blk.id || blk._i), _ebBp = typeof basePath !== 'undefined' ? basePath : ''; %>
+        <div class="sg-eb-words"><% abWords('h') %><% (ab.text || []).forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %></div>
+        <div class="sg-eb-side">
+          <% if (_ebOn) { %><form method="POST" action="<%= _ebNl ? 'thank-you.html' : _ebBp + '/contact' %>" enctype="multipart/form-data" class="sg-eb-form<%= ab.short === false ? ' sg-eb-two' : '' %>" <%- _ebNl ? 'name="contact" data-netlify="true" netlify-honeypot="website"' : '' %> <%= _pv ? 'onsubmit="return false;"' : '' %>>
+            <% if (_ebNl) { %><input type="hidden" name="form-name" value="contact"><input type="hidden" name="message" value="Please add me to the email list."><% } %>
+            <input type="hidden" name="sg_list" value="1">
+            <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <% if (ab.short === false) { %><label class="sg-eb-lab" for="<%= _ebId %>-n">First name</label><input id="<%= _ebId %>-n" type="text" name="name" autocomplete="given-name" maxlength="100" placeholder="First name"><% } %>
+            <label class="sg-eb-lab" for="<%= _ebId %>-e">Email</label><input id="<%= _ebId %>-e" type="email" name="email" autocomplete="email" maxlength="254" required placeholder="you@example.com">
+            <button type="submit" class="sg-eb-btn"><%= ab.send || 'Join' %></button>
+          </form><% } else if (_pv) { %><p class="sg-eb-note"><em>Only you see this: turn on "Take messages" in the Contact section and the email box shows here.</em></p><% } %>
+          <% if (ab.note && _ebOn) { %><p class="sg-eb-note"><%= ab.note %></p><% } %>
+        </div>
       <% } else if (at === 'spotcards') { %>
         <% if (ab.label || blk.heading || (ab.text || []).length) { %><div class="sg-sp-head"><% abWords('ht') %></div><% } %>
         <% if (ab.item.length) { %><ul class="sg-sp-grid" role="list">
