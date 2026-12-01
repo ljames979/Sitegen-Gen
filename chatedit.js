@@ -19,7 +19,9 @@ const TEXT_RULES = [
   [/^faq\.items\.\d+\.question$/, 200], [/^faq\.items\.\d+\.answer$/, 600],
   [/^whyChoose\.items\.\d+\.title$/, 80], [/^whyChoose\.items\.\d+\.text$/, 240],
   [/^announcement\.text$/, 160], [/^announcement\.linkText$/, 40],
-  [/^seo\.title$/, 70], [/^seo\.description$/, 170]
+  [/^seo\.title$/, 70], [/^seo\.description$/, 170],
+  // a content block's words: only when the owner picked that block on the page (see focus below)
+  [/^blocks\.items\.\d+\.heading$/, 120], [/^blocks\.items\.\d+\.buttonText$/, 40], [/^blocks\.items\.\d+\.body$/, 3000]
 ];
 const STYLE_ENUMS = {
   buttonShape: ['square', 'rounded', 'pill'], corners: ['sharp', 'soft', 'round'], spacing: ['compact', 'airy', ''],
@@ -47,6 +49,83 @@ function snapshot(site, scope) {
   return o;
 }
 
+// ---- Click a block, then tell the AI (2026-12-01) ----
+// The owner picks one part of the page in the editor preview; the AI then sees only that part and may change only it.
+// The browser sends what it knows about the click: blk (index of a content block), fam (a section family name) and
+// text (the words in the clicked part). The server works out which part that is.
+const FOCUS_SECTIONS = { hero: 'Top of the page', about: 'About', services: 'Services', faq: 'FAQ', whyChoose: 'Why choose us', announcement: 'Announcement bar' };
+const FAM_KEYS = { hero: 'hero', about: 'about', services: 'services', faq: 'faq', why: 'whyChoose', whyChoose: 'whyChoose', announcement: 'announcement' };
+const normText = (t) => String(t || '').replace(/[\[\]{}|*_]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+function strings(v, out = []) {
+  if (typeof v === 'string') { if (v.trim()) out.push(v); }
+  else if (Array.isArray(v)) v.forEach(x => strings(x, out));
+  else if (v && typeof v === 'object') Object.values(v).forEach(x => strings(x, out));
+  return out;
+}
+function blockLabel(b) {
+  let kind = '';
+  try { kind = (require('./mixpage').BLOCK_KINDS || {})[b.type] || ''; } catch (_) {}
+  const h = clip(String(b.heading || '').replace(/[\[\]]/g, ''), 50);
+  return h ? `Block: ${h}` : `Block: ${kind || 'content block'}`;
+}
+function resolveFocus(site, raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const s = site.sections || {};
+  const items = (s.blocks && s.blocks.items) || [];
+  if (raw.blk != null && raw.blk !== '') {
+    const i = Number(raw.blk);
+    const b = Number.isInteger(i) && i >= 0 && i < items.length ? items[i] : null;
+    if (!b || typeof b !== 'object') return null;
+    if (!b.heading && !b.buttonText && !b.body) return null;
+    return { kind: 'block', index: i, bid: b.id || '', key: `blocks.items.${i}`, label: blockLabel(b) };
+  }
+  const fam = FAM_KEYS[clip(raw.fam, 30)];
+  if (fam && (fam !== 'announcement' || s.announcement)) return { kind: 'section', key: fam, label: FOCUS_SECTIONS[fam] };
+  // no marker: the section whose words show up most in the clicked part
+  const text = normText(clip(raw.text, 4000));
+  if (text.length < 4) return null;
+  const snap = snapshot(site, 'client');
+  let best = null, bestN = 0;
+  for (const key of Object.keys(FOCUS_SECTIONS)) {
+    if (!snap[key]) continue;
+    const n = strings(snap[key]).map(normText).filter(t => t.length >= 6 && text.includes(t.slice(0, 120))).length;
+    if (n > bestN) { best = key; bestN = n; }
+  }
+  return best ? { kind: 'section', key: best, label: FOCUS_SECTIONS[best] } : null;
+}
+// is a path inside the picked part?
+function inFocus(focus, path) {
+  if (!focus) return !/^blocks\./.test(path);   // a block's words only change when that block was picked
+  return path === focus.key || path.startsWith(focus.key + '.');
+}
+// a block body written as "key: value | value" lines must keep its lines, keys and pieces; only words change
+const WORD_KEYS = /^(label|text|caption|item|card|pair|title|sub|line|quote|heading|name|note|tag|step|point|question|answer|q|a)$/i;
+const isWordPart = (p) => { const t = String(p || '').trim(); return t.length >= 2 && !/^(?:https?:|\/)/i.test(t) && !/^(?:#[0-9a-f]{3,8}|rgba?\(.*\))$/i.test(t) && /[a-z]/i.test(t); };
+function sameShape(before, after) {
+  const A = String(before || '').split('\n'), B = String(after || '').split('\n');
+  if (!A.some(l => /^[a-z]+:\s?/i.test(l))) return !B.some(l => /^(?:https?:|<)/i.test(l.trim()));
+  if (A.length !== B.length) return false;
+  for (let i = 0; i < A.length; i++) {
+    const ma = A[i].match(/^([a-z]+):\s?(.*)$/i), mb = B[i].match(/^([a-z]+):\s?(.*)$/i);
+    if (!ma) { if (A[i].trim() !== B[i].trim() && (mb || /^(?:https?:|<)/i.test(B[i].trim()))) return false; continue; }
+    if (!mb || ma[1].toLowerCase() !== mb[1].toLowerCase()) return false;
+    if (!WORD_KEYS.test(ma[1])) { if (ma[2].trim() !== mb[2].trim()) return false; continue; }
+    const pa = ma[2].split(' | '), pb = mb[2].split(' | ');
+    if (pa.length !== pb.length) return false;
+    for (let j = 0; j < pa.length; j++) if (!isWordPart(pa[j]) && pa[j].trim() !== pb[j].trim()) return false;
+  }
+  return true;
+}
+function focusSnapshot(site, scope, focus) {
+  if (!focus) return snapshot(site, scope);
+  if (focus.kind === 'block') {
+    const b = site.sections.blocks.items[focus.index];
+    return { [focus.key]: { type: b.type || '', heading: b.heading || '', buttonText: b.buttonText || '', body: b.body || '' } };
+  }
+  const all = snapshot(site, scope);
+  return { [focus.key]: all[focus.key] || {} };
+}
+
 const SYSTEM = `You are the editing assistant inside a website builder. The owner of a small business tells you a change to make to their site. You answer with edit operations; nothing is applied until they approve.
 
 Hard rules:
@@ -60,10 +139,15 @@ Hard rules:
    "ops": [ {"op":"set","path":"hero.headline","value":"..."},
             {"op":"add","path":"services.items","value":{"title":"...","description":"..."}},
             {"op":"remove","path":"faq.items","index":2} ]}
-- Paths use dots and zero-based numbers, e.g. services.items.0.title, about.body, theme.primaryColor (a #rrggbb colour), theme.bands (true/false).`;
+- Paths use dots and zero-based numbers, e.g. services.items.0.title, about.body, theme.primaryColor (a #rrggbb colour), theme.bands (true/false).
+- If the owner picked one part of the page, change only that part, using the paths shown for it. Colours and the look belong to the whole site, so say so instead of changing them.
+- A block's body may be lines like "item: Name | words" or "photo: https://...". Keep every line, every key before the colon and every "|" piece in place, and keep links, photo addresses and colour codes exactly as they are; change only the words.`;
 
-function buildPrompt(site, instruction, scope, brief = '') {
-  return `Business: ${site.name}\n${brief ? brief + '\n' : ''}Current content (editable fields only):\n${JSON.stringify(snapshot(site, scope))}\n\nOwner's request: ${clip(instruction, 600)}`;
+function buildPrompt(site, instruction, scope, brief = '', focus = null) {
+  const picked = !focus ? '' : focus.kind === 'block'
+    ? `The owner clicked one block on the page (${focus.label}). Change only it. Paths: ${focus.key}.heading, ${focus.key}.buttonText, ${focus.key}.body.\n`
+    : `The owner clicked one part of the page (${focus.label}). Change only paths that start with "${focus.key}.".\n`;
+  return `Business: ${site.name}\n${brief ? brief + '\n' : ''}${picked}Current content (editable fields only):\n${JSON.stringify(focusSnapshot(site, scope, focus))}\n\nOwner's request: ${clip(instruction, 600)}`;
 }
 
 function parseReply(text) {
@@ -83,6 +167,8 @@ const FIXED = { 'hero.headline': 'Headline at the top', 'hero.subheadline': 'Lin
   'about.body': 'About text', 'seo.title': 'Google: page title', 'seo.description': 'Google: search description', 'announcement.linkText': 'Announcement bar: link words' };
 function friendlyLabel(path) {
   if (FIXED[path]) return FIXED[path];
+  const bm = path.match(/^blocks\.items\.\d+\.(heading|buttonText|body)$/);
+  if (bm) return `Picked block: ${({ heading: 'heading', buttonText: 'button', body: 'words' })[bm[1]]}`;
   let m = path.match(/^(\w+)\.(heading|eyebrow)$/);
   if (m) return `${NAMES[m[1]] || m[1]}: ${m[2] === 'heading' ? 'section heading' : 'small line above the heading'}`;
   m = path.match(/^(services|faq|whyChoose)\.items\.(\d+)\.(\w+)$/);
@@ -110,7 +196,7 @@ function getAt(obj, parts) { let c = obj; for (const p of parts) { if (c == null
 
 // Apply operations to copies of sections/theme. Returns the new objects, a list of human-readable
 // changes, and how many operations were refused.
-function applyOps(site, ops, { scope = 'owner', styles = [] } = {}) {
+function applyOps(site, ops, { scope = 'owner', styles = [], focus = null } = {}) {
   const sections = JSON.parse(JSON.stringify(site.sections));
   const theme = JSON.parse(JSON.stringify(site.theme));
   const changes = []; let rejected = 0;
@@ -121,6 +207,7 @@ function applyOps(site, ops, { scope = 'owner', styles = [] } = {}) {
     const op = list[i];
     if (!op || typeof op !== 'object') { rejected++; continue; }
     const path = clip(op.path, 80);
+    if (!inFocus(focus, path)) { rejected++; continue; }
 
     if (op.op === 'set' && path.startsWith('theme.')) {
       if (scope === 'client') { rejected++; continue; }
@@ -143,9 +230,11 @@ function applyOps(site, ops, { scope = 'owner', styles = [] } = {}) {
       if (typeof op.value !== 'string') { rejected++; continue; }
       const parent = getAt(sections, parts.slice(0, -1));
       if (!parent || typeof parent !== 'object') { rejected++; continue; }
-      const v = clip(op.value, rule[1]);
-      if (!v && !/\.(eyebrow|trustText|text|linkText)$/.test(path)) { rejected++; continue; }
+      const isBody = /^blocks\.items\.\d+\.body$/.test(path);
+      const v = isBody ? String(op.value).replace(/\u0000/g, '').replace(/\r\n?/g, '\n').trim().slice(0, rule[1]) : clip(op.value, rule[1]);
+      if (!v && !/\.(eyebrow|trustText|text|linkText|buttonText)$/.test(path)) { rejected++; continue; }
       const before = String(parent[parts[parts.length - 1]] || '');
+      if (isBody && !sameShape(before, v)) { rejected++; continue; }
       if (before === v) continue;
       parent[parts[parts.length - 1]] = v;
       if (path === 'announcement.text') { parent.enabled = !!v; changes.push({ i, label: 'Announcement bar at the top', before, after: v || '(bar removed)', text: true }); continue; }
@@ -176,4 +265,4 @@ function applyOps(site, ops, { scope = 'owner', styles = [] } = {}) {
   return { sections, theme, changes, rejected };
 }
 
-module.exports = { SYSTEM, buildPrompt, parseReply, applyOps, snapshot, honesty, friendlyLabel, MAX_OPS, STYLE_ENUMS };
+module.exports = { SYSTEM, buildPrompt, parseReply, applyOps, snapshot, focusSnapshot, resolveFocus, sameShape, honesty, friendlyLabel, MAX_OPS, STYLE_ENUMS, FOCUS_SECTIONS };

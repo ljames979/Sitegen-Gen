@@ -1438,3 +1438,10 @@ Editor: **Show the client → Approve, pay and launch**, or **Business → Sell 
 - **Accept a client's wording change** (`suggestfix.js`): on Client feedback, a note like Change "A" to "B" gets an Accept button that swaps those words everywhere on the site (version saved first, note ticked). You can type the words yourself for other notes.
 - **Find new clients** (`prospects.js`, `/prospects`): pick a kind of business and a town; SiteGen lists local businesses from OpenStreetMap (free, no key), checks their websites, and drafts a short email. "Make a demo" builds a site for one and links it back. It needs the internet to reach nominatim.openstreetmap.org and overpass-api.de. Never sends anything by itself.
 - **Batch photo tools** (`photofocus.js`, Design tools › Batch photo tools): *Smart crop all* finds the pet, person or thing in every photo and keeps it in view wherever a block crops it (only the centre point changes, never the photo; it can be switched off). *Cut out all* makes the cut-outs for every "Pets cut out" block in one go. Both use the cut-out tool (`npm install`), and save a version first.
+
+## Claude skills in this repo
+
+Opening this folder in Claude Code (desktop app or terminal) loads two skills from `.claude/skills/`:
+
+- **/sitegen**: builds a finished single-file homepage for a client from the SiteGen kit in `.claude/skills/sitegen/kit/` (44 styles, 40 sections, 16 premium heroes). Type `/sitegen` and give the business details, or say "draft it".
+- **frontend-design**: Anthropic's design skill (Apache 2.0). Claude uses it on its own when it designs or changes pages here, to avoid the generic "made by AI" look.
