@@ -1445,3 +1445,5 @@ Opening this folder in Claude Code (desktop app or terminal) loads two skills fr
 
 - **/sitegen**: builds a finished single-file homepage for a client from the SiteGen kit in `.claude/skills/sitegen/kit/` (44 styles, 40 sections, 16 premium heroes). Type `/sitegen` and give the business details, or say "draft it".
 - **frontend-design**: Anthropic's design skill (Apache 2.0). Claude uses it on its own when it designs or changes pages here, to avoid the generic "made by AI" look.
+
+On the PC copy, the skills sit in `skills-install\` until you double-click `install-skills.bat` once (it copies them into `.claude\skills\`).
