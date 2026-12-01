@@ -104,6 +104,10 @@ before(async () => {
           { op: 'set', path: 'hero.headline', value: 'Licensed roofers on call 24/7' },
           { op: 'set', path: 'announcement.text', value: 'Winter special: 15% off gutter cleaning' },
           { op: 'set', path: 'hero.subheadline', value: 'Friendly help with your roof.' } ] });
+        if (ask.includes('ZZ-EDIT-FOCUS')) return say({ reply: 'Shorter words in that block.', ops: [
+          { op: 'set', path: 'blocks.items.0.heading', value: 'Three easy steps' },
+          { op: 'set', path: 'hero.headline', value: 'Should not change' },
+          { op: 'set', path: 'theme.primaryColor', value: '#222222' } ] });
         if (ask.includes('ZZ-EDIT-NOIR')) return say({ reply: 'Switched to a dark look.', ops: [{ op: 'set', path: 'theme.style', value: 'noir' }] });
         if (ask.includes('ZZ-EDIT-NONE')) return say({ reply: 'I cannot change your phone number here.', ops: [{ op: 'set', path: 'contact.phone', value: '555' }] });
         return say('sorry, no json here');
@@ -7414,4 +7418,37 @@ test('menu with tabs, price list you can book, drawn area map and the email list
   assert.deepEqual(leads, [{ email: 'fan@x.test', message: 'Please add me to the email list.' }]);
   const editor = await (await c.get(editPath)).text();
   ['menutabs', 'pricelist', 'areamap', 'emailband'].forEach(t => assert.match(editor, new RegExp(`data-newblock="${t}"`)));
+});
+
+test('chat-to-edit with a picked block: only that block changes, and the AI sees only it', async () => {
+  const Database = require('better-sqlite3'); const raw = new Database(TEST_DB);
+  const c = makeClient();
+  const { siteId } = await basicSite(c, 'chatedit-focus@example.com', 'Focus Co', {});
+  const sec = JSON.parse(raw.prepare('SELECT sections FROM sites WHERE id = ?').get(siteId).sections);
+  sec.blocks = { items: [{ id: 'fb1', type: 'steps', heading: 'How it works', body: 'Call, visit, done.' }] };
+  raw.prepare('UPDATE sites SET sections = ? WHERE id = ?').run(JSON.stringify(sec), siteId);
+  const base = `/sites/${siteId}`;
+  const pj = (path, o) => c.post(path, JSON.stringify(o), { headers: { 'content-type': 'application/json' } });   // the browser sends JSON
+  const n0 = aiRequests.length;
+  const r = await (await pj(base + '/ai-edit', { instruction: 'ZZ-EDIT-FOCUS shorter', focus: { blk: '0', fam: '', text: 'How it works' } })).json();
+  assert.equal(r.ok, true); assert.match(r.focus, /How it works/);
+  assert.deepEqual(r.changes.map(x => x.label), ['Picked block: heading']); assert.equal(r.skipped, 2);
+  const sent = aiRequests.slice(n0).map(q => q.body.messages[0].content).join('\n');
+  assert.match(sent, /clicked one block/); assert.doesNotMatch(sent, /primaryColor/);
+  const ap = await (await c.post(base + '/ai-edit/apply', { token: r.token })).json();
+  assert.equal(ap.ok, true); assert.equal(ap.applied, 1);
+  const now = JSON.parse(raw.prepare('SELECT sections FROM sites WHERE id = ?').get(siteId).sections);
+  assert.equal(now.blocks.items[0].heading, 'Three easy steps'); assert.notEqual(now.hero.headline, 'Should not change');
+  // a part without words is refused with a plain message; the editor offers the pick button
+  const bad = await (await pj(base + '/ai-edit', { instruction: 'ZZ-EDIT-FOCUS', focus: { blk: '9' } })).json();
+  assert.equal(bad.ok, false); assert.match(bad.error, /Pick a section or block/);
+  // the block moved between asking and applying: refused
+  now.blocks.items[0].heading = 'How it works'; raw.prepare('UPDATE sites SET sections = ? WHERE id = ?').run(JSON.stringify(now), siteId);
+  const r2 = await (await pj(base + '/ai-edit', { instruction: 'ZZ-EDIT-FOCUS', focus: { blk: '0' } })).json();
+  assert.ok(r2.token);
+  now.blocks.items.unshift({ id: 'other', type: 'steps', heading: 'Another', body: 'x' });
+  raw.prepare('UPDATE sites SET sections = ? WHERE id = ?').run(JSON.stringify(now), siteId);
+  assert.match((await (await c.post(base + '/ai-edit/apply', { token: r2.token })).json()).error, /moved/);
+  assert.match(await (await c.get(base + '/edit')).text(), /Pick a part of the page/);
+  raw.close();
 });

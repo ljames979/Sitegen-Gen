@@ -40,6 +40,9 @@ The ten animated icons in `public/lottie/icons.js` are drawn by `tools/build-lot
 - **IS-Net (DIS, isnet-general-use)** by Xuebin Qin et al. (https://github.com/xuebinqin/DIS), Apache License 2.0, for ✂ Cut out and the editor's Select subject (`cutout.js`), from the same rembg releases.
 Both run on this computer with onnxruntime-node (MIT) and sharp (Apache-2.0); no photo is sent to another service.
 
+## Claude skill "frontend-design": Apache 2.0
+`.claude/skills/frontend-design/` is Anthropic's skill from https://github.com/anthropics/skills (Apache License 2.0, copy in that folder's LICENSE.txt), unchanged. It guides Claude when it works on this app; it is not part of the sites SiteGen makes.
+
 ## Not used
 - **Preline UI**: free components are MIT but carry an additional "Preline UI Fair Use License" (attribution, no competing product, the license must travel with redistributed copies). SiteGen is resold as generated sites, so none of Preline's code is bundled. The interactive pieces are plain `<details>`, CSS scroll-snap and our own `public/sg-lib.js`.
 - **Flowbite** (MIT core): available as a fallback source; no markup from it is used yet.

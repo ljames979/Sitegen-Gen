@@ -833,19 +833,23 @@ module.exports = function (app, deps) {
       const instruction = str((req.body || {}).instruction, 600);
       if (!instruction) return res.status(400).json({ ok: false, error: 'Tell me what you would like to change.' });
       if (!hasAiProvider()) return res.json({ ok: false, error: 'AI editing isn\'t set up yet — add ANTHROPIC_API_KEY to the .env file.' });
-      const text = await aiComplete({ system: chatedit.SYSTEM, prompt: chatedit.buildPrompt(site, instruction, scope, scope === 'client' ? '' : designBrief.editBrief(site)), maxTokens: 2000 });
+      // "Pick a part of the page": the change is kept to the block or section the person clicked
+      const rawFocus = (req.body || {}).focus;
+      const focus = rawFocus ? chatedit.resolveFocus(site, rawFocus) : null;
+      if (rawFocus && !focus) return res.json({ ok: false, error: 'The AI can\'t change the words in that part. Pick a section or block with words in it, or clear the pick to change the whole page.' });
+      const text = await aiComplete({ system: chatedit.SYSTEM, prompt: chatedit.buildPrompt(site, instruction, scope, scope === 'client' ? '' : designBrief.editBrief(site), focus), maxTokens: 2000 });
       const parsed = chatedit.parseReply(text);
       if (!parsed) return res.json({ ok: false, error: 'The AI didn\'t give a usable answer. Nothing was changed — try again or word it differently.' });
-      const result = chatedit.applyOps(site, parsed.ops, { scope, styles: extraThemes.ALL_STYLES });
+      const result = chatedit.applyOps(site, parsed.ops, { scope, styles: extraThemes.ALL_STYLES, focus });
       // the honesty check: wording that states something the site and the request don't is held back, with the reason
       const { ok: offered, held } = chatedit.honesty(site, result.changes, instruction);
       const heldOut = held.map(h => ({ label: h.label, after: h.after, reasons: h.reasons }));
-      if (!offered.length) return res.json({ ok: true, reply: parsed.reply || 'I couldn\'t find anything to change for that request.', changes: [], held: heldOut, token: '' });
+      if (!offered.length) return res.json({ ok: true, reply: parsed.reply || 'I couldn\'t find anything to change for that request.', changes: [], held: heldOut, token: '', focus: focus ? focus.label : '' });
       for (const [k, v] of editProposals) if (v.exp < Date.now()) editProposals.delete(k);
       const token = crypto.randomBytes(16).toString('hex');
-      editProposals.set(token, { siteId: site.id, scope, ops: parsed.ops, allowed: offered.map(c => c.i), instruction, exp: Date.now() + 15 * 60 * 1000 });
+      editProposals.set(token, { siteId: site.id, scope, ops: parsed.ops, allowed: offered.map(c => c.i), instruction, focus, exp: Date.now() + 15 * 60 * 1000 });
       const heads = scope === 'client' ? [] : designBrief.warnings(site, parsed.ops);
-      res.json({ ok: true, reply: [parsed.reply, ...heads.map(h => 'Heads up: ' + h)].filter(Boolean).join(' '), notes: heads, changes: offered, held: heldOut, token, skipped: result.rejected });
+      res.json({ ok: true, reply: [parsed.reply, ...heads.map(h => 'Heads up: ' + h)].filter(Boolean).join(' '), notes: heads, changes: offered, held: heldOut, token, skipped: result.rejected, focus: focus ? focus.label : '' });
     };
   }
   function editApplyHandler(scope) {
@@ -859,7 +863,11 @@ module.exports = function (app, deps) {
       if (picks && !picks.size) return res.json({ ok: false, error: 'Tick at least one change first.' });
       const ops = (p.ops || []).slice(0, chatedit.MAX_OPS).filter((o, i) => allowed.has(i) && (!picks || picks.has(i)));
       editProposals.delete(str(req.body.token, 64));
-      const result = chatedit.applyOps(site, ops, { scope, styles: extraThemes.ALL_STYLES });
+      if (p.focus && p.focus.kind === 'block') {   // the picked block must still be where it was
+        const b = ((site.sections.blocks && site.sections.blocks.items) || [])[p.focus.index];
+        if (!b || (b.id || '') !== p.focus.bid) return res.json({ ok: false, error: 'That block has moved since you asked. Pick it again and ask again.' });
+      }
+      const result = chatedit.applyOps(site, ops, { scope, styles: extraThemes.ALL_STYLES, focus: p.focus || null });
       if (!result.changes.length) return res.json({ ok: false, error: 'Nothing to apply.' });
       saveVersion(site.id, site.theme, site.sections, site.layout, ('Before AI edit: ' + p.instruction).slice(0, 60));
       const v = db.prepare('SELECT id FROM site_versions WHERE site_id = ? ORDER BY id DESC LIMIT 1').get(site.id);

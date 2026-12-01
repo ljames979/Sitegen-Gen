@@ -944,7 +944,7 @@
         <details class="section-block settings-block" data-tab="features" id="improveBlock">
           <summary>✨ Improve with AI</summary>
           <h4 class="imp-h" id="aiEditBlock">Tell the AI what to change</h4>
-          <%- include('_aiedit', { aiBase: '/sites/' + site.id, aiOn: aiConfigured, aiTheme: true }) %>
+          <%- include('_aiedit', { aiBase: '/sites/' + site.id, aiOn: aiConfigured, aiTheme: true, aiPick: true }) %>
           <h4 class="imp-h" style="margin-top:22px;padding-top:16px;border-top:1px solid #e2e8f0;">Or let the AI review the whole site</h4>
           <%- include('_improve', { site, aiOn: aiConfigured }) %>
         </details>
@@ -2572,7 +2572,7 @@
         st.textContent = '.sg-edit-hover{outline:2px dashed #2563eb !important;outline-offset:3px;cursor:pointer !important}';
         doc.head.appendChild(st);
         let last = null;
-        doc.addEventListener('mouseover', (e) => { if (!box.checked || e.target.closest('.sg-lt') || doc.documentElement.classList.contains('sg-ts-mode') || doc.documentElement.classList.contains('sg-es-mode')) return; if (last) last.classList.remove('sg-edit-hover'); last = e.target.closest('h1,h2,h3,h4,p,li,a,img,figure,span,div,section'); if (last) last.classList.add('sg-edit-hover'); });
+        doc.addEventListener('mouseover', (e) => { if (!box.checked || e.target.closest('.sg-lt') || doc.documentElement.classList.contains('sg-ts-mode') || doc.documentElement.classList.contains('sg-es-mode') || doc.documentElement.classList.contains('sg-ai-pick')) return; if (last) last.classList.remove('sg-edit-hover'); last = e.target.closest('h1,h2,h3,h4,p,li,a,img,figure,span,div,section'); if (last) last.classList.add('sg-edit-hover'); });
         doc.addEventListener('mouseout', () => { if (last) last.classList.remove('sg-edit-hover'); last = null; });
         // the editor's shortcuts work while the preview has focus too (typing on the page keeps its own undo)
         doc.addEventListener('keydown', (e) => {
@@ -2583,7 +2583,7 @@
         });
         doc.addEventListener('click', (e) => {
           if (Date.now() - (doc.__sgRzAt || 0) < 400) { e.preventDefault(); e.stopPropagation(); return; }   // the end of a box-handle drag
-          if (!box.checked || e.target.closest('.sg-lt, .sg-ie, .sg-txbar, .sg-tx-grip, .sg-tx-size, .sg-tsbar, .sg-ts-grip, .sg-ts-rz, .sg-picbar, .sg-pic-grip, .sg-pic-size, .sg-pic-turn, .sg-pic') || doc.documentElement.classList.contains('sg-ts-mode') || doc.documentElement.classList.contains('sg-es-mode')) return;
+          if (!box.checked || e.target.closest('.sg-lt, .sg-ie, .sg-txbar, .sg-tx-grip, .sg-tx-size, .sg-tsbar, .sg-ts-grip, .sg-ts-rz, .sg-picbar, .sg-pic-grip, .sg-pic-size, .sg-pic-turn, .sg-pic') || doc.documentElement.classList.contains('sg-ts-mode') || doc.documentElement.classList.contains('sg-es-mode') || doc.documentElement.classList.contains('sg-ai-pick')) return;
           e.preventDefault();
           if (editing && editing.node.contains(e.target)) return;   // a click inside the words being typed places the caret
           e.stopPropagation();

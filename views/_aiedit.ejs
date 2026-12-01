@@ -1,4 +1,5 @@
-<%# "Tell the AI what to change" box. Needs: aiBase (URL prefix for /ai-edit), aiOn (AI configured), aiTheme (true if style changes are allowed, i.e. the owner) %>
+<%# "Tell the AI what to change" box. Needs: aiBase (URL prefix for /ai-edit), aiOn (AI configured), aiTheme (true if style changes are allowed, i.e. the owner).
+    Optional aiPick: true shows "Pick a part of the page" (needs the editor's preview, iframe#previewFrame). %>
 <div class="aiedit" id="aiEdit" data-base="<%= aiBase %>" data-undo="<%= aiTheme ? '1' : '' %>">
   <% if (!aiOn) { %>
     <p class="muted" style="font-size:13px;">Not set up yet. Add <code>ANTHROPIC_API_KEY</code> to the server's <code>.env</code> file to turn this on.</p>
@@ -11,6 +12,13 @@
       <button type="button" data-say="Add a special offer at the top of the site: " data-more="1">Add a special offer</button>
       <button type="button" data-say="Add a question to the FAQ: " data-more="1">Add a question</button>
     </div>
+    <% if (typeof aiPick !== 'undefined' && aiPick) { %>
+    <div class="aie-pick">
+      <button type="button" class="btn-secondary" id="aiEditPick">🎯 Pick a part of the page</button>
+      <span class="aie-picked" id="aiEditPicked" hidden><span></span><button type="button" id="aiEditUnpick" aria-label="Clear the pick and change the whole page">✕</button></span>
+      <p class="muted aie-pick-help" id="aiEditPickHelp">Optional. Click a section or block on the page first and the AI changes only that part.</p>
+    </div>
+    <% } %>
     <textarea id="aiEditText" rows="2" maxlength="600" placeholder="<%= aiTheme ? 'e.g. Make it warmer, add a winter special (15% off gutter cleaning until February), and change the main color to dark green' : 'e.g. Make the headline friendlier and add a question about parking' %>"></textarea>
     <button type="button" class="btn" id="aiEditAsk" style="margin-top:8px;">Show me the changes</button>
     <p class="muted" style="font-size:12px;margin:6px 0 0;">It only uses what the site already says and what you write here. Anything new (a license, "24/7", a number, a town) is held back and shown to you instead.</p>
@@ -31,6 +39,13 @@
   .ai-change:has(input:not(:checked)) { opacity: .55; }
   .ai-reply { background: #f1f5f9; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 14px; }
   .ai-held { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 13px; }
+  .aie-pick { margin: 0 0 8px; }
+  .aie-pick .btn-secondary { font-size: 13px; padding: 6px 12px; }
+  .aie-pick-help { font-size: 12px; margin: 4px 0 0; }
+  .aie-picked { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; padding: 4px 6px 4px 11px; border-radius: 999px; background: #eef2ff; border: 1px solid #a5b4fc; color: #312e81; font-size: 13px; }
+  .aie-picked[hidden] { display: none; }
+  .aie-picked button { all: unset; cursor: pointer; padding: 0 6px; border-radius: 999px; font-size: 12px; }
+  .aie-picked button:hover, .aie-picked button:focus-visible { background: #c7d2fe; }
   .ai-held ul { margin: 6px 0 0; padding-left: 18px; } .ai-held li { margin: 4px 0; }
 </style>
 <script>
@@ -43,6 +58,67 @@
     const r = await fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body) });
     try { return await r.json(); } catch (_) { return { ok: false, error: 'Something went wrong. Please try again.' }; }
   };
+  // ---- pick a part of the page: click a section or block in the preview, and the AI changes only that part ----
+  let focus = null;
+  const pickBtn = document.getElementById('aiEditPick'), picked = document.getElementById('aiEditPicked'), pickHelp = document.getElementById('aiEditPickHelp');
+  const frameDoc = () => { const f = document.getElementById('previewFrame'); try { return f && f.contentDocument && f.contentDocument.body ? f.contentDocument : null; } catch (_) { return null; } };
+  const CLASS_FAM = [['.hero, [class*="hero"]', 'hero'], ['.home-intro, #about', 'about'], ['.home-services, #services', 'services'], ['.lp-faq, .faq, #faq', 'faq'], ['.lp-why, #why', 'why'], ['.ann-bar', 'announcement']];
+  // the page-level part (a child of <main>, the header or the footer) an element sits in
+  const topPart = (el, d) => {
+    const m = d.querySelector('main') || d.body;
+    for (let n = el; n && n !== d.body; n = n.parentElement) { if (n.parentElement === m) return n; if ((n.tagName === 'FOOTER' || n.tagName === 'HEADER') && n.parentElement === d.body) return n; }
+    return null;
+  };
+  const describe = (el, d) => {
+    const blk = el.closest('[data-sg-blk]'), top = blk || topPart(el, d);
+    if (!top) return null;
+    const famEl = top.matches('[data-sg-fam]') ? top : top.querySelector('[data-sg-fam]');
+    let fam = famEl ? famEl.dataset.sgFam : '';
+    if (!fam && !blk) { const hit = CLASS_FAM.find(([sel]) => top.matches(sel)); if (hit) fam = hit[1]; }
+    const h = top.querySelector('h1, h2, h3');
+    const name = (h && h.textContent.replace(/\s+/g, ' ').trim().slice(0, 40)) || 'the part you clicked';
+    return { node: top, data: { blk: blk ? blk.dataset.sgBlk : '', fam: fam === 'custom' ? '' : fam, text: (top.innerText || top.textContent || '').slice(0, 4000) }, name };
+  };
+  let pickOff = null;
+  const markPicked = (d, node) => { d.querySelectorAll('.sg-ai-picked').forEach(n => n.classList.remove('sg-ai-picked')); if (node) node.classList.add('sg-ai-picked'); };
+  const clearPick = () => {
+    focus = null; if (picked) picked.hidden = true;
+    const d = frameDoc(); if (d) markPicked(d, null);
+    if (pickHelp) pickHelp.textContent = 'Optional. Click a section or block on the page first and the AI changes only that part.';
+  };
+  const stopPicking = () => { if (pickOff) { pickOff(); pickOff = null; } if (pickBtn) pickBtn.textContent = '🎯 Pick a part of the page'; };
+  if (pickBtn) pickBtn.addEventListener('click', () => {
+    if (pickOff) { stopPicking(); return; }
+    const d = frameDoc();
+    if (!d) { pickHelp.textContent = 'The preview isn\'t ready yet. Try again in a moment.'; return; }
+    if (!d.getElementById('sg-ai-pick-css')) {
+      const st = d.createElement('style'); st.id = 'sg-ai-pick-css';
+      st.textContent = '.sg-ai-pick *{cursor:crosshair!important}.sg-ai-pick-hover{outline:3px dashed #6366f1!important;outline-offset:-3px}.sg-ai-picked{outline:3px solid #6366f1!important;outline-offset:-3px}';
+      d.head.appendChild(st);
+    }
+    d.documentElement.classList.add('sg-ai-pick');
+    pickBtn.textContent = 'Stop picking';
+    pickHelp.textContent = 'Now click a section or block on the page. Press Esc to stop.';
+    let hover = null;
+    const over = (e) => { const r = describe(e.target, d); const n = r && r.node; if (hover && hover !== n) hover.classList.remove('sg-ai-pick-hover'); hover = n; if (n) n.classList.add('sg-ai-pick-hover'); };
+    const click = (e) => {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const r = describe(e.target, d);
+      if (!r) { pickHelp.textContent = 'That isn\'t a section or block. Click inside one.'; return; }
+      focus = r.data; stopPicking(); markPicked(d, r.node);
+      picked.firstElementChild.textContent = 'Only changing: ' + r.name; picked.hidden = false;
+      pickHelp.textContent = 'Now say what to change in this part. Press ✕ to change the whole page instead.';
+      text.focus();
+    };
+    const key = (e) => { if (e.key === 'Escape') { stopPicking(); pickHelp.textContent = 'Stopped. Nothing picked.'; } };
+    d.addEventListener('mouseover', over, true); d.addEventListener('click', click, true); d.addEventListener('keydown', key, true); document.addEventListener('keydown', key, true);
+    pickOff = () => {
+      d.documentElement.classList.remove('sg-ai-pick'); if (hover) hover.classList.remove('sg-ai-pick-hover');
+      d.removeEventListener('mouseover', over, true); d.removeEventListener('click', click, true); d.removeEventListener('keydown', key, true); document.removeEventListener('keydown', key, true);
+    };
+  });
+  const unpick = document.getElementById('aiEditUnpick'); if (unpick) unpick.addEventListener('click', clearPick);
+
   root.querySelectorAll('.aie-chips button').forEach(b => b.addEventListener('click', () => {
     const say = b.dataset.say;
     text.value = text.value.trim() ? text.value.trim().replace(/[.]?$/, '. ') + say : say;
@@ -62,8 +138,9 @@
     ask.disabled = true; ask.textContent = 'Thinking…'; out.replaceChildren();
     try {
       if (window.aiEditHooks && window.aiEditHooks.before) await window.aiEditHooks.before();
-      const d = await post('/ai-edit', { instruction });
+      const d = await post('/ai-edit', focus ? { instruction, focus } : { instruction });
       if (!d.ok) { out.append(el('div', 'ai-reply', d.error || 'That did not work.')); return; }
+      if (d.focus) out.append(el('p', 'muted', 'Only changing: ' + d.focus));
       if (d.reply) out.append(el('div', 'ai-reply', d.reply));
       if (!d.changes.length) { showHeld(d.held); return; }
       const boxes = [];
