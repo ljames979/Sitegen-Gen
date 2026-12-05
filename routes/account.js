@@ -13,6 +13,7 @@ const grounding = require('../grounding');
 const fontsLib = require('../fonts');
 const { generateGroundedCopy } = require('../ai');
 const aibuild = require('../aibuild');
+const askfirst = require('../askfirst');
 const improve = require('../improve');
 
 module.exports = function (app, deps) {
@@ -571,6 +572,9 @@ module.exports = function (app, deps) {
     if (notes && body.paste_read !== '1') {
       try { aibuild.fillBlanks(body, (await aibuild.readPaste(notes, { complete: hasAiProvider() ? aiComplete : null })).fields); } catch { /* the typed details still work */ }
     }
+    // "Ask first": the owner's answers to the 3 or 4 questions fill blanks of the form and go to the AI as their own facts
+    const asked = askfirst.applyAnswers(body, askfirst.parseAnswers(body.answers));
+    const allNotes = [notes, asked.notes].filter(Boolean).join('\n\n');
     const businessType = str(body.business_type, 100);
     const businessName = str(body.business_name, 80);
     const socialUrl = str(body.social_url, 2000);
@@ -587,7 +591,7 @@ module.exports = function (app, deps) {
     if (sections.meta.city) {
       sections.seo.title = `${filled.name} | ${tpl.label} in ${sections.meta.city}`.slice(0, 70);
     }
-    const facts = quickFactsOf(filled.name, businessType, sections, { services: listed, specialties, notes });
+    const facts = quickFactsOf(filled.name, businessType, sections, { services: listed, specialties, notes: allNotes });
     // Optional AI-written copy; falls back to the built-in template text.
     let copySource = 'template';
     const details = {
@@ -600,7 +604,8 @@ module.exports = function (app, deps) {
       badges: sections.trust.badges,
       specialties,
       services: listed.map(l => l.name + (l.price ? ` (price given by owner: ${l.price})` : '') + (l.desc ? ` — ${l.desc}` : '')),
-      notes,
+      notes: allNotes,
+      mainAction: asked.action,
       design: designBrief.copyBrief(businessType, variant ? variant.style : theme.style) + (variant ? `\nTone of voice for this version: ${variant.tone}` : ''),
       tone: variant ? variant.tone : ''
     };
@@ -611,6 +616,8 @@ module.exports = function (app, deps) {
     }
     applyListedServices(sections, listed);
     tidyHero(sections, filled.name, sections.about && sections.about.body);
+    { const btn = askfirst.actionButton(asked.action); if (btn) Object.assign(sections.hero, btn); }   // the main action they picked
+    if (asked.notes) sections.meta = { ...(sections.meta || {}), askedFirst: askfirst.parseAnswers(body.answers).length };
     if (socialUrl) {
       // Same best-effort contract as the importer: never let a bad/blocked social link stop generation.
       try {
@@ -709,6 +716,19 @@ module.exports = function (app, deps) {
     } catch { res.json({ ok: false, error: 'Could not read that. You can still fill in the form by hand.' }); }
   });
 
+  // "Ask first": the 3 or 4 questions the AI asks before it builds (askfirst.js). Fixed questions when AI is off or fails.
+  app.post('/sites/generate/questions', requireAuth, generateLimiter, async (req, res) => {
+    const b = req.body || {}, body = {};
+    for (const k of ['business_type', 'business_name', 'phone', 'email', 'address', 'city', 'service_areas', 'weekday_hours', 'saturday_hours', 'sunday_hours',
+      'years_in_business', 'badges', 'specialties', 'services_list', 'reviews_list', 'main_action']) body[k] = str(b[k], 1500);
+    body.paste = str(b.paste, 12000);
+    if (!body.business_type && !body.paste) return res.status(400).json({ ok: false, error: 'Describe the type of business first.' });
+    try {
+      const got = await askfirst.questions(body, { complete: hasAiProvider() ? aiComplete : null });
+      res.json({ ok: true, questions: got.questions, how: got.how });
+    } catch { res.json({ ok: false, error: 'Could not come up with questions. You can build without them.' }); }
+  });
+
   // ---- preview before creating ----
   function loadDraft(req, res, next) {
     const row = /^[A-Za-z0-9_-]{10,64}$/.test(req.params.token) ? db.prepare('SELECT * FROM site_drafts WHERE token = ? AND user_id = ?').get(req.params.token, req.session.userId) : null;
@@ -719,7 +739,7 @@ module.exports = function (app, deps) {
   }
   const DRAFT_LOOKS = intake.MOODS.filter(m => m[0]);
   app.get('/sites/draft/:token', requireAuth, loadDraft, (req, res) => {
-    res.render('draft-preview', { d: req.draft, token: req.params.token, looks: DRAFT_LOOKS, current: req.draftSite.theme.style, ai: req.draft.copy_source === 'ai', auto: (req.draftSite.sections.meta || {}).auto || null, confirm: (req.draftSite.sections.meta || {}).confirm || [], colorsNow: { primary: req.draftSite.theme.primaryColor, accent: req.draftSite.theme.accentColor } });
+    res.render('draft-preview', { d: req.draft, token: req.params.token, looks: DRAFT_LOOKS, current: req.draftSite.theme.style, ai: req.draft.copy_source === 'ai', auto: (req.draftSite.sections.meta || {}).auto || null, confirm: (req.draftSite.sections.meta || {}).confirm || [], asked: Number((req.draftSite.sections.meta || {}).askedFirst) || 0, colorsNow: { primary: req.draftSite.theme.primaryColor, accent: req.draftSite.theme.accentColor } });
   });
   app.post('/sites/draft/:token/look', requireAuth, loadDraft, (req, res) => {
     const look = DRAFT_LOOKS.find(m => m[0] === req.body.look);

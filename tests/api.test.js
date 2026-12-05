@@ -123,6 +123,14 @@ before(async () => {
           reviews: [{ quote: 'They were so gentle with our old beagle, thank you!', author: 'Rosa P.' }, { quote: 'Best groomer in the whole state, five stars', author: 'Tim' }] };
         return res.end(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(reply) }] }));
       }
+      if (/you ask the owner 3 or 4 short questions/.test(parsed.system || '')) { // Ask first (askfirst.questions)
+        const prompt = parsed.messages[0].content;
+        res.setHeader('content-type', 'application/json');
+        if (!prompt.includes('ZZ-ASK')) { res.statusCode = 500; return res.end('{}'); }
+        const reply = { questions: [{ about: 'services', q: 'Do you clean tile roofs as well as shingle?', hint: '' }, { about: 'action', q: 'Should people call or ask for a quote online?', choices: ['Call', 'Get a quote'] },
+          { about: 'customers', q: 'Mostly homeowners, or property managers too?' }, { about: 'other', q: 'Any photos of past jobs?' }] };
+        return res.end(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(reply) }] }));
+      }
       if (/You finish the wording/.test(parsed.system || '')) { // words for the added blocks (aibuild.rewriteBlocks)
         const prompt = parsed.messages[0].content;
         res.setHeader('content-type', 'application/json');
@@ -7450,5 +7458,58 @@ test('chat-to-edit with a picked block: only that block changes, and the AI sees
   raw.prepare('UPDATE sites SET sections = ? WHERE id = ?').run(JSON.stringify(now), siteId);
   assert.match((await (await c.post(base + '/ai-edit/apply', { token: r2.token })).json()).error, /moved/);
   assert.match(await (await c.get(base + '/edit')).text(), /Pick a part of the page/);
+  raw.close();
+});
+
+test('Ask first: 3 or 4 questions before building, and the answers go into the site', async () => {
+  const Database = require('better-sqlite3');
+  const raw = new Database(TEST_DB);
+  const c = makeClient();
+  await c.post('/signup', { email: 'ask-first@example.com', password: 'password1' });
+  const ask = async (body) => (await c.post('/sites/generate/questions', body)).json();
+  // the form shows the choice, on by default
+  const dash = await (await c.get('/dashboard')).text();
+  assert.match(dash, /name="ask_first" value="1" id="genAskFirst" checked/);
+  assert.match(dash, /id="askPanel"/);
+  // AI written questions (the photo question is dropped)
+  const ai = await ask({ business_type: 'roof cleaning ZZ-ASK', business_name: 'Ask Roofs' });
+  assert.equal(ai.ok, true); assert.equal(ai.how, 'ai');
+  assert.deepEqual(ai.questions.map(q => q.about), ['services', 'action', 'customers']);
+  assert.deepEqual(ai.questions[1].choices, ['Call', 'Get a quote']);
+  const sent = aiRequests[aiRequests.length - 1].body;
+  assert.match(sent.messages[0].content, /Type of business: roof cleaning ZZ-ASK/);
+  // AI failing: the fixed questions, only for what the form leaves out
+  const basic = await ask({ business_type: 'plumber', services_list: 'Drain cleaning', city: 'Orlando, FL' });
+  assert.equal(basic.ok, true); assert.equal(basic.how, 'basic');
+  assert.ok(basic.questions.length >= 3 && basic.questions.length <= 4);
+  assert.ok(!basic.questions.some(q => q.about === 'services' || q.about === 'areas'));
+  assert.equal((await ask({})).ok, false);
+  // others can't use it without an account
+  assert.notEqual((await fetch(`${BASE}/sites/generate/questions`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ business_type: 'x' }) })).status, 200);
+
+  // build with answers: services, towns, the main button and the notes all come from them
+  const answers = JSON.stringify([
+    { about: 'services', q: 'Which services should the site lead with?', a: 'Roof washing | $350\nGutter cleaning' },
+    { about: 'areas', q: 'Which towns?', a: 'Kissimmee, St. Cloud' },
+    { about: 'action', q: 'What first?', a: 'Call' },
+    { about: 'customers', q: 'Who are their usual customers?', a: 'ZZ-AI-TEST homeowners with tile roofs' }
+  ]);
+  const before = aiRequests.length;
+  const gen = await c.post('/sites/generate', { business_type: 'roof cleaning', business_name: 'Answer Roofs', phone: '407-555-0123', answers, asked: '1', preview: '1' });
+  const loc = gen.headers.get('location');
+  assert.match(loc, /^\/sites\/draft\//);
+  const row = raw.prepare('SELECT sections FROM site_drafts WHERE token = ?').get(loc.split('/').pop());
+  const sec = JSON.parse(row.sections);
+  assert.deepEqual(sec.services.items.map(x => x.title), ['Roof washing', 'Gutter cleaning']);
+  assert.match(sec.services.items[0].description, /\$350/);
+  assert.deepEqual(sec.trust.serviceAreas, ['Kissimmee', 'St. Cloud']);
+  assert.equal(sec.meta.city, 'Kissimmee');
+  assert.equal(sec.hero.ctaText, 'Call us'); assert.equal(sec.hero.ctaLink, '#contact');
+  assert.equal(sec.meta.askedFirst, 4);
+  const prompt = aiRequests.slice(before).map(x => (x.body.messages && x.body.messages[0] && x.body.messages[0].content) || '').find(p => typeof p === 'string' && p.includes('Answer Roofs'));
+  assert.match(prompt, /answered these questions before the site was built/);
+  assert.match(prompt, /A: ZZ-AI-TEST homeowners with tile roofs/);
+  assert.match(prompt, /main thing visitors should do .*: Call/);
+  assert.match(await (await c.get(loc)).text(), /uses your 4 answers to the questions asked first/);
   raw.close();
 });

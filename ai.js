@@ -33,6 +33,7 @@ function buildPrompt(d, instruction) {
     d.badges && d.badges.length && `Credentials the owner states they hold: ${d.badges.join(', ')}`,
     d.specialties && `Owner's notes on specialties / what makes them different: ${d.specialties}`,
     d.services && d.services.length && `Services currently listed: ${d.services.join('; ')}`,
+    d.mainAction && `The main thing visitors should do (the owner's choice; make the hero button and closing lines point to it): ${d.mainAction}`,
     d.notes && `Notes pasted by the owner (a listing, a message or their own notes; facts in them may be used, nothing beyond them):\n---\n${String(d.notes).slice(0, 6000)}\n---`
   ].filter(Boolean).join('\n');
 
