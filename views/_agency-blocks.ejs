@@ -1,0 +1,149 @@
+<%# Agency blocks (agencyblocks.js, Leo 2026-12-05). Locals: ab (aboutBlocks.view), at (type), blk, site, basePath.
+    Buttons use the theme's .btn / .btn-outline, labels the theme's eyebrow, colors the theme's named blue / green / orange. %>
+<% const AG = agencyBlocks, tone = (t, i) => ['blue', 'green', 'orange'].includes(t) ? t : ['blue', 'green', 'orange'][i % 3];
+   const ext = (u) => /^https?:/i.test(String(u || '')) ? ' target="_blank" rel="noopener"' : '';
+   const eyebrow = () => { if (ab.label) { %><p class="eyebrow tk-eyebrow sg-ag-label"><%= ab.label %></p><% } };
+   const h2 = () => { if (blk.heading) { %><h2 class="sg-ag-h"><%- ab.headingHtml %></h2><% } };
+   const paras = (cls) => { (ab.text || []).forEach(t => { %><p class="<%= cls || 'sg-ag-p' %>"><%= t %></p><% }) };
+   const checks = (cls) => { if ((ab.check || []).length) { %><ul class="sg-ag-checks<%= cls ? ' ' + cls : '' %>" role="list"><% ab.check.forEach(c => { %><li><%= c %></li><% }) %></ul><% } };
+   const mainBtn = () => { if (ab.button) { %><a class="btn sg-ag-btn" href="<%= ab.button.url %>"<%- ext(ab.button.url) %>><%= ab.button.text %></a><% } };
+   const second = () => { const s = (ab.second || [])[0]; if (s && s.words && s.link) { %><a class="btn-outline sg-ag-btn" href="<%= s.link %>"<%- ext(s.link) %>><%= s.words %></a><% } };
+   const slot = (p, label, cls) => { %><figure class="sg-ag-slot<%= cls ? ' ' + cls : '' %>"<% if (!(p && p.photo)) { %> role="img" aria-label="<%= label %>"<% } %>><% if (p && p.photo) { %><img src="<%= p.photo %>" alt="<%= label %>" loading="lazy" decoding="async"><% } else { %><span class="sg-ag-slot-ico" aria-hidden="true"><%- AG.icon('camera') %></span><figcaption><%= label %></figcaption><% } %></figure><% }; %>
+
+<% if (at === 'agcheck') { %>
+  <% const f = AG.checkForm(ab, basePath), res = ab.result || [], mp = (ab.map || [])[0]; %>
+  <div class="sg-ag-stripe" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="sg-ag-center" data-reveal>
+    <% eyebrow() %>
+    <% if (blk.heading) { %><h1 class="sg-ag-h1"><%- ab.headingHtml %></h1><% } %>
+    <% paras('sg-ag-lead') %>
+    <form class="sg-ag-check" action="<%= f.action %>" method="get" role="search" aria-label="<%= ab.label || 'Check your website' %>">
+      <% f.hidden.forEach(([k, v]) => { %><input type="hidden" name="<%= k %>" value="<%= v %>"><% }) %>
+      <label class="sg-ag-sr" for="agsite-<%= blk.id || blk._i %>">Your website</label>
+      <input id="agsite-<%= blk.id || blk._i %>" type="text" name="site" placeholder="<%= ab.field || 'yourbusiness.com' %>" autocomplete="url" inputmode="url" required>
+      <button class="btn sg-ag-btn" type="submit"><%= ab.go || 'Check my website →' %></button>
+    </form>
+    <% if (ab.note) { %><p class="sg-ag-note"><%= ab.note %></p><% } %>
+    <% if ((ab.link || []).some(l => l.words && l.link)) { %><p class="sg-ag-links"><% ab.link.forEach(l => { if (!l.words || !l.link) return; %><a class="sg-ag-a" href="<%= l.link %>"<%- ext(l.link) %>><%= l.words %> <span aria-hidden="true">→</span></a><% }) %></p><% } %>
+  </div>
+  <% if (ab.demo !== false && (ab.search || res.length)) { %>
+  <div class="sg-ag-demo" aria-label="Example search results">
+    <div class="sg-ag-serp">
+      <% if (ab.search) { %><div class="sg-ag-bar"><span aria-hidden="true"><%- AG.icon('search') %></span><%= ab.search %></div><% } %>
+      <ol class="sg-ag-results"><% res.forEach((r, i) => { %><li class="sg-ag-res<%= i === 0 ? ' is-you' : ' is-other' %>"><% if (r.site) { %><small><%= r.site %></small><% } %><% if (r.title) { %><b><%= r.title %></b><% } %><% if (r.line) { %><span><%- String(r.line).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/([★☆]+)/g, '<i class="sg-ag-stars">$1</i>') %></span><% } %></li><% }) %></ol>
+      <figure class="sg-ag-map" role="img" aria-label="Map with your business pinned">
+        <% if (mp && mp.photo) { %><img src="<%= mp.photo %>" alt="" loading="lazy" decoding="async"><% } else { %>
+        <svg viewBox="0 0 300 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="260" fill="#eef1f5"/><path d="M0 70H300M0 170H300M80 0V260M200 0V260" stroke="#fff" stroke-width="14"/><path d="M0 120C80 110 140 160 300 130M140 0C150 90 120 180 160 260" stroke="#fff" stroke-width="7" fill="none"/><rect x="214" y="186" width="70" height="60" rx="8" fill="#dcebd4"/><rect x="18" y="186" width="48" height="56" rx="8" fill="#d6e3f3"/><g fill="#a4a9b4"><path d="M60 40c-7 0-12 5-12 12 0 9 12 20 12 20s12-11 12-20c0-7-5-12-12-12z"/><path d="M250 95c-7 0-12 5-12 12 0 9 12 20 12 20s12-11 12-20c0-7-5-12-12-12z"/><path d="M110 190c-7 0-12 5-12 12 0 9 12 20 12 20s12-11 12-20c0-7-5-12-12-12z"/></g><path class="sg-ag-pin" d="M165 72c-12 0-21 9-21 21 0 16 21 35 21 35s21-19 21-35c0-12-9-21-21-21z" stroke="#fff" stroke-width="3"/><circle cx="165" cy="93" r="7" fill="#fff"/></svg>
+        <% } %>
+      </figure>
+    </div>
+    <% if ((ab.chip || []).length) { %><div class="sg-ag-chips"><% ab.chip.forEach((c, i) => { if (!c.words) return; %><span class="sg-ag-chip sg-ag-t-<%= tone(c.tone, i) %>"><i></i><%= c.words %></span><% }) %></div><% } %>
+  </div>
+  <% } %>
+
+<% } else if (at === 'agstats') { %>
+  <% if (ab.label || blk.heading) { %><div class="sg-ag-head sg-ag-head-c"><% eyebrow() %><% h2() %></div><% } %>
+  <ul class="sg-ag-stats" role="list" data-reveal><% (ab.item || []).forEach((r, i) => { %><li><% if (r.num) { %><b class="sg-ag-c-<%= tone(r.tone, i) %>"><%= r.num %></b><% } %><% if (r.title) { %><strong><%= r.title %></strong><% } %><% if (r.words) { %><span><%= r.words %></span><% } %></li><% }) %></ul>
+
+<% } else if (at === 'agwords') { %>
+  <% const rows = [ab.word || [], AG.backRow(ab)]; %>
+  <% if (blk.heading) { %><h2 class="sg-ag-sr"><%= blk.heading %></h2><% } %>
+  <div class="sg-ag-words" aria-label="<%= (ab.word || []).join(', ') %>">
+    <% rows.forEach((r, n) => { if (!r.length) return; %><div class="sg-ag-row<%= n ? ' sg-ag-row-back' : '' %>" aria-hidden="true"><% [0, 1].forEach(() => { %><ul role="list"><% r.forEach(w => { %><li><%= w %></li><% }) %></ul><% }) %></div><% }) %>
+  </div>
+
+<% } else if (at === 'agjourney') { %>
+  <div class="sg-ag-head"><% eyebrow() %><% h2() %><% paras('sg-ag-lead') %></div>
+  <ol class="sg-ag-journey" role="list" data-reveal><% (ab.item || []).forEach((r, i) => { %><li class="sg-ag-card"><% if (r.num) { %><span class="sg-ag-num sg-ag-c-<%= ['blue', 'green', 'orange', 'blue'][i % 4] %>"><%= r.num %></span><% } %><% if (r.title) { %><h3><%= r.title %></h3><% } %><% if (r.words) { %><p><%= r.words %></p><% } %><% if (r.tags) { %><p class="sg-ag-tags"><%= r.tags %></p><% } %></li><% }) %></ol>
+
+<% } else if (at === 'agservices') { %>
+  <% const all = (ab.all || [])[0]; %>
+  <div class="sg-ag-headrow"><div class="sg-ag-head"><% eyebrow() %><% h2() %><% paras('sg-ag-lead') %></div><% if (all && all.words && all.link) { %><a class="sg-ag-a" href="<%= all.link %>"<%- ext(all.link) %>><%= all.words %></a><% } %></div>
+  <ul class="sg-ag-services" role="list" data-reveal><% (ab.item || []).forEach((r, i) => { %><li class="sg-ag-card"><span class="sg-ag-ico sg-ag-t-<%= ['blue', 'green', 'orange'][i % 3] %>"><%- AG.icon(r.icon || 'spark') %></span><% if (r.title) { %><h3><%= r.title %></h3><% } %><% if (r.words) { %><p><%= r.words %></p><% } %><% if (r.more || r.ask) { %><p class="sg-ag-cardlinks"><% if (r.more) { %><a href="<%= r.more %>"<%- ext(r.more) %>><%= ab.learn || 'Learn more' %><span class="sg-ag-sr"> about <%= r.title %></span></a><% } %><% if (r.ask) { %><a class="sg-ag-a" href="<%= r.ask %>"<%- ext(r.ask) %>><%= ab.quote || 'Get a quote →' %><span class="sg-ag-sr"> for <%= r.title %></span></a><% } %></p><% } %></li><% }) %></ul>
+
+<% } else if (at === 'agfounder') { %>
+  <div class="sg-ag-split<%= ab.side === 'right' ? ' sg-ag-flip' : '' %>">
+    <div class="sg-ag-slogan"><span class="sg-ag-qmark" aria-hidden="true">“</span><% if (ab.slogan || ab.bold) { %><p><%= ab.slogan %><% if (ab.bold) { %> <strong><%= ab.bold %></strong><% } %></p><% } %></div>
+    <div class="sg-ag-card sg-ag-founder" data-reveal>
+      <% eyebrow() %><% h2() %><% paras() %>
+      <% if (ab.name) { %><div class="sg-ag-sign"><span class="sg-ag-av sg-ag-t-blue" aria-hidden="true"><%= AG.initials(ab.name) %></span><div><b><%= ab.name %></b><% if (ab.role) { %><span><%= ab.role %></span><% } %></div></div><% } %>
+    </div>
+  </div>
+
+<% } else if (at === 'agstudio') { %>
+  <% const ph = [0, 1, 2].map(i => (ab.photo || [])[i] || {}); %>
+  <div class="sg-ag-split<%= ab.side === 'right' ? ' sg-ag-flip' : '' %>">
+    <div class="sg-ag-collage"><% ph.forEach((p, i) => { slot(p, p.caption || ['Photo: your space', 'Photo: people at work', 'Photo: a close-up'][i], 'sg-ag-c' + i) }) %></div>
+    <div class="sg-ag-copy" data-reveal>
+      <% eyebrow() %><% h2() %><% paras() %><% checks('sg-ag-two') %>
+      <% if (ab.price || ab.unit) { %><p class="sg-ag-price"><% if (ab.price) { %><b><%= ab.price %></b><% } %> <%= ab.unit %></p><% } %>
+      <% if (ab.button || (ab.second || []).length) { %><p class="sg-ag-btns"><% mainBtn() %><% second() %></p><% } %>
+    </div>
+  </div>
+
+<% } else if (at === 'agseal') { %>
+  <% const sp = (ab.seal || [])[0], ring = ab.ring || ''; %>
+  <div class="sg-ag-split<%= ab.side === 'right' ? ' sg-ag-flip' : '' %>">
+    <div class="sg-ag-sealwrap"><figure class="sg-ag-seal" role="img" aria-label="<%= [ab.top, ab.small].filter(Boolean).join(' · ') || 'Seal' %>">
+      <% if (sp && sp.photo) { %><img src="<%= sp.photo %>" alt="" loading="lazy" decoding="async"><% } else { %>
+      <svg viewBox="0 0 400 400" aria-hidden="true"><defs><path id="agarc-<%= blk.id || blk._i %>" d="M200 200m-138 0a138 138 0 1 1 276 0a138 138 0 1 1-276 0"/></defs>
+        <circle cx="200" cy="200" r="196" fill="#fff"/>
+        <circle class="sg-ag-ring-o" cx="200" cy="200" r="182" fill="none" stroke-width="16" stroke-dasharray="381 763" transform="rotate(-90 200 200)"/>
+        <circle class="sg-ag-ring-g" cx="200" cy="200" r="182" fill="none" stroke-width="16" stroke-dasharray="381 763" stroke-dashoffset="-381" transform="rotate(-90 200 200)"/>
+        <circle class="sg-ag-ring-b" cx="200" cy="200" r="182" fill="none" stroke-width="16" stroke-dasharray="382 762" stroke-dashoffset="-762" transform="rotate(-90 200 200)"/>
+        <circle class="sg-ag-seal-in" cx="200" cy="200" r="158" stroke-width="2"/>
+        <% if (ring) { %><text class="sg-ag-seal-ring" font-size="15" font-weight="700" letter-spacing="4"><textPath href="#agarc-<%= blk.id || blk._i %>" startOffset="3%"><%= ring %></textPath></text><% } %>
+        <path class="sg-ag-seal-star" d="M200 122l17 34 38 6-27 26 6 38-34-18-34 18 6-38-27-26 38-6z" stroke-width="2" stroke-linejoin="round"/>
+        <% if (ab.top) { %><text class="sg-ag-seal-top" x="200" y="262" text-anchor="middle" font-size="<%= ab.top.length > 16 ? 28 : 34 %>" font-weight="800"><%= ab.top %></text><% } %>
+        <% if (ab.small) { %><text class="sg-ag-seal-small" x="200" y="290" text-anchor="middle" font-size="14" font-weight="600" letter-spacing="2"><%= ab.small.toUpperCase() %></text><% } %>
+      </svg><% } %>
+    </figure></div>
+    <div class="sg-ag-copy" data-reveal>
+      <% eyebrow() %><% h2() %><% paras() %><% checks() %>
+      <% if (ab.price || ab.badge || ab.button) { %><div class="sg-ag-pricerow"><p class="sg-ag-price"><% if (ab.price) { %><b><%= ab.price %></b><% } %><% if (ab.badge) { %><span class="sg-ag-badge"><%= ab.badge %></span><% } %></p><% mainBtn() %></div><% } %>
+    </div>
+  </div>
+
+<% } else if (at === 'agquotes') { %>
+  <% const more = (ab.more || [])[0]; %>
+  <div class="sg-ag-head"><% eyebrow() %><% h2() %></div>
+  <div class="sg-ag-quotes" data-reveal><% (ab.item || []).forEach(r => { const ph = /^\s*\[/.test(r.quote || '') || /^\s*\[/.test(r.name || ''); %>
+    <figure class="sg-ag-quote<%= ph ? ' is-placeholder' : '' %>"><span class="sg-ag-qmark" aria-hidden="true">“</span><% if (r.quote) { %><blockquote><%= r.quote %></blockquote><% } %><figcaption><span class="sg-ag-av<%= ph ? '' : ' sg-ag-t-orange' %>" aria-hidden="true"><%= ph ? '?' : AG.initials(r.name) %></span><div><% if (r.name) { %><b><%= r.name %></b><% } %><% if (r.biz) { %><span><%= r.biz %></span><% } %></div></figcaption></figure>
+  <% }) %></div>
+  <% if (more && more.words && more.link) { %><p class="sg-ag-more"><a class="sg-ag-a" href="<%= more.link %>"<%- ext(more.link) %>><%= more.words %></a></p><% } %>
+
+<% } else if (at === 'agportal') { %>
+  <% const sh = (ab.shot || [])[0], bar = (ab.bar || [])[0]; %>
+  <div class="sg-ag-split<%= ab.side === 'left' ? ' sg-ag-flip' : '' %>">
+    <div class="sg-ag-copy"><% eyebrow() %><% h2() %><% paras() %><% checks() %></div>
+    <% if (sh && sh.photo) { %><figure class="sg-ag-shot"><img src="<%= sh.photo %>" alt="<%= [ab.app, ab.hello].filter(Boolean).join(': ') || 'App screen' %>" loading="lazy" decoding="async"></figure>
+    <% } else { %><div class="sg-ag-app" role="img" aria-label="<%= [ab.app, ab.hello].concat((ab.row || []).map(r => [r.words, r.status].filter(Boolean).join(': '))).filter(Boolean).join('. ') %>" data-reveal>
+      <div class="sg-ag-app-top" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="sg-ag-app-body" aria-hidden="true">
+        <% if (ab.app || ab.hello) { %><div class="sg-ag-app-hi"><% if (ab.app) { %><small><%= ab.app %></small><% } %><% if (ab.hello) { %><b><%= ab.hello %></b><% } %></div><% } %>
+        <% (ab.row || []).forEach((r, i) => { %>
+          <div class="sg-ag-app-row"><span><%= r.words %></span><% if (r.status) { %><span class="sg-ag-pill sg-ag-t-<%= tone(r.tone, i + 1) %>"><%= r.status %></span><% } %></div>
+          <% if (i === 0 && bar) { %><div class="sg-ag-progress"><div><span><%= bar.words %></span><b><%= AG.pct(bar.pct) %>%</b></div><span class="sg-ag-track"><i style="width: <%= AG.pct(bar.pct) %>%"></i></span></div><% } %>
+        <% }) %>
+      </div>
+    </div><% } %>
+  </div>
+
+<% } else if (at === 'agteam') { %>
+  <div class="sg-ag-head"><% eyebrow() %><% h2() %><% paras('sg-ag-lead') %></div>
+  <ul class="sg-ag-team" role="list" data-reveal><% (ab.item || []).forEach((r, i) => { %><li class="sg-ag-card"><span class="sg-ag-av sg-ag-t-<%= ['blue', 'green', 'orange', 'ink'][i % 4] %>" aria-hidden="true"><%= AG.initials(r.name) %></span><% if (r.name) { %><b><%= r.name %></b><% } %><% if (r.role) { %><span><%= r.role %></span><% } %></li><% }) %></ul>
+
+<% } else if (at === 'agfaq') { %>
+  <% const tel = String((site.sections.contact || {}).phone || ''), telHref = tel.replace(/[^0-9+]/g, ''), fj = AG.faqJson(ab); %>
+  <div class="sg-ag-faq">
+    <div class="sg-ag-head"><% eyebrow() %><% h2() %><% (ab.text || []).forEach(t => { %><p class="sg-ag-lead"><%= t %><% if (tel) { %> <a class="sg-ag-a" href="tel:<%= telHref %>"><%= tel %></a><% } %></p><% }) %></div>
+    <div class="sg-ag-qs"><% (ab.item || []).forEach((r, i) => { if (!r.q) return; %><details<%= i === 0 ? ' open' : '' %>><summary><%= r.q %></summary><% if (r.a) { %><p><%= r.a %></p><% } %></details><% }) %></div>
+  </div>
+  <% if (fj) { %><script type="application/ld+json"><%- fj %></script><% } %>
+
+<% } else if (at === 'agcta') { %>
+  <div class="sg-ag-ctacard" data-reveal>
+    <% eyebrow() %><% h2() %><% paras('sg-ag-lead') %>
+    <% if (ab.button || (ab.second || []).length) { %><p class="sg-ag-btns"><% mainBtn() %><% second() %></p><% } %>
+  </div>
+<% } %>

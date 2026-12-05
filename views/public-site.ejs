@@ -1206,6 +1206,8 @@
     </section>
 
   <% } else if (page === 'contact') { %>
+    <%# links like /contact?site=...&service=...&audit=1 (Website check page top, service cards) fill the message box (Leo, 2026-12-05) %>
+    <script>document.addEventListener('DOMContentLoaded', function () { var q = new URLSearchParams(location.search), p = []; if (q.get('site')) p.push('My website: ' + q.get('site').slice(0, 200)); if (q.get('service')) p.push('Interested in: ' + q.get('service').replace(/[-_]+/g, ' ').slice(0, 80)); if (q.get('audit')) p.push('I would like a free visibility check.'); if (!p.length) return; var t = document.querySelector('.contact-form-card textarea'); if (t && !t.value) t.value = p.join('\n'); });</script>
     <% const hasContactInfo = site.sections.contact.phone || site.sections.contact.email || site.sections.contact.address;
        const nlForms = typeof netlifyForms !== 'undefined' && netlifyForms; const showForm = !!site.sections.contact.acceptSubmissions && (!(typeof staticExport !== 'undefined' && staticExport) || nlForms); // an exported static copy has no server to receive messages
        const infoCard = `
@@ -1272,7 +1274,7 @@
     </section>
   <% } %>
 
-  <% if (!_kitBlockPage && page !== 'contact' && page !== 'thank-you' && page !== 'review' && page !== 'notfound' && !isLegalPage && !isCalcPage && !(sigHome && sigHome.sections.includes('cta')) && !(page === 'home' && mixHome && mixHome.items.some(it => it.blk && ((site.sections.blocks || {}).items || []).some(b => b.id === it.blk && b.type === 'cta')))) { %>
+  <% if (!_kitBlockPage && page !== 'contact' && page !== 'thank-you' && page !== 'review' && page !== 'notfound' && !isLegalPage && !isCalcPage && !(sigHome && sigHome.sections.includes('cta')) && !(page === 'home' && mixHome && mixHome.items.some(it => it.blk && ((site.sections.blocks || {}).items || []).some(b => b.id === it.blk && (b.type === 'cta' || b.type === 'agcta'))))) { %>
     <%# a Blocks home page with its own closing band (a Call to action block) doesn't get this generic one too (Leo, 2026-11-10) %>
     <section class="cta-band">
       <h2 data-animate="fade-up">Ready to get started?</h2>

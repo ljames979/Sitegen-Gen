@@ -4,11 +4,11 @@ const ab = require('../aboutblocks');
 const op = require('../offsetphoto');
 
 test('about us blocks: every spec has a name, a picture, sides and known field kinds', () => {
-  assert.equal(ab.ABOUT_TYPES.length, 7); assert.equal(ab.TYPES.length, 29);
+  assert.equal(ab.ABOUT_TYPES.length, 7); assert.equal(ab.TYPES.length, 42);
   ab.TYPES.forEach(t => {
     const s = ab.SPECS[t];
     assert.ok(s.name && s.desc && s.pic && s.hint && s.group, t);
-    if (s.group === 'about') assert.ok(s.photoLabel && s.sides.length >= 2, t);
+    if (s.group === 'about' && !s.agency) assert.ok(s.photoLabel && s.sides.length >= 2, t);
     s.fields.forEach(f => assert.ok(['line', 'url', 'paras', 'rows', 'color', 'toggle', 'hint'].includes(f.kind), t + ' ' + f.k));
   });
 });
