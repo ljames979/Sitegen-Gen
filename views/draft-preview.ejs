@@ -54,7 +54,7 @@
     </span><% } %>
   </div>
   <% } %>
-  <p class="note"><%= ai ? 'The text was written with AI from the details you gave. ' : 'The text is built-in starter copy. ' %>Switching the look keeps the same words and photos. You can change everything after creating.</p>
+  <p class="note"><%= ai ? 'The text was written with AI from the details you gave. ' : 'The text is built-in starter copy. ' %><% if (asked) { %>It uses your <%= asked === 1 ? 'answer' : asked + ' answers' %> to the questions asked first. <% } %>Switching the look keeps the same words and photos. You can change everything after creating.</p>
   <% if ((confirm || []).length) { %>
   <details class="confirm" open>
     <summary><b><%= confirm.length %> <%= confirm.length === 1 ? 'sentence says' : 'sentences say' %> something the client hasn't told you yet.</b> <span class="muted">Each is marked [Confirm with client] on the page. Check it with them, then take the mark off or delete the sentence. The site can't go live while a mark is left.</span></summary>
