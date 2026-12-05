@@ -696,6 +696,8 @@
           <% ab.item.forEach(r => { %><div class="sg-tc-card"><% if (r.title) { %><h3 class="sg-tc-t"><%= r.title %></h3><% } %><% if (r.words) { %><p><%= r.words %></p><% } %><% if (r.link) { %><a class="sg-tc-more" href="<%= r.link %>"><%= ab.more || 'More' %></a><% } %></div><% }) %>
         </div><% } %>
         <% if (ab.button) { %><div class="sg-tc-head"><% abWords('b') %></div><% } %>
+      <% } else if (aboutBlocks.SPECS[at].agency) { %>
+        <%- include('_agency-blocks', { ab, at, blk, site, basePath: typeof basePath !== 'undefined' ? basePath : '' }) %>
       <% } else if (at === 'apphero') { %>
         <% const ap2 = (ab.second || [])[0]; %>
         <div class="sg-ap-words" data-reveal>
