@@ -452,6 +452,12 @@
           <textarea name="legal_privacyExtra" rows="3" maxlength="3000"><%= lg.privacyExtra || '' %></textarea>
           <label>Extra terms (optional, e.g. cancellation or payment rules)</label>
           <textarea name="legal_termsExtra" rows="3" maxlength="3000"><%= lg.termsExtra || '' %></textarea>
+          <h4 style="margin:18px 0 4px;font-size:14px;">Use your own text instead</h4>
+          <p class="muted" style="font-size:12.5px;margin-top:0;">Paste your full policy to show it word for word in place of the text written for you (the extra text above is then not used). Start each section with <code>## </code> and its heading: the headings make the page's table of contents. Leave a blank line between paragraphs; lines that start with <code>- </code> become a list. Anything in [square brackets] is shown highlighted so you can spot what still needs filling in.</p>
+          <label>Your own Privacy Policy text</label>
+          <textarea name="legal_privacyOwn" rows="8" maxlength="<%= legalLib.OWN_MAX %>" placeholder="## Who we are&#10;Your text here..."><%= lg.privacyOwn || '' %></textarea>
+          <label>Your own Terms of Use text</label>
+          <textarea name="legal_termsOwn" rows="8" maxlength="<%= legalLib.OWN_MAX %>" placeholder="## Using this site&#10;Your text here..."><%= lg.termsOwn || '' %></textarea>
         </details>
 
         <details class="section-block settings-block" data-tab="settings" id="seoPagesBlock">

@@ -13,11 +13,19 @@
 //   tiktok      a TikTok link beside the footer's Facebook / Instagram / X icons
 //   phoneMenu   on phones the page links fold into a menu button that slides them in from the side (the classic menu
 //               bar hides them on phones); computers keep the links in the bar
+//   links       (Leo, 2026-12-13, for Till) up to 4 extra links in the menu bar, e.g. Browse or For filmmakers on the
+//               owner's main site; they also show in the phone menu
+//   sideMenu    a side menu that links a group of pages (e.g. About, Help, Contact, Terms, Privacy) and shows on each of
+//               them: a list beside the page on computers, a dropdown at the top on phones
+//   gaps        show every [bracketed] gap on the pages highlighted, so drafts are easy to finish before launch
 // Saved with the editor in one hidden box (kit_json) as sections.kit; a save without the box keeps what was there.
 // Public markup in views/public-site.ejs, the switch in public/sg-lang.js, the editor panel in views/_site-kit.ejs
 // with public/sitekit-edit.js.
 
 const PAGES = ['about', 'services', 'testimonials', 'whyChoose', 'gallery', 'faq', 'blog', 'hours', 'contact'];
+// pages a side menu can link: the site's own pages plus the Privacy and Terms pages
+const SIDE_PAGES = ['home', ...PAGES, 'privacy', 'terms'];
+const MAX_LINKS = 4;
 const LANGS = [['es', 'Spanish', 'ES'], ['pt', 'Portuguese', 'PT'], ['fr', 'French', 'FR'], ['ht', 'Haitian Creole', 'HT'], ['vi', 'Vietnamese', 'VI']];
 const MAX_WORDS = 900;
 const MAX_TEXT = 1500;
@@ -36,7 +44,10 @@ function defaults() {
     blockPages: [],
     apps: { on: false, ios: '', android: '' },
     tiktok: '',
-    phoneMenu: false
+    phoneMenu: false,
+    links: [],
+    sideMenu: { on: false, title: '', pages: [] },
+    gaps: false
   };
 }
 
@@ -54,7 +65,7 @@ function cleanWords(list) {
 
 function clean(k) {
   const d = defaults(), o = k && typeof k === 'object' ? k : {};
-  const l = o.langs || {}, bt = o.button || {}, ap = o.apps || {};
+  const l = o.langs || {}, bt = o.button || {}, ap = o.apps || {}, sm = o.sideMenu || {};
   const code = LANGS.some(x => x[0] === l.code) ? l.code : 'es';
   return {
     langs: {
@@ -68,7 +79,10 @@ function clean(k) {
     blockPages: [...new Set((Array.isArray(o.blockPages) ? o.blockPages : []).filter(p => PAGES.includes(p)))],
     apps: { on: !!ap.on, ios: https(ap.ios), android: https(ap.android) },
     tiktok: https(o.tiktok),
-    phoneMenu: !!o.phoneMenu
+    phoneMenu: !!o.phoneMenu,
+    links: (Array.isArray(o.links) ? o.links : []).map(x => ({ text: flat(x && x.text, 40), url: link(x && x.url), newTab: !!(x && x.newTab) })).filter(x => x.text && x.url).slice(0, MAX_LINKS),
+    sideMenu: { on: !!sm.on, title: flat(sm.title, 40), pages: [...new Set((Array.isArray(sm.pages) ? sm.pages : []).filter(p => SIDE_PAGES.includes(p)))] },
+    gaps: !!o.gaps
   };
 }
 
@@ -81,6 +95,21 @@ function parse(b, currentSections) {
 }
 
 const isBlockPage = (site, key) => of(site).blockPages.includes(key);
+
+// the side menu for this page, or null: [{ key, label, href }] in the owner's order, only pages the site really has.
+// navPages is the menu's own list ({ key, label, href }); legalOn says whether the Privacy and Terms pages exist.
+function sideMenu(site, page, navPages, basePath, homeHref, legalOn) {
+  const sm = of(site).sideMenu;
+  if (!sm.on || !sm.pages.includes(page)) return null;
+  const items = [];
+  sm.pages.forEach(k => {
+    if (k === 'privacy' || k === 'terms') { if (legalOn) items.push({ key: k, label: k === 'privacy' ? 'Privacy Policy' : 'Terms of Use', href: `${basePath || ''}/${k}` }); return; }
+    if (k === 'home') { items.push({ key: k, label: 'Home', href: homeHref || '/' }); return; }
+    const n = (navPages || []).find(p => p.key === k);
+    if (n) items.push({ key: k, label: n.label, href: n.href });
+  });
+  return items.length > 1 ? { title: sm.title, items } : null;
+}
 
 // the menu bar's own button, or null for the automatic one
 function navButton(site) {
@@ -106,4 +135,4 @@ function pageLinks(html, basePath) {
 // as a script tag's JSON, safe inside HTML
 const langJson = (site) => JSON.stringify(langData(site) || {}).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
-module.exports = { PAGES, LANGS, MAX_WORDS, defaults, clean, of, parse, isBlockPage, navButton, langData, langJson, norm, pageLinks };
+module.exports = { PAGES, SIDE_PAGES, MAX_LINKS, sideMenu, LANGS, MAX_WORDS, defaults, clean, of, parse, isBlockPage, navButton, langData, langJson, norm, pageLinks };

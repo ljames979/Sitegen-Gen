@@ -107,6 +107,39 @@ const THEMES = [
     css: `.section-head { text-align: left !important; }
       .section-head .rule { margin-left: 0 !important; width: 32px; height: 2px; }`
   },
+  {
+    // Leo, 2026-12-13, made for Till (indie film streaming): deep navy, light blue buttons with navy words, amber labels
+    id: 'cinema', dark: true, label: 'Cinema night (deep navy, light blue buttons, amber labels, clean sans)', home: 'basic', hero: 'left',
+    heading: { name: 'Manrope', param: 'Manrope:wght@400;500;600;700;800', css: "'Manrope', system-ui, sans-serif" },
+    body: { name: 'Manrope', param: 'Manrope:wght@400;500;600;700;800', css: "'Manrope', system-ui, sans-serif" },
+    vars: { '--ink': '#f2f2f2', '--muted': '#c9c9c9', '--page-bg': '#021826', '--surface': '#0a2538', '--border': 'rgba(242,242,242,0.14)', '--brand-text': 'var(--accent)', '--primary-ink': 'var(--primary)', '--radius': '14px', '--radius-sm': '10px', '--shadow-sm': '0 1px 2px rgba(0,0,0,0.4)', '--shadow-md': '0 18px 40px rgba(0,0,0,0.45)' },
+    css: `h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; text-transform: none; }
+      a { color: var(--primary); }
+      .blk-bg-brand .btn, .cta-band .btn, .blk-cta-band .btn { background: var(--page-bg); color: var(--primary); }
+      .acc-item { background: var(--surface); color: var(--ink); }
+      .blk-bg-brand .btn:hover, .cta-band .btn:hover, .blk-cta-band .btn:hover { background: color-mix(in srgb, var(--page-bg) 80%, white); color: var(--primary); }
+      nav.site-nav { background: color-mix(in srgb, var(--page-bg) 88%, transparent); border-bottom: 1px solid var(--border); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+      nav.site-nav .brand { color: var(--primary); }
+      nav.site-nav .brand:has(img) .sg-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      nav.site-nav .brand img { height: 40px; border-radius: 0; }
+      nav.site-nav .links a:not(.nav-cta) { color: var(--ink); font-weight: 600; }
+      nav.site-nav .links a:not(.nav-cta):hover, nav.site-nav .links a.active { color: var(--primary); }
+      .btn, nav.site-nav .links a.nav-cta { background: var(--primary); color: var(--page-bg); border: 0; border-radius: 999px; font-weight: 800; box-shadow: none; }
+      .btn:hover, nav.site-nav .links a.nav-cta:hover { background: color-mix(in srgb, var(--primary) 82%, white); color: var(--page-bg); }
+      .btn-outline { background: transparent; color: var(--ink); border: 1px solid var(--border); border-radius: 999px; }
+      .eyebrow { color: var(--accent); letter-spacing: 0.16em; }
+      .card, details.faq-item, .contact-card, .service-links a, .testimonial-card, .review-card, .feat-card, .step-card, .hero-card, .price-card { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 80%, white 4%), var(--surface)); border: 1px solid var(--border); color: var(--ink); }
+      .contact-form input, .contact-form textarea, .contact-form select, .quote-form input, .quote-form textarea, .quote-form select { background: color-mix(in srgb, var(--page-bg) 70%, black); color: var(--ink); border-color: var(--border); }
+      .cookie-bar, .mobile-bar, .skip-link { background: var(--surface); color: var(--ink); }
+      .top-bar { background: color-mix(in srgb, var(--page-bg) 70%, black); }
+      footer.site-footer { background: color-mix(in srgb, var(--page-bg) 70%, black); border-top: 1px solid var(--border); position: relative; }
+      footer.site-footer::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: linear-gradient(90deg, #cc0000 0 12%, var(--accent) 12% 30%, var(--primary) 30% 70%, #137062 70% 100%); }
+      .footer-grid h4 { color: var(--accent); font-size: 12px; letter-spacing: 0.16em; }
+      .section-head .rule { width: 56px; height: 3px; background: #cc0000; }
+      .hero-bg.pattern { background: radial-gradient(60% 120% at 85% 0%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 60%), radial-gradient(40% 90% at 0% 100%, rgba(19,112,98,0.3), transparent 65%), var(--page-bg); }
+      .hero-bg.pattern::after { display: none; }
+      .cta-band { background: linear-gradient(120deg, rgba(19,112,98,0.45), color-mix(in srgb, var(--surface) 90%, transparent) 60%); border-top: 1px solid var(--border); }`
+  },
   ...PROJECT_STYLES,
   ...TEMPLATE_STYLES,
   ...styleLib.THEME_ENTRIES,
@@ -152,6 +185,7 @@ const STYLE_HINTS = {
   gallery: 'Photo-first with a dark bar and big image tiles. Good for photography, restaurants, real estate and fitness.',
   noir: 'Black with a warm glow, elegant serif and outlined buttons; the accent color is yours to change. Good for grooming, salons, barbers, detailing, jewelers and restaurants.',
   journal: 'Left-aligned, quiet and readable. Good for law, coaching, consulting and writers.',
+  cinema: 'Deep navy with light blue buttons, amber labels and a clean sans. Good for film, streaming, music, events and tech.',
   ...PROJECT_STYLE_HINTS,
   ...TEMPLATE_STYLE_HINTS,
   ...styleLib.HINTS,

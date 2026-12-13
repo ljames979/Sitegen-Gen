@@ -1,7 +1,7 @@
 <%# Site kit panel (sitekit.js, public/sitekit-edit.js): the menu bar's own button, the phone menu, pages built only from
     blocks, app badges, TikTok, and the second language with its word pairs. All kept in the hidden box kit_json. %>
 <% const _sk = siteKit.of(site); const _skPages = { about: 'About', services: 'Services', testimonials: 'Reviews', whyChoose: 'Why choose us', gallery: 'Gallery', faq: 'FAQ', blog: 'News & Tips', hours: 'Hours', contact: 'Contact' }; %>
-<details class="section-block settings-block" data-tab="design" id="siteKitBlock" data-site="<%= site.id %>"<%= _sk.langs.on || _sk.button.text || _sk.blockPages.length ? ' open' : '' %>>
+<details class="section-block settings-block" data-tab="design" id="siteKitBlock" data-site="<%= site.id %>"<%= _sk.langs.on || _sk.button.text || _sk.blockPages.length || _sk.sideMenu.on || _sk.links.length ? ' open' : '' %>>
   <summary>Pages, languages and header button</summary>
   <input type="hidden" name="kit_json" id="skJson" value="<%= JSON.stringify(_sk) %>">
   <p class="muted" style="font-size:13px; margin-top:0;">Site-wide pieces for app and marketing sites. Nothing here is filled in for you.</p>
@@ -14,6 +14,23 @@
   </div>
   <label class="check"><input type="checkbox" id="skBtnNew"<%= _sk.button.newTab ? ' checked' : '' %>> Open the link in a new tab</label>
   <label class="check"><input type="checkbox" id="skPhoneMenu"<%= _sk.phoneMenu ? ' checked' : '' %>> On phones, fold the page links into a menu button (computers keep them in the bar)</label>
+
+  <h4 class="sk-h">Extra links in the menu bar</h4>
+  <p class="hint">Up to <%= siteKit.MAX_LINKS %> links beside the menu bar button, e.g. Browse or For filmmakers on your main site. They also show in the phone menu.</p>
+  <% for (let i = 0; i < siteKit.MAX_LINKS; i++) { const _l = _sk.links[i] || { text: '', url: '' }; %>
+  <div class="sk-row"><input type="text" class="sk-link-text" data-i="<%= i %>" maxlength="40" placeholder="Words, e.g. Browse" value="<%= _l.text %>"><input type="url" class="sk-link-url" data-i="<%= i %>" maxlength="400" placeholder="Link, e.g. https://..." value="<%= _l.url %>"></div>
+  <% } %>
+
+  <h4 class="sk-h">Side menu</h4>
+  <label class="check"><input type="checkbox" id="skSideOn"<%= _sk.sideMenu.on ? ' checked' : '' %>> Show a side menu on the pages ticked below, linking them together (beside the page on computers, a dropdown on phones)</label>
+  <input type="text" id="skSideTitle" maxlength="40" placeholder="Menu title, e.g. Info" value="<%= _sk.sideMenu.title %>">
+  <div class="sk-pages">
+    <% siteKit.SIDE_PAGES.forEach(k => { %><label class="check"><input type="checkbox" class="sk-side-page" value="<%= k %>"<%= _sk.sideMenu.pages.includes(k) ? ' checked' : '' %>> <%= k === 'home' ? 'Home' : k === 'privacy' ? 'Privacy Policy' : k === 'terms' ? 'Terms of Use' : _skPages[k] %></label><% }) %>
+  </div>
+  <p class="hint">The menu lists the ticked pages in this order, with their menu names. Privacy and Terms need Settings &gt; Privacy &amp; Terms pages turned on.</p>
+
+  <h4 class="sk-h">Drafts</h4>
+  <label class="check"><input type="checkbox" id="skGaps"<%= _sk.gaps ? ' checked' : '' %>> Highlight every [gap in square brackets] on the pages, so you can see what still needs filling in (turn off before launch)</label>
 
   <h4 class="sk-h">Pages built only from blocks</h4>
   <p class="hint">Tick a page to show only the content blocks you put on it (block's "Which page"), without that page's built-in section and the "Ready to get started?" band. Its name in the menu is still that section's heading. Hide a page in Page sections to take it off the menu.</p>

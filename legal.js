@@ -14,8 +14,40 @@ function clean(l) {
     updated: s(l.updated, 40),
     banner: l.banner === 'always' ? 'always' : '',
     privacyExtra: s(l.privacyExtra, 3000),
-    termsExtra: s(l.termsExtra, 3000)
+    termsExtra: s(l.termsExtra, 3000),
+    // the owner's own full text (Leo, 2026-12-13, for Till): when filled in it replaces the written-for-you text
+    privacyOwn: s(l.privacyOwn, OWN_MAX),
+    termsOwn: s(l.termsOwn, OWN_MAX)
   };
+}
+
+// The owner's own policy text: "## " starts a section (its heading goes in the table of contents), a blank line starts
+// a new paragraph, and lines that start with "- " are a bulleted list. Text before the first heading is the intro.
+const OWN_MAX = 60000;
+function parseOwn(text) {
+  const secs = [];
+  let cur = { h: '', parts: [] };
+  const push = () => { if (cur.h || cur.parts.length) secs.push(cur); };
+  String(text || '').replace(/\r\n?/g, '\n').split(/\n{2,}/).forEach((chunk) => {
+    const lines = chunk.split('\n').map(x => x.trim()).filter(Boolean);
+    while (lines.length) {
+      const m = /^#{1,3}\s+(.+)$/.exec(lines[0]);
+      if (m) { push(); cur = { h: m[1].trim(), parts: [] }; lines.shift(); continue; }
+      if (/^[-*•]\s+/.test(lines[0])) {
+        const ul = [];
+        while (lines.length && /^[-*•]\s+/.test(lines[0])) ul.push(lines.shift().replace(/^[-*•]\s+/, ''));
+        cur.parts.push({ ul });
+        continue;
+      }
+      const p = [];
+      while (lines.length && !/^#{1,3}\s+/.test(lines[0]) && !/^[-*•]\s+/.test(lines[0])) p.push(lines.shift());
+      cur.parts.push({ p: p.join(' ') });
+    }
+  });
+  push();
+  let n = 0;
+  secs.forEach(sec => { if (sec.h) sec.id = 'sec-' + (++n); });
+  return secs;
 }
 
 function monthYear(d = new Date()) {
@@ -103,9 +135,10 @@ function build(site) {
   terms.push({ h: 'Contact', p: [contactBits.length ? `Questions about these terms: ${contactBits.join(' · ')}.` : 'Questions about these terms can be sent to us using the contact details on this site.'] });
   if (L.termsExtra) terms.push({ h: 'Additional terms', p: L.termsExtra.split(/\n{2,}|\r\n\r\n/).map(x => x.trim()).filter(Boolean) });
 
+  const own = (text, title) => ({ title, updated, own: true, sections: parseOwn(text) });
   return {
-    privacy: { title: 'Privacy Policy', updated, sections: priv },
-    terms: { title: 'Terms of Use', updated, sections: terms }
+    privacy: L.privacyOwn ? own(L.privacyOwn, 'Privacy Policy') : { title: 'Privacy Policy', updated, sections: priv },
+    terms: L.termsOwn ? own(L.termsOwn, 'Terms of Use') : { title: 'Terms of Use', updated, sections: terms }
   };
 }
 
@@ -120,4 +153,4 @@ function bannerMode(site, trackingOn, trackingMode) {
   return '';
 }
 
-module.exports = { clean, facts, build, PAGES, enabled, bannerMode, monthYear };
+module.exports = { clean, facts, build, parseOwn, OWN_MAX, PAGES, enabled, bannerMode, monthYear };
