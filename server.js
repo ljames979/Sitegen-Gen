@@ -1067,7 +1067,7 @@ function parseSectionsFromBody(b) {
     },
     legal: (() => {
       const on = b.legal_enabled === '1' || b.legal_enabled === 'on';
-      const l = legal.clean({ enabled: on, ownerName: b.legal_ownerName, email: isValidEmail(b.legal_email || '') ? b.legal_email : '', address: b.legal_address, state: b.legal_state, updated: b.legal_updated, banner: b.legal_banner, privacyExtra: b.legal_privacyExtra, termsExtra: b.legal_termsExtra });
+      const l = legal.clean({ enabled: on, ownerName: b.legal_ownerName, email: isValidEmail(b.legal_email || '') ? b.legal_email : '', address: b.legal_address, state: b.legal_state, updated: b.legal_updated, banner: b.legal_banner, privacyExtra: b.legal_privacyExtra, termsExtra: b.legal_termsExtra, privacyOwn: b.legal_privacyOwn, termsOwn: b.legal_termsOwn });
       if (l.enabled && !l.updated) l.updated = legal.monthYear();
       return l;
     })(),

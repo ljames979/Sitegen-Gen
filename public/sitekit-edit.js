@@ -12,6 +12,8 @@
   state.button = state.button || { text: '', url: '', newTab: false };
   state.apps = state.apps || { on: false, ios: '', android: '' };
   state.blockPages = state.blockPages || [];
+  state.links = state.links || [];
+  state.sideMenu = state.sideMenu || { on: false, title: '', pages: [] };
   var $ = function (id) { return document.getElementById(id); };
   var norm = function (s) { return String(s).replace(/\s+/g, ' ').trim().replace(/[‘’]/g, "'").replace(/[“”]/g, '"'); };
   var SHOW = 200;
@@ -34,6 +36,24 @@
   bind('skLangCode', function (e) { state.langs.code = e.value; }, 'change');
   bind('skLangFirst', function (e) { state.langs.first = e.value; });
   bind('skLangSecond', function (e) { state.langs.second = e.value; });
+  bind('skSideOn', function (e) { state.sideMenu.on = e.checked; }, 'change');
+  bind('skSideTitle', function (e) { state.sideMenu.title = e.value; });
+  bind('skGaps', function (e) { state.gaps = e.checked; }, 'change');
+  Array.prototype.forEach.call(panel.querySelectorAll('.sk-side-page'), function (c) {
+    c.addEventListener('change', function () {
+      state.sideMenu.pages = Array.prototype.filter.call(panel.querySelectorAll('.sk-side-page'), function (x) { return x.checked; }).map(function (x) { return x.value; });
+      save();
+    });
+  });
+  // extra menu bar links: rebuilt from the rows, empty rows left out
+  Array.prototype.forEach.call(panel.querySelectorAll('.sk-link-text, .sk-link-url'), function (inp) {
+    inp.addEventListener('input', function () {
+      var t = panel.querySelectorAll('.sk-link-text'), u = panel.querySelectorAll('.sk-link-url'), out = [];
+      for (var i = 0; i < t.length; i++) if (t[i].value.trim() || u[i].value.trim()) out.push({ text: t[i].value.trim(), url: u[i].value.trim(), newTab: false });
+      state.links = out;
+      save();
+    });
+  });
   Array.prototype.forEach.call(panel.querySelectorAll('.sk-page'), function (c) {
     c.addEventListener('change', function () {
       state.blockPages = Array.prototype.filter.call(panel.querySelectorAll('.sk-page'), function (x) { return x.checked; }).map(function (x) { return x.value; });
