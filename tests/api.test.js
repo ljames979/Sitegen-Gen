@@ -6041,7 +6041,7 @@ test('Content blocks in Page sections and on the Blocks screen: fixed ids, own e
   // the add-a-block picker: every design as a card, in its group
   assert.match(editor, /<div class="blkpick-group" data-group="words"[\s\S]*?data-newblock="steps"/);
   // every design is one card, except the Decorative card: one card per card style (6), and its Invitation Reveal card
-  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 95);
+  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 96);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="(royal|minimal|deco|stamp|ribbon|glass)" data-find/g) || []).length, 6);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="royal" data-dcreveal="envelope"/g) || []).length, 1);
   const order = `hero,blk:${ids[1]},about,services,testimonials,whyChoose,gallery,faq,blog,extraPages,hours,contact,blk:${ids[0]}`;
@@ -7024,6 +7024,31 @@ test('photo in frames with a card and round photo with a color card blocks: rend
   assert.match(editor, /<input type="checkbox" class="fp-own-card" checked>/); assert.match(editor, /class="rp-color"[^>]*value="#2ec4b6"/);
   assert.match(editor, /<input type="checkbox" class="rp-shapes">/);
   assert.match(editor, /textarea\.fp-body/); assert.match(editor, /textarea\.rp-body/);
+});
+
+test('gallery wall block: video in the big frame with a still, words on a wall, button; empty slot shows the painting; editor fields', async () => {
+  const c = makeClient();
+  const { siteId, editPath } = await basicSite(c, 'gallerywall@example.com', 'Light Room', {});
+  await c.post(editPath, { name: 'Light Room', hero_headline: 'Hi',
+    block_type: ['gallerywall', 'gallerywall'], block_heading: ['Moving [pictures]', 'Quiet room'],
+    block_body: ['label: Now showing\ntext: Short films on the big wall.\nposter: /uploads/still.jpg\nfit: whole\nnoise: x', ''],
+    block_image: ['/uploads/clip.mp4', ''], block_side: ['right', 'bogus'], block_buttonText: ['Visit us', ''], block_buttonUrl: ['#contact', ''],
+    block_edge: ['none', 'none'], block_bg: ['none', 'none'], block_place: ['bottom', 'bottom'], block_page: ['home', 'home'] });
+  const html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.match(html, /<div class="sg-gw sg-gw-right sg-gw-whole" data-sg-gw-reel>/);
+  assert.match(html, /<video src="\/uploads\/clip\.mp4" poster="\/uploads\/still\.jpg" muted loop playsinline autoplay preload="metadata" aria-hidden="true"><\/video>/);
+  assert.match(html, /<img class="sg-gw-room" src="\/blocks\/gallerywall\/room\.webp"/);
+  assert.match(html, /<p class="sg-gw-label">Now showing<\/p>/); assert.match(html, /<h2 class="sg-gw-h">Moving <em class="sg-hl">pictures<\/em><\/h2>/);
+  assert.match(html, /<p class="sg-gw-text">Short films on the big wall\.<\/p>/); assert.match(html, /<a class="btn sg-gw-btn" href="#contact">Visit us<\/a>/);
+  assert.match(html, /class="sg-gw-pause"/);
+  assert.match(html, /<div class="sg-gw sg-gw-left">\s*<div class="sg-gw-view">\s*<div class="sg-gw-stage">\s*<div class="sg-gw-slot"><img src="\/blocks\/gallerywall\/painting\.webp"/, 'empty slot and a bad side fall back');
+  const editor = await (await c.get(editPath)).text();
+  assert.match(editor, /data-newblock="gallerywall"/); assert.match(editor, /<template id="tpl-block-gallerywall">/);
+  assert.match(editor, /<input type="url" name="block_image" value="\/uploads\/clip\.mp4"/);
+  assert.match(editor, /<input type="url" class="gw-poster" value="\/uploads\/still\.jpg"/);
+  assert.match(editor, /<input type="checkbox" class="gw-whole" checked>/); assert.match(editor, /class="gw-label"[^>]*value="Now showing"/);
+  assert.match(editor, /textarea\.gw-body/, 'the editor writes the block back');
+  const sg = await c.get('/blocks/gallerywall/room.webp'); assert.equal(sg.status, 200);
 });
 
 test('photo and words pairs block: label, pairs with photos and words, last tile colored, button; editor fields', async () => {

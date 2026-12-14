@@ -977,6 +977,26 @@
       </div>
     </section>
   <% } %>
+  <% if (blk.type === 'gallerywall') { %>
+    <% const gw = galleryWall.view(site, blk); %>
+    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-gallerywall blk-bg-<%= bg %><%= ec %>">
+      <div class="sg-gw sg-gw-<%= gw.side %><%= gw.fit === 'whole' ? ' sg-gw-whole' : '' %>"<%- gw.slot.kind === 'video' ? ' data-sg-gw-reel' : '' %>>
+        <div class="sg-gw-view">
+          <div class="sg-gw-stage">
+            <div class="sg-gw-slot"><% if (gw.slot.kind === 'video') { %><video src="<%= gw.slot.src %>"<% if (gw.slot.poster) { %> poster="<%= gw.slot.poster %>"<% } %> muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video><% } else { %><img src="<%= gw.slot.src %>" alt="" decoding="async"><% } %></div>
+            <img class="sg-gw-room" src="<%= gw.room.src %>" srcset="<%= gw.room.small %> 1280w, <%= gw.room.src %> 1920w" sizes="(max-width: 760px) 170vw, 100vw" width="<%= gw.room.w %>" height="<%= gw.room.h %>" alt="" decoding="async" fetchpriority="high">
+            <% if (gw.slot.kind === 'video') { %><button type="button" class="sg-gw-pause" aria-label="Pause the video" aria-pressed="false"><svg class="sg-gw-i-pause" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="sg-gw-i-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button><% } %>
+          </div>
+        </div>
+        <% if (blk.heading || gw.label || gw.text.length || gw.button) { %><div class="sg-gw-words" data-reveal>
+          <% if (gw.label) { %><p class="sg-gw-label"><%= gw.label %></p><% } %>
+          <% if (blk.heading) { %><h2 class="sg-gw-h"><%- gw.headingHtml %></h2><% } %>
+          <% gw.text.forEach(t => { %><p class="sg-gw-text"><%= t %></p><% }) %>
+          <% if (gw.button) { %><p class="sg-gw-cta"><a class="btn sg-gw-btn" href="<%= gw.button.url %>"><%= gw.button.text %></a></p><% } %>
+        </div><% } %>
+      </div>
+    </section>
+  <% } %>
   <% if (blk.type === 'roundphoto') { %>
     <% const rp = roundPhoto.view(site, blk, _mbSvc); %>
     <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-roundphoto blk-bg-<%= bg %><%= ec %><%= rp.bg ? ' sg-rp-ownbg' : '' %>" style="--rp-c: <%= rp.color %>; --rp-on: <%= rp.on %>;<%= rp.bg ? ' --rp-bg: ' + rp.bg + '; --edge: ' + rp.bg + ';' : '' %>">
