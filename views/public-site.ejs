@@ -1401,7 +1401,8 @@
         <% if (site.sections.contact.phone) { %><a href="tel:<%= site.sections.contact.phone.replace(/[^0-9+]/g, '') %>"><%= site.sections.contact.phone %></a><% } %>
         <% if (site.sections.contact.email) { %><a href="mailto:<%= site.sections.contact.email %>"><%= site.sections.contact.email %></a><% } %>
         <% if (site.sections.contact.address) { %><p style="margin:0;"><%= site.sections.contact.address %></p>
-          <% if (homeFull && !(typeof staticExport !== 'undefined' && staticExport)) { %><iframe class="foot-map" loading="lazy" title="Map" src="https://maps.google.com/maps?q=<%= encodeURIComponent(site.sections.contact.address) %>&amp;output=embed"></iframe><% } %>
+          <% if (homeFull && /\[[^\]]*\]/.test(site.sections.contact.address)) { %><div class="foot-map foot-map-slot" title="The map shows here once the address is filled in"><span>[MAP]</span></div><%# an address still waiting on a [bracketed] gap gets an empty map slot, not a map of the wrong place %>
+          <% } else if (homeFull && !(typeof staticExport !== 'undefined' && staticExport)) { %><iframe class="foot-map" loading="lazy" title="Map" src="https://maps.google.com/maps?q=<%= encodeURIComponent(site.sections.contact.address) %>&amp;output=embed"></iframe><% } %>
         <% } %>
         <% (site.sections.contact.locations || []).forEach(l => { %>
           <div class="footer-loc" style="margin-top:14px;">

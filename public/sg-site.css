@@ -1004,6 +1004,7 @@ body.hero-boxed .hero-eyebrow { color: var(--primary); }
 .hero-prev { left: 14px; } .hero-next { right: 14px; }
 @media (prefers-reduced-motion: reduce) { .hero-slide { transition: none; } }
 .foot-map { width: 100%; height: 130px; border: 0; border-radius: 6px; margin: 6px 0 4px; }
+.foot-map-slot { box-sizing: border-box; border: 1.5px dashed currentColor; opacity: .55; display: grid; place-items: center; font-size: 12px; letter-spacing: .12em; }
 .offices { margin-top: 36px; }
 .offices h3 { text-align: center; margin: 0 0 18px; }
 .office-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
@@ -1377,6 +1378,7 @@ section.blk-zoomw h2.sg-zw-word { margin: 0; text-align: center; font: 900 min(2
 /* your own pictures on top of a part of the page (picboxes.js): placed and sized in % of that part; clicks go through */
 .sg-pic { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); z-index: 6; pointer-events: none; rotate: var(--r, 0deg); }
 .sg-pic .sg-pic-in { position: absolute; inset: 0; overflow: visible; background: none; }
+@media (max-width: 760px) { .sg-pic.sg-pic-nophone { display: none !important; } }   /* "Hide on phones" (picboxes nophone) */
 .sg-pic .sg-pic-in > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
 .sg-pic .sg-pic-in > .on { opacity: 1; }
 /* pets peeking over a hidden bar (the box's bottom edge): they rise, look around and duck back down; every third poses */
