@@ -213,7 +213,7 @@
       const pet = (k, fit, on) => PETS[k].replace('xMidYMax meet', fit === 'stretch' ? 'none' : 'xMidYMax meet').replace('<svg class="sg-pets"', '<svg class="sg-pets' + (on ? ' on' : '') + '"');
       // the same box the page draws (picboxes.html)
       function draw(el, p) {
-        el.className = 'sg-pic sg-pic-' + p.fit + (cur && cur.el === el ? ' sg-pic-on' : '');
+        el.className = 'sg-pic sg-pic-' + p.fit + (p.nophone ? ' sg-pic-nophone' : '') + (cur && cur.el === el ? ' sg-pic-on' : '');
         ['x', 'y', 'w', 'h'].forEach(k => el.style.setProperty('--' + k, p[k] + '%'));
         el.style.setProperty('--r', (p.turn || 0) + 'deg'); el.style.color = isInk(p) ? (PCOL[p.color] || p.color || PCOL.brand) : '';
         const turns = p.art === 'turns' || (!p.art && p.photos.length > 1);
@@ -428,6 +428,7 @@
           '<select data-k="color" aria-label="Paw print color"><option value="brand">Logo color</option><option value="accent">Accent color</option><option value="white">White</option><option value="dark">Near black</option><option value="pick">A color I pick</option></select>' +
           '<input type="color" data-k="hex" aria-label="Pick a color" value="' + (/^#/.test(p.color || '') ? p.color : BRAND) + '">' +
           '<label class="hint">Turn <input type="range" min="-180" max="180" step="1" data-k="turn" aria-label="Turn the picture"></label>' +
+          '<label class="hint" title="Leave it off on phones, where there is less room"><input type="checkbox" data-k="nophone"> Hide on phones</label>' +
           '<button type="button" data-a="del" class="del">Delete</button><button type="button" data-a="done">Done</button>';
         d.body.appendChild(grip); d.body.appendChild(size); d.body.appendChild(turn); d.body.appendChild(bar);
         const q = (k) => bar.querySelector('[data-k="' + k + '"]'), a = (k) => bar.querySelector('[data-a="' + k + '"]');
@@ -443,7 +444,7 @@
           const ph = own ? p.photos : [];
           a('cut').hidden = !ph.length || ph.every(isCut); a('uncut').hidden = !ph.some(u => isCut(u) && cutOrig.get(u));
           q('w').value = p.w; q('h').value = p.h;
-          q('color').value = /^#/.test(p.color || '') ? 'pick' : (p.color || 'brand'); q('hex').hidden = !paw || !/^#/.test(p.color || ''); q('turn').value = p.turn || 0;
+          q('color').value = /^#/.test(p.color || '') ? 'pick' : (p.color || 'brand'); q('hex').hidden = !paw || !/^#/.test(p.color || ''); q('turn').value = p.turn || 0; q('nophone').checked = !!p.nophone;
         };
         const win = d.defaultView;
         const placeUi = () => {
@@ -474,6 +475,7 @@
             changed();
           }
           if (k === 'fit') { p.fit = ev.target.value; changed(); }
+          if (k === 'nophone') { if (ev.target.checked) p.nophone = true; else delete p.nophone; changed(); }
           if (k === 'color') { p.color = ev.target.value === 'pick' ? q('hex').value : ev.target.value; changed(); }
         });
         bar.addEventListener('input', (ev) => {

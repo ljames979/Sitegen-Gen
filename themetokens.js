@@ -231,6 +231,11 @@ function blockCss(t, r) {
   // Reviews card and Decorative card buttons
   s += `${B}.sg-rc-btn{${pill}}`;
   if (r.heading) s += `${B}.sg-rc-h{color:var(--rc-ink,${r.heading})}`;
+  // optional named colors (Leo, 2026-12-14, Imperial Pet Grooming): 'top-bar' paints the thin "Call us" bar above the
+  // menu, 'hero-heading' the big hero headline (when it should differ from the other headings)
+  const tb = t.colors.find(c => c.key === 'top-bar'), hh = t.colors.find(c => c.key === 'hero-heading');
+  if (tb) s += `${B}.top-bar{background:${tb.hex}}`;
+  if (hh) s += `${B}.sg-pb-h{color:${hh.hex}}`;
   // the footer in the theme's footer color, with soft light text
   const ft = t.colors.find(c => c.key === 'footer-bg');
   if (ft) s += `${B}.site-footer{background:${ft.hex};color:#f3e6ee}${B}.site-footer :is(a,p,li,span,h3,h4,div){color:#f3e6ee}${B}.site-footer .brand{color:#fff}`;

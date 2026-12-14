@@ -4,7 +4,8 @@
 // taking turns) or the owner's own pictures (1 to 4; more than one take turns). Each one is pinned to its part of the
 // page at a spot measured in % of that part, so it stays over the same thing as the page grows.
 // Saved with the editor (hidden box pics_json) as sections.texts.pics:
-//   { id, page, at, x, y, w, h, art, photos, fit, color, turn, text, sub }
+//   { id, page, at, x, y, w, h, art, photos, fit, color, turn, text, sub, nophone }
+// nophone (Leo, 2026-12-14, Imperial corner peeks): left off on phones (screens 760px wide or less).
 // art can also be an odd shape ('shape-sparkle') or a stamp ('stamp-round', with its words in text and sub).
 // The page draws them in the text boxes' hidden holder; public/sg-fx.js moves each into its part.
 const petArt = require('./petart');
@@ -37,6 +38,7 @@ function cleanOne(p) {
     fit: FITS.some(f => f[0] === p.fit) ? p.fit : 'fit',
     color: HEX.test(String(p.color || '')) ? String(p.color).toLowerCase() : COLORS[p.color] ? p.color : 'brand',
     turn: Math.round(num(p.turn, -180, 180, 0)),
+    ...(p.nophone === true || p.nophone === 1 || p.nophone === '1' ? { nophone: true } : {}),
     ...(/^stamp-/.test(art) ? { text: shapeArt.cleanText(p.text, shapeArt.MAX_TEXT), sub: shapeArt.cleanText(p.sub, shapeArt.MAX_SUB) } : {})
   };
 }
@@ -81,7 +83,7 @@ function inner(p) {
 }
 const turns = (p) => p.art === 'turns' || (!p.art && p.photos.length > 1);
 function html(p) {
-  return `<div class="sg-pic sg-pic-${p.fit}" data-sg-pic="${p.id}" data-at="${esc(p.at)}" style="${style(p)}"${turns(p) ? ' data-sg-tb-turns' : ''}><div class="sg-pic-in sg-tb-pic">${inner(p)}</div></div>`;
+  return `<div class="sg-pic sg-pic-${p.fit}${p.nophone ? ' sg-pic-nophone' : ''}" data-sg-pic="${p.id}" data-at="${esc(p.at)}" style="${style(p)}"${turns(p) ? ' data-sg-tb-turns' : ''}><div class="sg-pic-in sg-tb-pic">${inner(p)}</div></div>`;
 }
 
 module.exports = { isInk, PAW_ARTS, clean, fromBody, forPage, style, inner, html, turns, isPaw, peekPets, ARTS, FITS, COLORS, MAX, MAX_PEEK };
