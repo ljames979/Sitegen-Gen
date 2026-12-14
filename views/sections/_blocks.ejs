@@ -475,6 +475,14 @@
       <label style="font-weight: 400;"><input type="checkbox" class="ab-tog" data-ab="<%= f.k %>" data-abf="toggle"<%= abOwn[f.k] ? ' checked' : '' %>> <%= f.label %></label>
         <% } %>
       <% }) %>
+    <% } else if (b.type === 'gallerywall') { %>
+      <% const gwOwn = galleryWall.parse(b.body); %>
+      <textarea name="block_body" class="gw-body" hidden><%= b.body || '' %></textarea>
+      <p class="hint">The heading above is the big line on the gallery wall. Everything below is optional: leave a box empty and it doesn't show.</p>
+      <label>Small line over the heading</label>
+      <input type="text" class="gw-label" maxlength="60" value="<%= gwOwn.label %>" placeholder="e.g. Now showing">
+      <label>Words under the heading (each line is a paragraph, up to 2)</label>
+      <textarea class="gw-text" rows="3" maxlength="1000" placeholder="A sentence or two about you or what's on show"><%= gwOwn.text.join('\n') %></textarea>
     <% } else if (b.type === 'framedphoto') { %>
       <% const fpOwn = framedPhoto.parse(b.body); %>
       <textarea name="block_body" class="fp-body" hidden><%= b.body || '' %></textarea>
@@ -904,6 +912,26 @@
       </select>
       <% } else { %><input type="hidden" name="block_side" value="<%= abS.sides[0][0] %>"><% } %>
       <p class="hint"><%= abS.hint %> A photo with its background cut out (✂ Cut out) stands on a soft square of your color. The Button boxes below add the button (optional).</p>
+    <% } else if (b.type === 'gallerywall') { %>
+      <label>Video or photo in the big center frame (a video plays silently on a loop; empty = the gallery's own painting)</label>
+      <div class="upload-row">
+        <input type="url" name="block_image" value="<%= b.imageUrl || '' %>" placeholder=".mp4 / .webm video or a photo: https://... or upload">
+        <input type="file" accept="video/mp4,video/webm,image/*" class="file-input" hidden>
+        <button type="button" class="btn-secondary upload-btn">Upload</button>
+        <button type="button" class="btn-secondary pick-btn">Choose photo</button>
+      </div>
+      <label>Still picture for the video (optional: shows while it loads and for visitors who turn motion off; empty = the video's first frame)</label>
+      <div class="upload-row">
+        <input type="url" class="gw-poster" value="<%= galleryWall.parse(b.body).poster %>" placeholder="https://... or upload a photo">
+        <input type="file" accept="image/*" class="file-input" hidden>
+        <button type="button" class="btn-secondary upload-btn">Upload</button>
+      </div>
+      <label style="font-weight: 400;"><input type="checkbox" class="gw-whole"<%= galleryWall.parse(b.body).fit === 'whole' ? ' checked' : '' %>> Show the whole video (unticked = it fills the frame and the edges are trimmed)</label>
+      <label>Where the words go</label>
+      <select name="block_side">
+        <% galleryWall.SIDES.forEach(o => { %><option value="<%= o[0] %>" <%= galleryWall.cleanSide(b.side) === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <p class="hint">Videos up to 60 MB (.mp4 or .webm); short clips of 5 to 15 seconds load fastest, and a landscape clip (about 3:2) fits the frame best. The people on the bench stay in front of your video. On phones and small screens the words always sit under the room. The Button boxes below add a button (optional).</p>
     <% } else if (b.type === 'framedphoto') { %>
       <label>Photo (leave empty to use your About photo, or another of your site's photos)</label>
       <div class="upload-row">
@@ -1403,6 +1431,7 @@
 <template id="tpl-block-ringcard"><% renderBlock({ type: 'ringcard' }); %></template>
 <template id="tpl-block-shapeform"><% renderBlock({ type: 'shapeform' }); %></template>
 <template id="tpl-block-framedphoto"><% renderBlock({ type: 'framedphoto' }); %></template>
+<template id="tpl-block-gallerywall"><% renderBlock({ type: 'gallerywall' }); %></template>
 <template id="tpl-block-roundphoto"><% renderBlock({ type: 'roundphoto' }); %></template>
 <template id="tpl-block-photopairs"><% renderBlock({ type: 'photopairs' }); %></template>
 <template id="tpl-block-offsetphoto"><% renderBlock({ type: 'offsetphoto' }); %></template>
@@ -1537,6 +1566,13 @@
       row.querySelector('.op-label').value = ov.label; row.querySelector('.op-text').value = ov.text.join('\n'); row.querySelector('.op-note').value = ov.note;
       ['color', 'accent', 'button', 'bg'].forEach(function (k) { row.querySelector('.op-own-' + k).checked = !!ov[k]; if (ov[k]) row.querySelector('.op-' + k).value = ov[k]; });
       row.querySelector('.op-shapes').checked = ov.shapes !== 'off';
+    }
+    const gwBody = row.querySelector('.gw-body');
+    if (gwBody) {
+      const gv = { label: '', text: [], poster: '', fit: '' };
+      String(item.block.body || '').split('\n').forEach(function (l) { const m = /^(label|text|poster|fit):\s?(.*)$/.exec(l.trim()); if (!m) return; if (m[1] === 'text') gv.text.push(m[2]); else gv[m[1]] = m[2].trim(); });
+      row.querySelector('.gw-label').value = gv.label; row.querySelector('.gw-text').value = gv.text.join('\n');
+      row.querySelector('.gw-poster').value = gv.poster; row.querySelector('.gw-whole').checked = gv.fit === 'whole';
     }
     const fpBody = row.querySelector('.fp-body');
     if (fpBody) {

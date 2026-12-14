@@ -332,6 +332,8 @@ module.exports = function (app, deps) {
         if (html.includes('sg-library.css')) assets.add('sg-library.css').add('sg-lib.js');
         if (html.includes('sg-stylelib.css')) assets.add('sg-stylelib.css');
         if (html.includes('sg-atelier.css')) assets.add('sg-atelier.css');
+        // built-in block pictures (the Gallery wall room) become relative paths and get bundled
+        html = html.replace(/(["'(]|, )\/(blocks\/[a-z0-9-]+\/[a-z0-9-]+\.webp)/g, (m, q, rel) => { assets.add(rel); return `${q}${rel}`; });
         // uploaded photos become relative paths and get bundled
         html = html.replace(/(["'(]|, )\/uploads\/([A-Za-z0-9._-]+)/g, (m, q, name) => {
           uploads.add(name);

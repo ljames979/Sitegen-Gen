@@ -1250,6 +1250,17 @@
           opb.value = opl.join('\n');
           return;
         }
+        var gwb = row.querySelector('textarea.gw-body');   // Gallery wall: label, paragraphs, the video's still, whole-video fit
+        if (gwb) {
+          var gw1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var gwl = [];
+          if (gw1(row.querySelector('.gw-label'))) gwl.push('label: ' + gw1(row.querySelector('.gw-label')));
+          String(row.querySelector('.gw-text').value || '').split('\n').forEach(function (t) { t = gw1({ value: t }); if (t) gwl.push('text: ' + t); });
+          if (gw1(row.querySelector('.gw-poster'))) gwl.push('poster: ' + gw1(row.querySelector('.gw-poster')));
+          if (row.querySelector('.gw-whole').checked) gwl.push('fit: whole');
+          gwb.value = gwl.join('\n');
+          return;
+        }
         var fpb = row.querySelector('textarea.fp-body');   // Photo in frames with a card: paragraphs, note, colors
         if (fpb) {
           var fp1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };

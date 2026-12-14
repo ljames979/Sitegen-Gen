@@ -723,6 +723,28 @@
   });
 })();
 
+// Gallery wall (gallerywall.js): the video in the big frame is a silent loop with a pause button; it rests while off
+// screen and stays still (its poster or first frame) for visitors who turn motion off or a site set to no motion
+(function () {
+  var walls = document.querySelectorAll('[data-sg-gw-reel]');
+  if (!walls.length) return;
+  var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (document.body && document.body.getAttribute('data-motion') === 'none');
+  Array.prototype.forEach.call(walls, function (wall) {
+    var v = wall.querySelector('video'), b = wall.querySelector('.sg-gw-pause'), held = still, seen = true;
+    if (!v) return;
+    v.muted = true;
+    var sync = function () {
+      if (held || !seen || document.hidden) v.pause(); else { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      if (b) { b.setAttribute('aria-pressed', held ? 'true' : 'false'); b.setAttribute('aria-label', held ? 'Play the video' : 'Pause the video'); }
+    };
+    if (still) v.removeAttribute('autoplay');
+    if (b) b.addEventListener('click', function () { held = !held; sync(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; sync(); }).observe(wall);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+  });
+})();
+
 // Photo, words and a big letter (thirdsblock.js): a spot with more than one photo shows them in turn; still for
 // visitors who turn motion off, resting while off screen
 (function () {
