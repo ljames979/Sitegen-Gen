@@ -1,6 +1,6 @@
 <%# Site kit panel (sitekit.js, public/sitekit-edit.js): the menu bar's own button, the phone menu, pages built only from
     blocks, app badges, TikTok, and the second language with its word pairs. All kept in the hidden box kit_json. %>
-<% const _sk = siteKit.of(site); const _skPages = { about: 'About', services: 'Services', testimonials: 'Reviews', whyChoose: 'Why choose us', gallery: 'Gallery', faq: 'FAQ', blog: 'News & Tips', hours: 'Hours', contact: 'Contact' }; %>
+<% const _sk = siteKit.of(site); _sk.links = _sk.links || []; _sk.sideMenu = _sk.sideMenu || { on: false, title: '', pages: [] }; const _skSide = siteKit.SIDE_PAGES || [], _skMaxLinks = siteKit.MAX_LINKS || 4; const _skPages = { about: 'About', services: 'Services', testimonials: 'Reviews', whyChoose: 'Why choose us', gallery: 'Gallery', faq: 'FAQ', blog: 'News & Tips', hours: 'Hours', contact: 'Contact' }; %>
 <details class="section-block settings-block" data-tab="design" id="siteKitBlock" data-site="<%= site.id %>"<%= _sk.langs.on || _sk.button.text || _sk.blockPages.length || _sk.sideMenu.on || _sk.links.length ? ' open' : '' %>>
   <summary>Pages, languages and header button</summary>
   <input type="hidden" name="kit_json" id="skJson" value="<%= JSON.stringify(_sk) %>">
@@ -16,8 +16,8 @@
   <label class="check"><input type="checkbox" id="skPhoneMenu"<%= _sk.phoneMenu ? ' checked' : '' %>> On phones, fold the page links into a menu button (computers keep them in the bar)</label>
 
   <h4 class="sk-h">Extra links in the menu bar</h4>
-  <p class="hint">Up to <%= siteKit.MAX_LINKS %> links beside the menu bar button, e.g. Browse or For filmmakers on your main site. They also show in the phone menu.</p>
-  <% for (let i = 0; i < siteKit.MAX_LINKS; i++) { const _l = _sk.links[i] || { text: '', url: '' }; %>
+  <p class="hint">Up to <%= _skMaxLinks %> links beside the menu bar button, e.g. Browse or For filmmakers on your main site. They also show in the phone menu.</p>
+  <% for (let i = 0; i < _skMaxLinks; i++) { const _l = _sk.links[i] || { text: '', url: '' }; %>
   <div class="sk-row"><input type="text" class="sk-link-text" data-i="<%= i %>" maxlength="40" placeholder="Words, e.g. Browse" value="<%= _l.text %>"><input type="url" class="sk-link-url" data-i="<%= i %>" maxlength="400" placeholder="Link, e.g. https://..." value="<%= _l.url %>"></div>
   <% } %>
 
@@ -25,7 +25,7 @@
   <label class="check"><input type="checkbox" id="skSideOn"<%= _sk.sideMenu.on ? ' checked' : '' %>> Show a side menu on the pages ticked below, linking them together (beside the page on computers, a dropdown on phones)</label>
   <input type="text" id="skSideTitle" maxlength="40" placeholder="Menu title, e.g. Info" value="<%= _sk.sideMenu.title %>">
   <div class="sk-pages">
-    <% siteKit.SIDE_PAGES.forEach(k => { %><label class="check"><input type="checkbox" class="sk-side-page" value="<%= k %>"<%= _sk.sideMenu.pages.includes(k) ? ' checked' : '' %>> <%= k === 'home' ? 'Home' : k === 'privacy' ? 'Privacy Policy' : k === 'terms' ? 'Terms of Use' : _skPages[k] %></label><% }) %>
+    <% _skSide.forEach(k => { %><label class="check"><input type="checkbox" class="sk-side-page" value="<%= k %>"<%= _sk.sideMenu.pages.includes(k) ? ' checked' : '' %>> <%= k === 'home' ? 'Home' : k === 'privacy' ? 'Privacy Policy' : k === 'terms' ? 'Terms of Use' : _skPages[k] %></label><% }) %>
   </div>
   <p class="hint">The menu lists the ticked pages in this order, with their menu names. Privacy and Terms need Settings &gt; Privacy &amp; Terms pages turned on.</p>
 
