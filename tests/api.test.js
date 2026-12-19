@@ -7538,3 +7538,24 @@ test('Ask first: 3 or 4 questions before building, and the answers go into the s
   assert.match(await (await c.get(loc)).text(), /uses your 4 answers to the questions asked first/);
   raw.close();
 });
+
+test('Clear contents: a saved block that is emptied keeps its place; a new empty block is still dropped', async () => {
+  const c = makeClient();
+  const { editPath } = await makeLocalSite(c, 'clearblock@example.com', { name: 'Clear Co' });
+  const base = { name: 'Clear Co', hero_headline: 'Hi', contact_email: 'a@b.test' };
+  const blocks = (html) => (html.match(/name="block_type" value="([a-zA-Z]+)"/g) || []).map(m => m.split('"')[3]);
+  await c.post(editPath, { ...base, block_type: ['team', 'cta'], block_id: ['', ''],
+    block_heading: ['Our team', 'Call us'], block_body: ['Ann | Groomer | Kind hands', 'Today'], block_side: ['auto', 'auto'] });
+  let edit = await (await c.get(editPath)).text();
+  const ids = (edit.match(/name="block_id" value="(b[a-z0-9]{7})"/g) || []).map(m => m.split('"')[3]);
+  assert.deepEqual(blocks(edit).slice(0, 2), ['team', 'cta']);
+  assert.equal(ids.length, 2, 'both blocks got ids');
+  // both emptied (as the Clear contents button leaves them), plus a brand-new empty block
+  await c.post(editPath, { ...base, block_type: ['team', 'cta', 'steps'], block_id: [ids[0], ids[1], ''],
+    block_heading: ['', '', ''], block_body: ['', '', ''], block_side: ['auto', 'auto', 'auto'], block_bg: ['brand', 'dark', 'none'] });
+  edit = await (await c.get(editPath)).text();
+  assert.equal((edit.match(/name="block_id" value="b[a-z0-9]{7}"/g) || []).length, 2, 'emptied blocks kept, new empty one dropped');
+  assert.ok(edit.includes(`name="block_id" value="${ids[0]}"`) && edit.includes(`name="block_id" value="${ids[1]}"`), 'same blocks, same ids');
+  assert.match(edit, /<option value="dark" selected>/, 'the look stays');
+  assert.match(edit, /data-block="clear"/, 'each block has the Clear contents button');
+});
