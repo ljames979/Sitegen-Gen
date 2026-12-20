@@ -8,7 +8,7 @@
   // 2026-11-17 (Leo, "lets do all"): one picker for everything. The block's card gradient and the Blocks screen's
   // gradient menu use it too, and the 284-gradient library is a set of tabs here with a find box (it used to be a
   // separate window).
-  var SEL = 'select.grad-pick, select[name="block_bg"], select[name="block_cardbg"], select[data-a="gbg-g"]';
+  var SEL = 'select.grad-pick, select[name="block_bg"], select[name="block_cardbg"], select.pc-grad, select[data-a="gbg-g"]';
   var m = /^\/sites\/(\d+)\//.exec(location.pathname); if (!m) return;
   var url = '/sites/' + m[1] + '/bg-previews', data = null, dlg, grid, tabs, find, target = null, group = '', loading = null;
   // the previews, fetched once and shared (public/blocklook.js draws its swatches from them too)
@@ -60,10 +60,10 @@
     document.head.appendChild(st);
   }
   // [label, [[value, name, css]]] for this menu: the plain choices it has, then the gallery
-  function kindOf(sel) { return sel.name === 'block_bg' ? 'block' : sel.name === 'block_cardbg' ? 'cards' : sel.dataset.a === 'gbg-g' ? 'mix' : 'section'; }
+  function kindOf(sel) { return sel.name === 'block_bg' ? 'block' : sel.name === 'block_cardbg' || sel.classList.contains('pc-grad') ? 'cards' : sel.dataset.a === 'gbg-g' ? 'mix' : 'section'; }
   function groupsFor(sel) {
     var kind = kindOf(sel), pre = kind === 'block' ? 'g-' : '', out = [];
-    if (kind === 'cards') out.push(['Plain', [['', 'Their own color', 'var(--page-bg,#fff)']]]);
+    if (kind === 'cards') out.push(['Plain', [['', sel.classList.contains('pc-grad') ? 'Automatic (from your colors)' : 'Their own color', 'var(--page-bg,#fff)']]]);
     else if (kind === 'mix') out.push(['Plain', [['', 'Normal background', 'var(--page-bg,#fff)']]]);
     else {
       var plain = Array.prototype.filter.call(sel.querySelectorAll(':scope > option'), function (o) { return o.value && o.value.indexOf('g-') !== 0; });

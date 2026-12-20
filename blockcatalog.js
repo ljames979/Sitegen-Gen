@@ -87,6 +87,7 @@ const LIST = [
   ['steps', 'words', 'How it works, as numbered steps'],
   ['features', 'words', 'A row of cards, each with a title and a line of text'],
   ['pricing', 'words', 'Packages or price cards side by side'],
+  ['gradprice', 'words', 'Price cards in bold gradients you pick, each with a frosted panel for the price, what is included and a button; as many cards as you need'],
   ['team', 'words', 'Your people, with round photos and their roles'],
   ['stats', 'words', 'Big numbers that count up as they come into view'],
   ['tabs', 'words', 'A few tabs; each one shows its own text'],
@@ -132,6 +133,7 @@ const PICS = {
   decocard: 'k 9 4 42 32; a 12 7 36 26; T 22 15 16; t 19 20 22; t 21 24 18; b 25 29 10',
   ringcard: 'a 0 0 60 40; o 7 9 6; o 52 32 5; k 6 8 24 24; T 9 13 16; T 9 17 12; t 9 23 18; t 9 26 16; b 9 30 9; n 30 8 24 24; p 30 8 24 24',
   shapeform: 'a 0 0 60 40; o 9 9 6; n 6 26 22 11; n 26 5 26 26; p 30 7 18 24; o 50 31 5; k 10 7 18 27; T 13 11 12; t 13 16 12; t 13 20 12; t 13 24 12; b 13 29 12',
+  gradprice: 'T 22 3 16; t 24 8 12; gr 6 12 23 27 0; gr 31 12 23 27 1; W 9 15 12; W 34 15 12; k 9 20 17 17; k 34 20 17 17; T 11 22 8; T 36 22 8; t 11 27 12; t 36 27 12; dk 11 32 8; dk 36 32 8',
   cardstack: 'n 0 0 60 40; W 4 3 6; t 16 3.4 22; wb 48 2 9; W 4 11 18; W 4 15 16; W 4 19 12; t 4 24 16; b 4 29 11; n 34 22 20 13 -8; p 40 17 18 13 -10; k 30 11 22 14 -12; p 30 11 22 14 -12',
   videorows: 'a 33 2 25 17; k 35 4 21 13; play 45.5 10.5; t 3 4 10; b 7 8 10; T 3 13 16; t 3 16 18; a 2 21 25 17; k 4 23 21 13; play 14.5 29.5; t 46 23 10; b 41 27 10; T 38 32 18; t 36 35 20',
   gallerywall: 'a 0 0 60 40; a 0 31 60 9; p 19 6 22 17; play 30 14.5; k 2 18 7 9; k 51 18 7 9; T 2 4 14; t 2 8.5 12; b 2 11.5 9',
@@ -219,6 +221,8 @@ function shape(kind, n, c) {
       + (w >= 12 && h >= 9 && !turn ? `<path d="M${x + 2} ${y + h - 2} l${w * 0.3} ${-h * 0.4} l${w * 0.18} ${h * 0.22} l${w * 0.14} ${-h * 0.14} l${w * 0.28} ${h * 0.32} z" fill="${c}" fill-opacity=".5"/>` : '');
     case 'k': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="#fff" stroke="#94a3b8" stroke-width="1"${rot(x + w / 2, y + h / 2)}/>`;
     case 'K': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="#fff" stroke="${c}" stroke-width="1.6"/>`;
+    // a card in a gradient (the Gradient pricing cards block): 0 lime to blue, 1 navy to blue
+    case 'gr': { const g = turn ? ['#0b2a5b', '#1e7bff', '#8bd17c'] : ['#a3e635', '#a3e635', '#2563eb']; return `<defs><linearGradient id="bgr${turn ? 1 : 0}" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset=".55" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></linearGradient></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="url(#bgr${turn ? 1 : 0})"/>`; }
     case 'n': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}"/>`;
     case 'a': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}" fill-opacity=".14"/>`;
     case 't': return `<rect x="${x}" y="${y}" width="${w}" height="2.2" rx="1.1" fill="#94a3b8"/>`;
