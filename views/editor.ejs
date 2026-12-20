@@ -1265,6 +1265,24 @@
           vrb.value = vrl.join('\n');
           return;
         }
+        var pcb = row.querySelector('textarea.pc-body');   // Gradient pricing cards: words, how the gradients are drawn, the panel, then each card and its list
+        if (pcb) {
+          var pc1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var pcl = [];
+          if (pc1(row.querySelector('.pc-label'))) pcl.push('label: ' + pc1(row.querySelector('.pc-label')));
+          String(row.querySelector('.pc-text').value || '').split('\n').forEach(function (t) { t = pc1({ value: t }); if (t) pcl.push('text: ' + t); });
+          if (row.querySelector('.pc-style').value !== 'mesh') pcl.push('style: ' + row.querySelector('.pc-style').value);
+          if (row.querySelector('.pc-panel').value !== 'glass') pcl.push('panel: ' + row.querySelector('.pc-panel').value);
+          Array.prototype.forEach.call(row.querySelectorAll('.pc-card'), function (c) {
+            var v = function (k) { return pc1(c.querySelector('.pc-' + k)); };
+            var feats = String(c.querySelector('.pc-feats').value || '').split('\n').map(function (t) { return pc1({ value: t }); }).filter(Boolean);
+            if (!(v('title') || v('sub') || v('price') || feats.length)) return;
+            pcl.push('card: ' + c.querySelector('.pc-grad').value + ' | ' + v('title') + ' | ' + v('sub') + ' | ' + v('from') + ' | ' + v('price') + ' | ' + v('per') + ' | ' + v('bt') + ' | ' + v('bu') + ' | ' + v('badge'));
+            feats.forEach(function (f) { pcl.push('feat: ' + f); });
+          });
+          pcb.value = pcl.join('\n');
+          return;
+        }
         var csb = row.querySelector('textarea.cs-body');   // Rotating card stack: words, second button, points, pace, color, then one line per card
         if (csb) {
           var cs1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
@@ -1422,6 +1440,38 @@
         hidden.value = (words ? words.value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean) : []).concat(urls).join('\n');
       });
     }
+    // Gradient pricing cards: each card's little swatch shows its gradient; sgPcSetGrad sets a card's menu to any
+    // gradient (a library one is added under "Gradient library", as bgpick.js does)
+    (function () {
+      var map = {};
+      try { map = (JSON.parse((document.getElementById('blkLookData') || {}).textContent || '{}').cards) || {}; } catch (x) { /* none */ }
+      var libCss = function (v) {
+        return window.sgBgPreviews ? window.sgBgPreviews().then(function (d) { var hit = null; (d.lib || []).forEach(function (g) { g[1].forEach(function (x) { if (x[0] === v) hit = x; }); }); return hit; }) : Promise.resolve(null);
+      };
+      function paint(sel) {
+        var card = sel && sel.closest('.pc-card'), sw = card && card.querySelector('.pc-sw'); if (!sw) return;
+        var v = sel.value, o = sel.options[sel.selectedIndex];
+        var css = v ? map[v] || (o && o.getAttribute('data-css')) || '' : '';
+        sw.style.background = v ? css || '#fff' : 'repeating-linear-gradient(135deg, #f1f5f9 0 6px, #e2e8f0 6px 12px)';
+        sw.title = v ? (o ? o.textContent : v) : 'Automatic: a gradient made from your colors';
+        if (v && !css) libCss(v).then(function (x) { if (x && sel.value === v) sw.style.background = x[2]; }).catch(function () {});
+      }
+      window.sgPcSetGrad = function (sel, v) {
+        if (!sel) return;
+        if (window.sgLazyFill) window.sgLazyFill(sel);
+        if (v && !Array.prototype.some.call(sel.options, function (o) { return o.value === v; })) {
+          var g = Array.prototype.find.call(sel.querySelectorAll('optgroup'), function (x) { return x.dataset.glib === '1'; });
+          if (!g) { g = document.createElement('optgroup'); g.label = 'Gradient library'; g.dataset.glib = '1'; sel.appendChild(g); }
+          var o = document.createElement('option'); o.value = v; o.textContent = v.replace(/^c-/, '').replace(/-/g, ' '); g.appendChild(o);
+          libCss(v).then(function (x) { if (x) { o.textContent = x[1]; o.setAttribute('data-css', x[2]); paint(sel); } }).catch(function () {});
+        }
+        sel.value = v; paint(sel);
+      };
+      var all = function (root) { (root.querySelectorAll ? root.querySelectorAll('select.pc-grad') : []).forEach(paint); };
+      document.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('select.pc-grad')) paint(e.target); });
+      if (window.MutationObserver) new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) all(n); }); }); }).observe(document.body, { childList: true, subtree: true });
+      all(document);
+    })();
     // Stacked cards: the card boxes shown follow "How many cards"
     document.addEventListener('change', function (e) {
       if (!e.target.classList || !e.target.classList.contains('sk-count')) return;
@@ -1448,6 +1498,28 @@
         else if (vrBtn.classList.contains('vr-up') && vrRow.previousElementSibling) vrList.insertBefore(vrRow, vrRow.previousElementSibling);
         else if (vrBtn.classList.contains('vr-down') && vrRow.nextElementSibling) vrList.insertBefore(vrRow.nextElementSibling, vrRow);
         vrNum(); syncStrips(); scheduleAutosave();
+        return;
+      }
+      var pcAdd = e.target.closest('[data-pcadd]');   // Gradient pricing cards: a new empty card at the end, moving and removing cards
+      var pcRow = e.target.closest('.pc-up, .pc-down, .pc-remove');
+      if (pcAdd || pcRow) {
+        var pcList = pcAdd ? pcAdd.previousElementSibling : pcRow.closest('.pc-cards');
+        var pcNum = function () { Array.prototype.forEach.call(pcList.querySelectorAll('.pc-card'), function (f, n) { f.querySelector('.pc-num').textContent = n + 1; }); };
+        var pcClear = function (f) { f.querySelectorAll('input, textarea').forEach(function (i) { i.value = ''; }); window.sgPcSetGrad(f.querySelector('.pc-grad'), ''); };
+        if (pcAdd) {
+          if (pcList.children.length >= +(pcAdd.dataset.max || 24)) return;
+          var pcNew = pcList.lastElementChild.cloneNode(true);
+          pcClear(pcNew);
+          pcList.appendChild(pcNew); pcNum();
+          pcNew.querySelector('.pc-title').focus();
+          return;
+        }
+        var pcCard = pcRow.closest('.pc-card');
+        if (pcRow.classList.contains('pc-remove')) {
+          if (pcList.children.length > 1) pcCard.remove(); else pcClear(pcCard);
+        } else if (pcRow.classList.contains('pc-up') && pcCard.previousElementSibling) pcList.insertBefore(pcCard, pcCard.previousElementSibling);
+        else if (pcRow.classList.contains('pc-down') && pcCard.nextElementSibling) pcList.insertBefore(pcCard.nextElementSibling, pcCard);
+        pcNum(); syncStrips(); scheduleAutosave();
         return;
       }
       var csAdd = e.target.closest('[data-csadd]');   // Rotating card stack: a new empty card at the end

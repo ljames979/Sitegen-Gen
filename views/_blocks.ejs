@@ -1071,6 +1071,36 @@
       </div>
     </section>
   <% } %>
+  <% if (blk.type === 'gradprice') { %>
+    <% const pc = gradPrice.view(site, blk); %>
+    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-gradprice blk-bg-<%= bg %><%= ec %>">
+      <div class="blk-inner sg-pc">
+        <% if (pc.label || blk.heading || pc.text.length) { %><div class="sg-pc-head" data-reveal>
+          <% if (pc.label) { %><p class="sg-pc-label"><%= pc.label %></p><% } %>
+          <% if (blk.heading) { %><h2 class="sg-pc-h"><%- pc.headingHtml %></h2><% } %>
+          <% pc.text.forEach(t => { %><p class="sg-pc-text"><%= t %></p><% }) %>
+        </div><% } %>
+        <div class="sg-pc-grid sg-pc-n<%= Math.min(pc.count, 4) %> sg-pc-panel-<%= pc.panel %>">
+          <% pc.cards.forEach(c => { %>
+          <article class="sg-pc-card" style="--pc-bg: <%= c.img %>; --pc-c: <%= c.color %>; --pc-ink: <%= c.ink %>; --pc-btn-ink: <%= c.btnInk %>;" data-grad="<%= c.gradId %>" data-reveal>
+            <div class="sg-pc-top">
+              <% if (c.badge) { %><span class="sg-pc-badge"><%= c.badge %></span><% } %>
+              <% if (c.title) { %><h3 class="sg-pc-name"><%= c.title %></h3><% } %>
+              <% if (c.sub) { %><p class="sg-pc-sub"><%= c.sub %></p><% } %>
+            </div>
+            <div class="sg-pc-panel">
+              <% if (c.plabel) { %><p class="sg-pc-from"><%= c.plabel %></p><% } %>
+              <% if (c.price) { %><p class="sg-pc-price"><%= c.price %></p><% } %>
+              <% if (c.per) { %><p class="sg-pc-per"><%= c.per %></p><% } %>
+              <% if (c.feats.length) { %><ul class="sg-pc-list"><% c.feats.forEach(f => { %><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span><%= f %></span></li><% }) %></ul><% } %>
+              <% if (c.button) { %><a class="sg-pc-btn" href="<%= c.button.url %>"<%- /^https?:/i.test(c.button.url) ? ' target="_blank" rel="noopener"' : '' %>><%= c.button.text %> <span aria-hidden="true">&rarr;</span></a><% } %>
+            </div>
+          </article>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+  <% } %>
   <% if (blk.type === 'roundphoto') { %>
     <% const rp = roundPhoto.view(site, blk, _mbSvc); %>
     <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-roundphoto blk-bg-<%= bg %><%= ec %><%= rp.bg ? ' sg-rp-ownbg' : '' %>" style="--rp-c: <%= rp.color %>; --rp-on: <%= rp.on %>;<%= rp.bg ? ' --rp-bg: ' + rp.bg + '; --edge: ' + rp.bg + ';' : '' %>">
