@@ -1047,3 +1047,49 @@
     });
   });
 })();
+
+// Video windows (videorows.js): each window's video is a silent loop that rests while off screen or in a hidden tab;
+// visitors can pause it or turn its sound on (only one window plays sound at a time). The sound-wave marks bounce and
+// the windows glide in from their side while their row is on screen. Still for visitors who turn motion off or a site
+// set to no motion: no glide, no bounce, videos stay on their first frame until played.
+(function () {
+  var blocks = document.querySelectorAll('[data-sg-vr]');
+  if (!blocks.length) return;
+  var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (document.body && document.body.getAttribute('data-motion') === 'none');
+  var reels = [];
+  var hush = function (except) { reels.forEach(function (r) { if (r !== except && !r.v.muted) { r.v.muted = true; r.sync(); } }); };
+  Array.prototype.forEach.call(blocks, function (blk) {
+    var rows = blk.querySelectorAll('.sg-vr-row');
+    if (!still && 'IntersectionObserver' in window) {
+      blk.classList.add('sg-vr-anim');
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { e.target.classList.toggle('sg-vr-run', e.isIntersecting); if (e.isIntersecting) e.target.classList.add('sg-vr-in'); });
+      }, { threshold: 0.15 });
+      Array.prototype.forEach.call(rows, function (r) { io.observe(r); });
+    }
+    Array.prototype.forEach.call(blk.querySelectorAll('[data-sg-vr-reel]'), function (win) {
+      var v = win.querySelector('video'), bp = win.querySelector('.sg-vr-pause'), bs = win.querySelector('.sg-vr-sound');
+      if (!v) return;
+      var r = { v: v, held: still, seen: false };
+      v.muted = true;
+      r.sync = function () {
+        if (r.held || !r.seen || document.hidden) v.pause();
+        else { if (v.preload === 'none') v.preload = 'metadata'; var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; r.sync(); }); }
+        if (bp) { bp.setAttribute('aria-pressed', r.held ? 'true' : 'false'); bp.setAttribute('aria-label', r.held ? 'Play the video' : 'Pause the video'); }
+        if (bs) { bs.setAttribute('aria-pressed', v.muted ? 'false' : 'true'); bs.setAttribute('aria-label', v.muted ? 'Turn the sound on' : 'Turn the sound off'); }
+      };
+      reels.push(r);
+      if (still) v.removeAttribute('autoplay');
+      if (bp) bp.addEventListener('click', function () { r.held = !r.held; r.sync(); });
+      if (bs) bs.addEventListener('click', function () {
+        v.muted = !v.muted;
+        if (!v.muted) { hush(r); r.held = false; r.seen = true; }
+        r.sync();
+      });
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { r.seen = es[0].isIntersecting; r.sync(); }, { threshold: 0.2 }).observe(win);
+      else { r.seen = true; }
+      r.sync();
+    });
+  });
+  document.addEventListener('visibilitychange', function () { reels.forEach(function (r) { r.sync(); }); });
+})();

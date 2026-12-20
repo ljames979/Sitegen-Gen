@@ -6041,7 +6041,7 @@ test('Content blocks in Page sections and on the Blocks screen: fixed ids, own e
   // the add-a-block picker: every design as a card, in its group
   assert.match(editor, /<div class="blkpick-group" data-group="words"[\s\S]*?data-newblock="steps"/);
   // every design is one card, except the Decorative card: one card per card style (6), and its Invitation Reveal card
-  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 97);
+  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 98);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="(royal|minimal|deco|stamp|ribbon|glass)" data-find/g) || []).length, 6);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="royal" data-dcreveal="envelope"/g) || []).length, 1);
   const order = `hero,blk:${ids[1]},about,services,testimonials,whyChoose,gallery,faq,blog,extraPages,hours,contact,blk:${ids[0]}`;
@@ -7087,6 +7087,35 @@ test('rotating card stack: first on a Blocks home page it carries the menu and t
   assert.match(editor, /class="cs-alt"[^>]*value="Groomer bathing a poodle"/);
   assert.match(editor, /<option value="1.5" selected>A new card every 1.5 seconds<\/option>/);
   assert.match(editor, /data-csadd/); assert.match(editor, /textarea\.cs-body/, 'the editor writes the block back');
+});
+
+test('video windows block: rows take turns, window with video or photo, pill, h3 per row, sound and pause buttons; editor fields', async () => {
+  const c = makeClient();
+  const { siteId, editPath } = await basicSite(c, 'videorows@example.com', 'Paws Spa', {});
+  const body = ['label: How it works', 'text: Three ways we pamper your dog.', 'frame: ocean',
+    'row: /uploads/a.mp4 | Bath room | Bath time | Gentle baths | Warm water and soft towels. | peach | Groomer bathing a poodle',
+    'row: /uploads/b.jpg |  |  | Nail trims | Quick and calm. |  | '].join('\n');
+  await c.post(editPath, { name: 'Paws Spa', hero_headline: 'Hi', block_id: ['bvideo01'], block_type: ['videorows'], block_heading: ['Why [dogs] love us'], block_body: [body],
+    block_image: [''], block_side: ['left'], block_buttonText: ['Book now'], block_buttonUrl: ['#contact'], block_edge: ['none'], block_bg: ['none'], block_place: ['bottom'], block_page: ['home'] });
+  const html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.match(html, /<div class="blk-inner sg-vr sg-vr-f-ocean" data-sg-vr>/);
+  assert.match(html, /<p class="sg-vr-label">How it works<\/p>/); assert.match(html, /<h2 class="sg-vr-h">Why <em class="sg-hl">dogs<\/em> love us<\/h2>/);
+  assert.match(html, /<div class="sg-vr-row sg-vr-flip">[\s\S]*?<div class="sg-vr-row">/, 'first window on the left, then the right');
+  assert.match(html, /<span class="sg-vr-pill sg-vr-p-peach">Bath time<\/span>/);
+  assert.match(html, /<h3 class="sg-vr-rh">Gentle baths<\/h3>/); assert.match(html, /<p class="sg-vr-rt">Warm water and soft towels\.<\/p>/);
+  assert.match(html, /<span class="sg-vr-title">Bath room<\/span>/); assert.match(html, /<span class="sg-vr-title">Paws Spa<\/span>/);
+  assert.match(html, /<figure class="sg-vr-win" data-sg-vr-reel>/);
+  assert.match(html, /<video src="\/uploads\/a\.mp4#t=0\.1" muted loop playsinline autoplay preload="metadata" aria-label="Groomer bathing a poodle"><\/video>/);
+  assert.match(html, /class="sg-vr-btn sg-vr-sound" aria-label="Turn the sound on"/); assert.match(html, /class="sg-vr-btn sg-vr-pause"/);
+  assert.match(html, /<img src="\/uploads\/b\.jpg" alt="Nail trims"[^>]*loading="lazy"/);
+  assert.match(html, /<a class="btn sg-vr-btnlink" href="#contact">Book now<\/a>/);
+  const editor = await (await c.get(editPath)).text();
+  assert.match(editor, /data-newblock="videorows"/); assert.match(editor, /<template id="tpl-block-videorows">/);
+  assert.match(editor, /<input type="url" class="vr-url" value="\/uploads\/a\.mp4"/);
+  assert.match(editor, /class="vr-alt"[^>]*value="Groomer bathing a poodle"/);
+  assert.match(editor, /<option value="ocean" selected>Ocean blue<\/option>/);
+  assert.match(editor, /<option value="left" selected>First window on the left/);
+  assert.match(editor, /data-vradd/); assert.match(editor, /textarea\.vr-body/, 'the editor writes the block back');
 });
 
 test('photo and words pairs block: label, pairs with photos and words, last tile colored, button; editor fields', async () => {

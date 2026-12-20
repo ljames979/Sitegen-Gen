@@ -22,7 +22,7 @@
     <div class="block-bar">
       <input type="hidden" name="block_type" value="<%= b.type %>">
       <input type="hidden" name="block_id" value="<%= b.id || '' %>">
-      <strong class="block-kind"><%= ({ steps: 'Numbered steps', features: 'Feature cards', cta: 'Closing call-to-action band', chips: 'Area / location chips', strip: 'Side-scrolling photo strip', split: 'Heading + text (split)', pricing: 'Pricing / packages', team: 'Team / staff', stats: 'Numbers (count up)', video: 'Video', tabs: 'Tabs', accordion: 'Open-and-close list (accordion)', wall: 'Brand wall (moving cards)', cascade: 'Card cascade (cards deal into a stack)', photoBanner: 'Photo banner (rounded photo, words on a fade)', beforeAfter: 'Before / after sliders', collage: 'Word carousel collage', trail: 'Photo trail', wave: 'Photo wave', bigwords: 'Big words with a photo', story: 'Scroll story', path: 'Path travel', zoomword: 'Zoom through the word', morph: 'Shape morph', nodes: 'Connected photo cards', shapes: 'Rolling words with photo shapes', stack: 'Stacked cards (turn as you scroll)', herocard: 'Hero card (big title, picture or reel, bar along the bottom)', aboutphone: 'About with phone (photo in soft shapes, words and phone)', thirds: 'Photo, words and a big letter (three columns)', mosaic: 'Photo mosaic hero (big title, six stepped photos)', crossband: 'Card over a color band (photo, checklist, colored card)', advice: 'Photo with round-photo points', photoblend: 'Photo that blends in', patterns: 'Gradient pattern (checks, retro, facets, confetti, arrows, boards, panes)', overlapcard: 'Photo over a text card (patterned shape, white card, dark button)', phototabs: 'Photo picks the words (up to 4 photos, each with its own card and color)', reviewcard: 'Reviews on a card (big photo, up to 3 reviews, your colors)', twinphotos: 'Two photos and links (big colored heading, two square photos, links on a tall panel)', ringcard: 'Words and photo with rings (white words panel, big photo, striped circle and ring)', shapeform: 'Contact form with shapes (your form on a card over a photo, colored shapes)', framedphoto: 'Photo in frames with a card (wide photo, color blocks, white card)', roundphoto: 'Round photo with a color card (round photo, rings and dots, color card)', cardstack: 'Rotating card stack (menu, big words, photo or video cards that turn)', photopairs: 'Photo and words pairs (label, heading, photos each beside a words tile)', offsetphoto: 'Photo on two color blocks (label, big heading, words, button; every color your own)' })[b.type] || (aboutBlocks.SPECS[b.type] ? aboutBlocks.GROUP_NAMES[aboutBlocks.SPECS[b.type].group] + ': ' + aboutBlocks.SPECS[b.type].name : 'Photo + text') %></strong>
+      <strong class="block-kind"><%= ({ steps: 'Numbered steps', features: 'Feature cards', cta: 'Closing call-to-action band', chips: 'Area / location chips', strip: 'Side-scrolling photo strip', split: 'Heading + text (split)', pricing: 'Pricing / packages', team: 'Team / staff', stats: 'Numbers (count up)', video: 'Video', tabs: 'Tabs', accordion: 'Open-and-close list (accordion)', wall: 'Brand wall (moving cards)', cascade: 'Card cascade (cards deal into a stack)', photoBanner: 'Photo banner (rounded photo, words on a fade)', beforeAfter: 'Before / after sliders', collage: 'Word carousel collage', trail: 'Photo trail', wave: 'Photo wave', bigwords: 'Big words with a photo', story: 'Scroll story', path: 'Path travel', zoomword: 'Zoom through the word', morph: 'Shape morph', nodes: 'Connected photo cards', shapes: 'Rolling words with photo shapes', stack: 'Stacked cards (turn as you scroll)', herocard: 'Hero card (big title, picture or reel, bar along the bottom)', aboutphone: 'About with phone (photo in soft shapes, words and phone)', thirds: 'Photo, words and a big letter (three columns)', mosaic: 'Photo mosaic hero (big title, six stepped photos)', crossband: 'Card over a color band (photo, checklist, colored card)', advice: 'Photo with round-photo points', photoblend: 'Photo that blends in', patterns: 'Gradient pattern (checks, retro, facets, confetti, arrows, boards, panes)', overlapcard: 'Photo over a text card (patterned shape, white card, dark button)', phototabs: 'Photo picks the words (up to 4 photos, each with its own card and color)', reviewcard: 'Reviews on a card (big photo, up to 3 reviews, your colors)', twinphotos: 'Two photos and links (big colored heading, two square photos, links on a tall panel)', ringcard: 'Words and photo with rings (white words panel, big photo, striped circle and ring)', shapeform: 'Contact form with shapes (your form on a card over a photo, colored shapes)', framedphoto: 'Photo in frames with a card (wide photo, color blocks, white card)', roundphoto: 'Round photo with a color card (round photo, rings and dots, color card)', cardstack: 'Rotating card stack (menu, big words, photo or video cards that turn)', videorows: 'Video windows that take turns (video or photo in a window, pill and words beside it)', photopairs: 'Photo and words pairs (label, heading, photos each beside a words tile)', offsetphoto: 'Photo on two color blocks (label, big heading, words, button; every color your own)' })[b.type] || (aboutBlocks.SPECS[b.type] ? aboutBlocks.GROUP_NAMES[aboutBlocks.SPECS[b.type].group] + ': ' + aboutBlocks.SPECS[b.type].name : 'Photo + text') %></strong>
       <span class="block-actions">
         <button type="button" class="btn-secondary" data-block="up" title="Move up">&uarr;</button>
         <button type="button" class="btn-secondary" data-block="down" title="Move down">&darr;</button>
@@ -484,6 +484,14 @@
       <input type="text" class="gw-label" maxlength="60" value="<%= gwOwn.label %>" placeholder="e.g. Now showing">
       <label>Words under the heading (each line is a paragraph, up to 2)</label>
       <textarea class="gw-text" rows="3" maxlength="1000" placeholder="A sentence or two about you or what's on show"><%= gwOwn.text.join('\n') %></textarea>
+    <% } else if (b.type === 'videorows') { %>
+      <% const vrOwn = videoRows.parse(b.body); %>
+      <textarea name="block_body" class="vr-body" hidden><%= b.body || '' %></textarea>
+      <p class="hint">The heading above is an optional title over all the rows (leave it empty for rows only). Put a word in [square brackets] to make it thin and slanted.</p>
+      <label>Small line over the heading (optional)</label>
+      <input type="text" class="vr-label" maxlength="60" value="<%= vrOwn.label %>" placeholder="e.g. How it works">
+      <label>Words under the heading (optional; each line is a paragraph, up to 2)</label>
+      <textarea class="vr-text" rows="2" maxlength="800" placeholder="A sentence that leads into the rows"><%= vrOwn.text.join('\n') %></textarea>
     <% } else if (b.type === 'cardstack') { %>
       <% const csOwn = cardStack.parse(b.body); %>
       <textarea name="block_body" class="cs-body" hidden><%= b.body || '' %></textarea>
@@ -948,6 +956,45 @@
         <% galleryWall.SIDES.forEach(o => { %><option value="<%= o[0] %>" <%= galleryWall.cleanSide(b.side) === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
       </select>
       <p class="hint">Videos up to 60 MB (.mp4 or .webm); short clips of 5 to 15 seconds load fastest, and a landscape clip (about 3:2) fits the frame best. The people on the bench stay in front of your video. On phones and small screens the words always sit under the room. The Button boxes below add a button (optional).</p>
+    <% } else if (b.type === 'videorows') { %>
+      <% const vrOwn2 = videoRows.parse(b.body); %>
+      <input type="hidden" name="block_image" value="">
+      <label>Rows (as many as you like, up to <%= videoRows.MAX_ROWS %>; they swap sides as they go down)</label>
+      <div class="vr-rows">
+        <% (vrOwn2.rows.length ? vrOwn2.rows : [{}, {}, {}]).forEach((r, n) => { %>
+        <fieldset class="vr-row" style="border: 1px solid #d6d9de; border-radius: 10px; padding: .6rem .8rem .8rem; margin: 0 0 .8rem;">
+          <legend style="font-size: .85rem; font-weight: 600; padding: 0 .3rem;">Row <span class="vr-num"><%= n + 1 %></span></legend>
+          <div class="upload-row">
+            <input type="url" class="vr-url" value="<%= r.src || '' %>" placeholder="Video (.mp4 / .webm) or photo: https://... or upload">
+            <input type="file" accept="video/mp4,video/webm,image/*" class="file-input" hidden>
+            <button type="button" class="btn-secondary upload-btn">Upload</button>
+            <button type="button" class="btn-secondary pick-btn">Choose photo</button>
+          </div>
+          <div class="upload-row">
+            <input type="text" class="vr-title" maxlength="40" value="<%= r.title || '' %>" placeholder="Words in the window's top bar (empty = your business name)">
+            <input type="text" class="vr-tag" maxlength="30" value="<%= r.tag || '' %>" placeholder="Words on the shiny pill (optional), e.g. Bath time">
+            <select class="vr-pill" title="The pill's color"><% videoRows.PILLS.forEach(o => { %><option value="<%= o[0] %>" <%= (r.pill || '') === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %></select>
+          </div>
+          <input type="text" class="vr-heading" maxlength="80" value="<%= r.heading || '' %>" placeholder="Heading, e.g. Gentle baths for nervous dogs">
+          <textarea class="vr-words" rows="2" maxlength="400" placeholder="A few lines about it"><%= r.text || '' %></textarea>
+          <input type="text" class="vr-alt" maxlength="140" value="<%= r.alt || '' %>" placeholder="What the video or photo shows, for Google (e.g. Groomer drying a poodle)">
+          <button type="button" class="btn-secondary vr-up" title="Move this row up">&uarr;</button>
+          <button type="button" class="btn-secondary vr-down" title="Move this row down">&darr;</button>
+          <button type="button" class="btn-secondary vr-remove">Remove row</button>
+        </fieldset>
+        <% }) %>
+      </div>
+      <button type="button" class="btn-secondary" data-vradd data-max="<%= videoRows.MAX_ROWS %>">+ Add row</button>
+      <label>Which side the first window sits on</label>
+      <select name="block_side">
+        <% videoRows.SIDES.forEach(o => { %><option value="<%= o[0] %>" <%= videoRows.cleanSide(b.side) === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <label>Color around the windows</label>
+      <select class="vr-frame">
+        <% videoRows.FRAMES.forEach(o => { %><option value="<%= o[0] %>" <%= vrOwn2.frame === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <label style="font-weight: 400;"><input type="checkbox" class="vr-bars"<%= vrOwn2.bars ? ' checked' : '' %>> Show the little sound-wave marks over the words</label>
+      <p class="hint">Each row takes a short video (.mp4 or .webm, up to 60 MB; it plays silently on a loop, and visitors can turn the sound on or pause it) or a photo. Landscape clips (about 16:10) fit the window best. Fill in "What the video or photo shows" so Google and screen readers know what is in each window. With no rows, your services fill them. On phones each window sits above its words. The Button boxes below add one button under the rows (optional).</p>
     <% } else if (b.type === 'cardstack') { %>
       <% const csOwn2 = cardStack.parse(b.body); %>
       <input type="hidden" name="block_image" value="">
@@ -1489,6 +1536,7 @@
 <template id="tpl-block-shapeform"><% renderBlock({ type: 'shapeform' }); %></template>
 <template id="tpl-block-framedphoto"><% renderBlock({ type: 'framedphoto' }); %></template>
 <template id="tpl-block-cardstack"><% renderBlock({ type: 'cardstack' }); %></template>
+<template id="tpl-block-videorows"><% renderBlock({ type: 'videorows' }); %></template>
 <template id="tpl-block-gallerywall"><% renderBlock({ type: 'gallerywall' }); %></template>
 <template id="tpl-block-roundphoto"><% renderBlock({ type: 'roundphoto' }); %></template>
 <template id="tpl-block-photopairs"><% renderBlock({ type: 'photopairs' }); %></template>
@@ -1624,6 +1672,21 @@
       row.querySelector('.op-label').value = ov.label; row.querySelector('.op-text').value = ov.text.join('\n'); row.querySelector('.op-note').value = ov.note;
       ['color', 'accent', 'button', 'bg'].forEach(function (k) { row.querySelector('.op-own-' + k).checked = !!ov[k]; if (ov[k]) row.querySelector('.op-' + k).value = ov[k]; });
       row.querySelector('.op-shapes').checked = ov.shapes !== 'off';
+    }
+    const vrBody = row.querySelector('.vr-body');
+    if (vrBody) {   // Video windows: the words, then one box per row
+      const vv = { label: '', text: [], frame: 'meadow', bars: 'on', rows: [] };
+      String(item.block.body || '').split('\n').forEach(function (l) { const m = /^(label|text|frame|bars|row):\s?(.*)$/.exec(l.trim()); if (!m) return; if (m[1] === 'text') vv.text.push(m[2]); else if (m[1] === 'row') vv.rows.push(m[2].split('|').map(function (x) { return x.trim(); })); else vv[m[1]] = m[2].trim(); });
+      row.querySelector('.vr-label').value = vv.label; row.querySelector('.vr-text').value = vv.text.join('\n');
+      row.querySelector('.vr-frame').value = vv.frame || 'meadow'; row.querySelector('.vr-bars').checked = vv.bars !== 'off';
+      const list = row.querySelector('.vr-rows'), first = list.querySelector('.vr-row');
+      while (list.children.length < vv.rows.length) list.appendChild(first.cloneNode(true));
+      Array.prototype.forEach.call(list.querySelectorAll('.vr-row'), function (f, n) {
+        const r = vv.rows[n] || [];
+        ['url', 'title', 'tag', 'heading', 'words'].forEach(function (k, j) { f.querySelector('.vr-' + k).value = r[j] || ''; });
+        f.querySelector('.vr-pill').value = r[5] || ''; f.querySelector('.vr-alt').value = r[6] || '';
+        f.querySelector('.vr-num').textContent = n + 1;
+      });
     }
     const csBody = row.querySelector('.cs-body');
     if (csBody) {   // Rotating card stack: the words, then one card box per card
