@@ -6041,7 +6041,7 @@ test('Content blocks in Page sections and on the Blocks screen: fixed ids, own e
   // the add-a-block picker: every design as a card, in its group
   assert.match(editor, /<div class="blkpick-group" data-group="words"[\s\S]*?data-newblock="steps"/);
   // every design is one card, except the Decorative card: one card per card style (6), and its Invitation Reveal card
-  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 96);
+  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 97);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="(royal|minimal|deco|stamp|ribbon|glass)" data-find/g) || []).length, 6);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="royal" data-dcreveal="envelope"/g) || []).length, 1);
   const order = `hero,blk:${ids[1]},about,services,testimonials,whyChoose,gallery,faq,blog,extraPages,hours,contact,blk:${ids[0]}`;
@@ -7049,6 +7049,44 @@ test('gallery wall block: video in the big frame with a still, words on a wall, 
   assert.match(editor, /<input type="checkbox" class="gw-whole" checked>/); assert.match(editor, /class="gw-label"[^>]*value="Now showing"/);
   assert.match(editor, /textarea\.gw-body/, 'the editor writes the block back');
   const sg = await c.get('/blocks/gallerywall/room.webp'); assert.equal(sg.status, 200);
+});
+
+test('rotating card stack: first on a Blocks home page it carries the menu and the h1; cards with photo, video and words; editor fields', async () => {
+  const c = makeClient();
+  const { siteId, editPath } = await basicSite(c, 'cardstack@example.com', 'Paws Spa', {});
+  const body = ['label: Open daily', 'text: Gentle grooming for every dog.', 'button2: See prices | #services', 'point: Same-day visits', 'speed: 1.5',
+    'card: /uploads/a.jpg | Baths | From the tub to the towel | tl | Groomer bathing a poodle', 'card: /uploads/b.mp4 |  |  | bl | ', 'card: /uploads/c.jpg | Nails |  | br | '].join('\n');
+  const f = { name: 'Paws Spa', hero_headline: 'Hi', contact_phone: '(407) 555-0100', theme_homeLayout: 'mix', theme_mix: JSON.stringify([{ k: 'blk', v: 'bcards01' }, { k: 'blk', v: 'bcards02' }]),
+    block_id: ['bcards01', 'bcards02'], block_type: ['cardstack', 'cardstack'], block_heading: ['Dog grooming in [Kissimmee]', 'More cards'], block_body: [body, ''],
+    block_image: ['', ''], block_side: ['menu', 'none'], block_buttonText: ['Book now', ''], block_buttonUrl: ['#contact', ''],
+    block_edge: ['none', 'none'], block_bg: ['none', 'none'], block_place: ['top', 'bottom'], block_page: ['home', 'home'] };
+  await c.post(editPath, f);
+  let html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.match(html, /<body class="[^"]*\bsg-mh-top\b/, 'its menu is the menu at the top');
+  assert.match(html, /<nav class="blk-inner sg-mh-bar sg-cs-bar" aria-label="Menu">/);
+  assert.match(html, /<h1 class="sg-cs-h">Dog grooming in <em class="sg-hl">Kissimmee<\/em><\/h1>/);
+  assert.match(html, /<h2 class="sg-cs-h">More cards<\/h2>/, 'the second card stack is not a second h1');
+  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, 'one h1 on the page');
+  assert.match(html, /<p class="sg-cs-label">Open daily<\/p>/); assert.match(html, /<p class="sg-cs-text">Gentle grooming for every dog\.<\/p>/);
+  assert.match(html, /<a class="btn sg-cs-btn" href="#contact">Book now <span aria-hidden="true">&rarr;<\/span><\/a>/);
+  assert.match(html, /<a class="sg-cs-btn2" href="#services">See prices<\/a>/);
+  assert.match(html, /data-sg-cs data-speed="1500"/);
+  assert.match(html, /<figure class="sg-cs-card sg-cs-at-tl" data-pos="0">\s*<img src="\/uploads\/a\.jpg" alt="Groomer bathing a poodle" width="800" height="500" decoding="async" loading="eager" fetchpriority="high">/);
+  assert.match(html, /<figcaption class="sg-cs-cap"><strong class="sg-cs-big">Baths<\/strong><span class="sg-cs-small">From the tub to the towel<\/span><\/figcaption>/);
+  assert.match(html, /<video src="\/uploads\/b\.mp4#t=0\.1" muted loop playsinline preload="none" aria-label="Paws Spa 2"><\/video>/);
+  assert.match(html, /alt="Nails"[^>]*loading="lazy"/);
+  assert.match(html, /<li><span class="sg-cs-dot" aria-hidden="true"><\/span>Same-day visits<\/li>/);
+  assert.match(html, /class="sg-cs-pause"/);
+  await c.post(editPath, { ...f, theme_mix: JSON.stringify([{ k: 'blk', v: 'bcards02' }, { k: 'blk', v: 'bcards01' }]) });
+  html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.doesNotMatch(html, /<body class="[^"]*\bsg-mh-top\b/, 'not first with a menu: the site menu bar stays');
+  assert.match(html, /<h2 class="sg-cs-h">Dog grooming/, 'lower down it is an h2');
+  const editor = await (await c.get(editPath)).text();
+  assert.match(editor, /data-newblock="cardstack"/); assert.match(editor, /<template id="tpl-block-cardstack">/);
+  assert.match(editor, /<input type="url" class="cs-url" value="\/uploads\/b\.mp4"/);
+  assert.match(editor, /class="cs-alt"[^>]*value="Groomer bathing a poodle"/);
+  assert.match(editor, /<option value="1.5" selected>A new card every 1.5 seconds<\/option>/);
+  assert.match(editor, /data-csadd/); assert.match(editor, /textarea\.cs-body/, 'the editor writes the block back');
 });
 
 test('photo and words pairs block: label, pairs with photos and words, last tile colored, button; editor fields', async () => {

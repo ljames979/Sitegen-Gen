@@ -1250,6 +1250,23 @@
           opb.value = opl.join('\n');
           return;
         }
+        var csb = row.querySelector('textarea.cs-body');   // Rotating card stack: words, second button, points, pace, color, then one line per card
+        if (csb) {
+          var cs1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var csl = [];
+          if (cs1(row.querySelector('.cs-label'))) csl.push('label: ' + cs1(row.querySelector('.cs-label')));
+          String(row.querySelector('.cs-text').value || '').split('\n').forEach(function (t) { t = cs1({ value: t }); if (t) csl.push('text: ' + t); });
+          if (cs1(row.querySelector('.cs-b2t')) && cs1(row.querySelector('.cs-b2u'))) csl.push('button2: ' + cs1(row.querySelector('.cs-b2t')) + ' | ' + cs1(row.querySelector('.cs-b2u')));
+          String(row.querySelector('.cs-points').value || '').split('\n').forEach(function (t) { t = cs1({ value: t }); if (t) csl.push('point: ' + t); });
+          if (row.querySelector('.cs-speed').value !== '1') csl.push('speed: ' + row.querySelector('.cs-speed').value);
+          if (row.querySelector('.cs-own-bg').checked) csl.push('bg: ' + row.querySelector('.cs-bg').value);
+          Array.prototype.forEach.call(row.querySelectorAll('.cs-card'), function (c) {
+            var u = cs1(c.querySelector('.cs-url')), bw = cs1(c.querySelector('.cs-big')), sw = cs1(c.querySelector('.cs-small'));
+            if (u || bw || sw) csl.push('card: ' + u + ' | ' + bw + ' | ' + sw + ' | ' + c.querySelector('.cs-spot').value + ' | ' + cs1(c.querySelector('.cs-alt')));
+          });
+          csb.value = csl.join('\n');
+          return;
+        }
         var gwb = row.querySelector('textarea.gw-body');   // Gallery wall: label, paragraphs, the video's still, whole-video fit
         if (gwb) {
           var gw1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
@@ -1397,6 +1414,28 @@
       e.target.closest('.block-row').querySelectorAll('.sk-card').forEach(function (c, i) { c.hidden = i >= n; });
     });
     document.addEventListener('click', function (e) {
+      var csAdd = e.target.closest('[data-csadd]');   // Rotating card stack: a new empty card at the end
+      var csRow = e.target.closest('.cs-up, .cs-down, .cs-remove');
+      if (csAdd || csRow) {
+        var csList = csAdd ? csAdd.previousElementSibling : csRow.closest('.cs-cards');
+        var csNum = function () { Array.prototype.forEach.call(csList.querySelectorAll('.cs-card'), function (f, n) { f.querySelector('.cs-num').textContent = n + 1; }); };
+        if (csAdd) {
+          if (csList.children.length >= +(csAdd.dataset.max || 30)) return;
+          var csNew = csList.firstElementChild.cloneNode(true);
+          csNew.querySelectorAll('input').forEach(function (i) { if (i.type !== 'file') i.value = ''; });
+          csNew.querySelector('.cs-spot').value = 'bl';
+          csList.appendChild(csNew); csNum();
+          csNew.querySelector('.cs-url').focus();
+          return;
+        }
+        var csCard = csRow.closest('.cs-card');
+        if (csRow.classList.contains('cs-remove')) {
+          if (csList.children.length > 1) csCard.remove(); else csCard.querySelectorAll('input').forEach(function (i) { if (i.type !== 'file') i.value = ''; });
+        } else if (csRow.classList.contains('cs-up') && csCard.previousElementSibling) csList.insertBefore(csCard, csCard.previousElementSibling);
+        else if (csRow.classList.contains('cs-down') && csCard.nextElementSibling) csList.insertBefore(csCard.nextElementSibling, csCard);
+        csNum(); syncStrips(); scheduleAutosave();
+        return;
+      }
       var ncAdd = e.target.closest('[data-ncadd]');   // Connected photo cards: a new empty card (6 at most)
       if (ncAdd) {
         var list = ncAdd.previousElementSibling;
