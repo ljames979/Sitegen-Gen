@@ -6041,7 +6041,7 @@ test('Content blocks in Page sections and on the Blocks screen: fixed ids, own e
   // the add-a-block picker: every design as a card, in its group
   assert.match(editor, /<div class="blkpick-group" data-group="words"[\s\S]*?data-newblock="steps"/);
   // every design is one card, except the Decorative card: one card per card style (6), and its Invitation Reveal card
-  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 97);
+  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 98);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="(royal|minimal|deco|stamp|ribbon|glass)" data-find/g) || []).length, 6);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="royal" data-dcreveal="envelope"/g) || []).length, 1);
   const order = `hero,blk:${ids[1]},about,services,testimonials,whyChoose,gallery,faq,blog,extraPages,hours,contact,blk:${ids[0]}`;
@@ -7087,6 +7087,40 @@ test('rotating card stack: first on a Blocks home page it carries the menu and t
   assert.match(editor, /class="cs-alt"[^>]*value="Groomer bathing a poodle"/);
   assert.match(editor, /<option value="1.5" selected>A new card every 1.5 seconds<\/option>/);
   assert.match(editor, /data-csadd/); assert.match(editor, /textarea\.cs-body/, 'the editor writes the block back');
+});
+
+test('gradient pricing cards: cards in picked gradients with a frosted price panel, lists and buttons; placeholders when empty; editor fields', async () => {
+  const c = makeClient();
+  const { siteId, editPath } = await basicSite(c, 'gradprice@example.com', 'Paws Spa', {});
+  const body = ['label: Pricing', 'text: Pick the visit that fits.', 'style: line',
+    'card: c-pixel-meadow | Full groom | For dogs who need the works | Starting at | $70 | per visit | Book a groom | #contact | Most popular', 'feat: Bath and blow dry', 'feat: Haircut',
+    'card:  | Bath only |  |  | $40 |  |  |  | ', 'feat: Bath', 'card: night | Spa day |  |  | $95 |  |  |  | '].join('\n');
+  const f = { name: 'Paws Spa', hero_headline: 'Hi', theme_homeLayout: 'mix', theme_mix: JSON.stringify([{ k: 'blk', v: 'bprice01' }, { k: 'blk', v: 'bprice02' }]),
+    block_id: ['bprice01', 'bprice02'], block_type: ['gradprice', 'gradprice'], block_heading: ['Simple [prices]', 'More plans'], block_body: [body, ''],
+    block_image: ['', ''], block_side: ['auto', 'auto'], block_buttonText: ['Call us', ''], block_buttonUrl: ['#book', ''],
+    block_edge: ['none', 'none'], block_bg: ['none', 'none'], block_place: ['bottom', 'bottom'], block_page: ['home', 'home'] };
+  await c.post(editPath, f);
+  const html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.match(html, /class="blk blk-gradprice blk-bg-none/);
+  assert.match(html, /<p class="sg-pc-label">Pricing<\/p>/); assert.match(html, /<h2 class="sg-pc-h">Simple <em class="sg-hl">prices<\/em><\/h2>/);
+  assert.match(html, /<p class="sg-pc-text">Pick the visit that fits\.<\/p>/);
+  assert.match(html, /<div class="sg-pc-grid sg-pc-n3 sg-pc-panel-glass">/);
+  assert.match(html, /<article class="sg-pc-card" style="--pc-bg: linear-gradient\(150deg, #57ebde, #aefb2a\); --pc-c: #57ebde; --pc-ink: #111111; --pc-btn-ink: #ffffff;" data-grad="c-pixel-meadow" data-reveal>/);
+  assert.match(html, /<span class="sg-pc-badge">Most popular<\/span>/); assert.match(html, /<h3 class="sg-pc-name">Full groom<\/h3>/);
+  assert.match(html, /<p class="sg-pc-from">Starting at<\/p>\s*<p class="sg-pc-price">\$70<\/p>\s*<p class="sg-pc-per">per visit<\/p>/);
+  assert.match(html, /<span>Bath and blow dry<\/span><\/li>/);
+  assert.match(html, /<a class="sg-pc-btn" href="#contact">Book a groom <span aria-hidden="true">&rarr;<\/span><\/a>/);
+  assert.match(html, /data-grad="brand-glow"/, 'a card left on automatic takes a gradient from the brand colors');
+  assert.match(html, /<a class="sg-pc-btn" href="#book">Call us/, 'a card without its own button uses the block button');
+  assert.match(html, /--pc-ink: #ffffff;[^"]*" data-grad="night"/, 'white words on a dark gradient');
+  assert.match(html, /<h2 class="sg-pc-h">More plans<\/h2>[\s\S]*?<h3 class="sg-pc-name">\[Plan name\]<\/h3>/, 'an empty block shows marked placeholders');
+  const editor = await (await c.get(editPath)).text();
+  assert.match(editor, /data-newblock="gradprice"/); assert.match(editor, /<template id="tpl-block-gradprice">/); assert.match(editor, /<template id="sg-lazy-pcgrad">/);
+  assert.match(editor, /<select class="pc-grad" data-sg-lazy="pcgrad"[^>]*><option value="c-pixel-meadow" selected>Pixel Meadow<\/option><\/select>/);
+  assert.match(editor, /class="pc-price"[^>]*value="\$70"/);
+  assert.match(editor, /<textarea class="pc-feats"[^>]*>Bath and blow dry\nHaircut<\/textarea>/);
+  assert.match(editor, /<option value="line" selected>Straight<\/option>/);
+  assert.match(editor, /data-pcadd/); assert.match(editor, /textarea\.pc-body/, 'the editor writes the block back');
 });
 
 test('photo and words pairs block: label, pairs with photos and words, last tile colored, button; editor fields', async () => {
