@@ -1263,6 +1263,8 @@
             if (p[0] || p[2] || p[3] || p[4]) vrl.push('row: ' + p.join(' | ') + ' | ' + f.querySelector('.vr-pill').value + ' | ' + vr1(f.querySelector('.vr-alt')));
           });
           vrb.value = vrl.join('\n');
+          return;
+        }
         var pcb = row.querySelector('textarea.pc-body');   // Gradient pricing cards: words, how the gradients are drawn, the panel, then each card and its list
         if (pcb) {
           var pc1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
@@ -1496,6 +1498,8 @@
         else if (vrBtn.classList.contains('vr-up') && vrRow.previousElementSibling) vrList.insertBefore(vrRow, vrRow.previousElementSibling);
         else if (vrBtn.classList.contains('vr-down') && vrRow.nextElementSibling) vrList.insertBefore(vrRow.nextElementSibling, vrRow);
         vrNum(); syncStrips(); scheduleAutosave();
+        return;
+      }
       var pcAdd = e.target.closest('[data-pcadd]');   // Gradient pricing cards: a new empty card at the end, moving and removing cards
       var pcRow = e.target.closest('.pc-up, .pc-down, .pc-remove');
       if (pcAdd || pcRow) {

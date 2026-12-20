@@ -1738,6 +1738,8 @@
         ['url', 'title', 'tag', 'heading', 'words'].forEach(function (k, j) { f.querySelector('.vr-' + k).value = r[j] || ''; });
         f.querySelector('.vr-pill').value = r[5] || ''; f.querySelector('.vr-alt').value = r[6] || '';
         f.querySelector('.vr-num').textContent = n + 1;
+      });
+    }
     const pcBody = row.querySelector('.pc-body');
     if (pcBody) {   // Gradient pricing cards: the words, then one card box per card (features follow their card)
       const pv = { label: '', text: [], style: 'mesh', panel: 'glass', cards: [] };

@@ -7116,6 +7116,8 @@ test('video windows block: rows take turns, window with video or photo, pill, h3
   assert.match(editor, /<option value="ocean" selected>Ocean blue<\/option>/);
   assert.match(editor, /<option value="left" selected>First window on the left/);
   assert.match(editor, /data-vradd/); assert.match(editor, /textarea\.vr-body/, 'the editor writes the block back');
+});
+
 test('gradient pricing cards: cards in picked gradients with a frosted price panel, lists and buttons; placeholders when empty; editor fields', async () => {
   const c = makeClient();
   const { siteId, editPath } = await basicSite(c, 'gradprice@example.com', 'Paws Spa', {});
