@@ -1034,6 +1034,43 @@
       <% if (cs.points.length) { %><ul class="blk-inner sg-cs-points" role="list"><% cs.points.forEach(p => { %><li><span class="sg-cs-dot" aria-hidden="true"></span><%= p %></li><% }) %></ul><% } %>
     </section>
   <% } %>
+  <% if (blk.type === 'videorows') { %>
+    <% const vr = videoRows.view(site, blk, _mbSvc); %>
+    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-videorows blk-bg-<%= bg %><%= ec %>">
+      <div class="blk-inner sg-vr sg-vr-f-<%= vr.frame %>" data-sg-vr>
+        <% if (blk.heading || vr.label || vr.text.length) { %><div class="sg-vr-head" data-reveal>
+          <% if (vr.label) { %><p class="sg-vr-label"><%= vr.label %></p><% } %>
+          <% if (blk.heading) { %><h2 class="sg-vr-h"><%- vr.headingHtml %></h2><% } %>
+          <% vr.text.forEach(t => { %><p class="sg-vr-intro"><%= t %></p><% }) %>
+        </div><% } %>
+        <% vr.rows.forEach((r, i) => { %>
+        <div class="sg-vr-row<%= r.winRight ? '' : ' sg-vr-flip' %>">
+          <div class="sg-vr-words">
+            <% if (vr.bars) { %><span class="sg-vr-bars" aria-hidden="true"><% for (let k = 0; k < 11; k++) { %><i></i><% } %></span><% } %>
+            <% if (r.tag) { %><p class="sg-vr-pillrow"><span class="sg-vr-pill sg-vr-p-<%= r.pillColor %>"><%= r.tag %></span></p><% } %>
+            <% if (r.heading || r.text) { %><div class="sg-vr-say">
+              <% if (r.heading) { %><h3 class="sg-vr-rh"><%= r.heading %></h3><% } %>
+              <% if (r.text) { %><p class="sg-vr-rt"><%= r.text %></p><% } %>
+            </div><% } %>
+          </div>
+          <figure class="sg-vr-win"<%- r.media && r.media.kind === 'video' ? ' data-sg-vr-reel' : '' %>>
+            <div class="sg-vr-app">
+              <div class="sg-vr-top" aria-hidden="true"><span class="sg-vr-dots"><i></i><i></i><i></i></span><span class="sg-vr-title"><%= r.winTitle %></span></div>
+              <div class="sg-vr-screen">
+                <% if (r.media && r.media.kind === 'video') { %><video src="<%= r.media.src %>" muted loop playsinline autoplay preload="<%= i ? 'none' : 'metadata' %>" aria-label="<%= r.altText %>"></video>
+                <button type="button" class="sg-vr-btn sg-vr-pause" aria-label="Pause the video" aria-pressed="false"><svg class="sg-vr-i-pause" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="sg-vr-i-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+                <button type="button" class="sg-vr-btn sg-vr-sound" aria-label="Turn the sound on" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="sg-vr-i-off" d="M15.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><path class="sg-vr-i-on" d="M15.5 8.5a5 5 0 0 1 0 7m2.5-9.5a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button>
+                <% } else if (r.media) { %><img src="<%= r.media.src %>" alt="<%= r.altText %>" width="1280" height="800" decoding="async"<%- i ? ' loading="lazy"' : ' fetchpriority="high"' %>>
+                <% } else { %><span class="sg-vr-empty" aria-hidden="true"></span><% } %>
+              </div>
+            </div>
+          </figure>
+        </div>
+        <% }) %>
+        <% if (vr.button) { %><p class="sg-vr-cta"><a class="btn sg-vr-btnlink" href="<%= vr.button.url %>"><%= vr.button.text %></a></p><% } %>
+      </div>
+    </section>
+  <% } %>
   <% if (blk.type === 'roundphoto') { %>
     <% const rp = roundPhoto.view(site, blk, _mbSvc); %>
     <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-roundphoto blk-bg-<%= bg %><%= ec %><%= rp.bg ? ' sg-rp-ownbg' : '' %>" style="--rp-c: <%= rp.color %>; --rp-on: <%= rp.on %>;<%= rp.bg ? ' --rp-bg: ' + rp.bg + '; --edge: ' + rp.bg + ';' : '' %>">
