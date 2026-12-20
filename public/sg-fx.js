@@ -745,6 +745,61 @@
   });
 })();
 
+// Rotating card stack (cardstack.js): every second (the owner's pace in data-speed) the front card slides away to the
+// left and drops to the back of the stack while the next one steps forward. Still for visitors who turn motion off or
+// a site set to no motion; a pause button stops it; it rests while off screen or in a hidden tab. Only the front
+// card's video plays; hidden cards are hidden from screen readers.
+(function () {
+  var stages = document.querySelectorAll('[data-sg-cs]');
+  if (!stages.length) return;
+  var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (document.body && document.body.getAttribute('data-motion') === 'none');
+  Array.prototype.forEach.call(stages, function (stage) {
+    var cards = Array.prototype.slice.call(stage.querySelectorAll('.sg-cs-card'));
+    var b = stage.querySelector('.sg-cs-pause');
+    var speed = Math.max(600, +stage.getAttribute('data-speed') || 1000);
+    var held = still, seen = true, timer = null, order = cards.slice();
+    var place = function () {
+      order.forEach(function (c, i) {
+        c.setAttribute('data-pos', String(Math.min(i, 4)));
+        if (i) c.setAttribute('aria-hidden', 'true'); else c.removeAttribute('aria-hidden');
+        var v = c.querySelector('video');
+        if (v) { v.muted = true; if (!i && !held) { if (v.preload === 'none') v.preload = 'metadata'; var p = v.play(); if (p && p.catch) p.catch(function () {}); } else if (i) v.pause(); }
+        var im = c.querySelector('img[loading="lazy"]');
+        if (im && i <= 2) im.removeAttribute('loading');   // the next cards load before they come forward
+      });
+    };
+    var step = function () {
+      if (order.length < 2) return;
+      var front = order.shift();
+      front.classList.add('sg-cs-out');
+      front.setAttribute('data-pos', '4');   // its spot once it has slid away (the slide-away look wins meanwhile)
+      order.push(front);
+      setTimeout(function () {
+        front.classList.add('sg-cs-jump');
+        front.classList.remove('sg-cs-out');
+        front.setAttribute('data-pos', '4');
+        void front.offsetWidth;   // lands at the back unseen, then fades into its spot
+        front.classList.remove('sg-cs-jump');
+        place();
+      }, 420);
+      order.forEach(function (c, i) { if (c !== front) c.setAttribute('data-pos', String(Math.min(i, 4))); });
+    };
+    var sync = function () {
+      var run = !held && seen && !document.hidden && cards.length > 1;
+      if (run && !timer) timer = setInterval(step, speed);
+      if (!run && timer) { clearInterval(timer); timer = null; }
+      var v = order[0] && order[0].querySelector('video');
+      if (v) { if (held) v.pause(); else if (seen && !document.hidden) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }
+      if (b) { b.setAttribute('aria-pressed', held ? 'true' : 'false'); b.setAttribute('aria-label', held ? 'Play the cards' : 'Pause the cards'); }
+    };
+    if (still) Array.prototype.forEach.call(stage.querySelectorAll('video'), function (v) { v.removeAttribute('autoplay'); v.pause(); });
+    if (b) b.addEventListener('click', function () { held = !held; sync(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; sync(); }).observe(stage);
+    document.addEventListener('visibilitychange', sync);
+    place(); sync();
+  });
+})();
+
 // Photo, words and a big letter (thirdsblock.js): a spot with more than one photo shows them in turn; still for
 // visitors who turn motion off, resting while off screen
 (function () {

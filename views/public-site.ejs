@@ -203,7 +203,9 @@
      const _blkAll = ((site.sections.blocks && site.sections.blocks.items) || []).filter(b => !(b.id && ((site.layout && site.layout.hidden) || []).includes('blk:' + b.id)));
      const _blkFirst = !mixHome ? null : mixHome.items.length ? (mixHome.items[0].blk ? _blkAll.find(b => b.id === mixHome.items[0].blk) : null)
        : _blkAll.find(b => (b.place || 'bottom') === 'top' && (b.page || 'home') === 'home');
-     const mhTop = !!(_blkFirst && _blkFirst.type === 'mosaic' && _blkFirst.side === 'menu'); %>
+     const mhTop = !!(_blkFirst && ['mosaic', 'cardstack'].includes(_blkFirst.type) && _blkFirst.side === 'menu');
+     // a rotating card stack that opens a Blocks home page carries the page's h1 (cardstack.js); lower down it is an h2
+     const _h1Blk = _blkFirst && _blkFirst.type === 'cardstack' ? _blkFirst.id : ''; %>
   <% // sections ticked under "Add a section" (the blueprint layout places them itself) and the owner's own sections
      const _mixFams = mixHome ? mixHome.items.map(it => it.lib && it.lib.family).filter(Boolean) : [];
      // a Word carousel collage content block uses the section library's stylesheet and script (collageblock.js)
@@ -427,7 +429,7 @@
     <div class="sg-side-main">
   <% } %>
   <% const blkPage = ['about', 'services', 'testimonials', 'whyChoose', 'gallery', 'faq', 'blog', 'hours', 'contact'].includes(page) ? page : ''; %>
-  <% if (blkPage) { %><%- include('_blocks', { site, place: 'top', pageKey: blkPage }) %><% } %>
+  <% if (blkPage) { %><%- include('_blocks', { site, h1Blk: typeof _h1Blk !== 'undefined' ? _h1Blk : '', place: 'top', pageKey: blkPage }) %><% } %>
   <% if (_kitBlockPage) { %>
     <%# a page built only from its content blocks (Site kit): they are drawn above and below; the built-in section is left out %>
   <% } else if (page === 'home' && mixHome) { %>
@@ -438,22 +440,22 @@
        const _csEnd = customTail.filter(i => i.family !== 'custom' || i.after === 'end' || _csAt(i) < 0);
        // content blocks that are blocks of this page are drawn in their spot, not again at the top or bottom
        const _mixBlk = ((site.theme && site.theme.mix) || []).filter(m => m && m.k === 'blk').map(m => m.v); %>
-    <% mixHome.items.forEach((it, n) => { const _pin = pinFx.attrs(it.pin), _film = filmFx.attrs(it.film, site.theme), _ix = imgFx.attrs(it.imgfx), _ht = heightFx.attrs(it.height), _gl = glassFx.attrs(it.glass), _sc = sceneDecor.attrs(it.scene); %><div class="sg-mix<%= _pin.cls %><%= _film.cls %><%= _ix.cls %><%= _ht.cls %><%= _gl.cls %><%= _sc.cls %>"<% if (it.a) { %> id="<%= it.a %>"<% } %> data-mix-i="<%= it.i %>" data-mix-f="<%= it.f %>"<% if (it.xfx) { %> data-xfx="<%= it.xfx.join(' ') %>"<% } %><% if (_pin.style || _film.style || _ht.style || _sc.style) { %> style="<%= [_pin.style, _film.style, _ht.style, _sc.style].filter(Boolean).join(' ') %>"<% } %>><% if (it.lib) { %><%- include('_lib-section', { item: it.lib }) %><% } else if (it.blk) { %><%- include('_blocks', { site, only: it.blk }) %><% } else { %><%- it.html %><% } %><%- sceneDecor.html(it.scene) %></div>
-    <% if (n === 0) { %><%- include('_blocks', { site, place: 'top', skipIds: _mixBlk }) %><% } %>
+    <% mixHome.items.forEach((it, n) => { const _pin = pinFx.attrs(it.pin), _film = filmFx.attrs(it.film, site.theme), _ix = imgFx.attrs(it.imgfx), _ht = heightFx.attrs(it.height), _gl = glassFx.attrs(it.glass), _sc = sceneDecor.attrs(it.scene); %><div class="sg-mix<%= _pin.cls %><%= _film.cls %><%= _ix.cls %><%= _ht.cls %><%= _gl.cls %><%= _sc.cls %>"<% if (it.a) { %> id="<%= it.a %>"<% } %> data-mix-i="<%= it.i %>" data-mix-f="<%= it.f %>"<% if (it.xfx) { %> data-xfx="<%= it.xfx.join(' ') %>"<% } %><% if (_pin.style || _film.style || _ht.style || _sc.style) { %> style="<%= [_pin.style, _film.style, _ht.style, _sc.style].filter(Boolean).join(' ') %>"<% } %>><% if (it.lib) { %><%- include('_lib-section', { item: it.lib }) %><% } else if (it.blk) { %><%- include('_blocks', { site, h1Blk: typeof _h1Blk !== 'undefined' ? _h1Blk : '', only: it.blk }) %><% } else { %><%- it.html %><% } %><%- sceneDecor.html(it.scene) %></div>
+    <% if (n === 0) { %><%- include('_blocks', { site, h1Blk: typeof _h1Blk !== 'undefined' ? _h1Blk : '', place: 'top', skipIds: _mixBlk }) %><% } %>
     <% customTail.filter(i => i.after !== 'end' && _csAt(i) === n).forEach(i => { %><%- include('_lib-section', { item: i }) %>
     <% }) %>
     <% }) %>
     <% if (!mixHome.items.length && !_blkFirst && typeof preview !== 'undefined' && preview) { %><section class="sg-mix-empty" style="padding:4rem 1rem;text-align:center;opacity:.7">This block has nothing to show yet: add the content it needs in the editor.</section><% } %>
-    <% if (!mixHome.items.length) { %><%- include('_blocks', { site, place: 'top', skipIds: _mixBlk }) %><% } %>
+    <% if (!mixHome.items.length) { %><%- include('_blocks', { site, h1Blk: typeof _h1Blk !== 'undefined' ? _h1Blk : '', place: 'top', skipIds: _mixBlk }) %><% } %>
     <% _csEnd.forEach(i => { %><%- include('_lib-section', { item: i }) %>
     <% }) %>
-    <%- include('_blocks', { site, place: 'bottom', skipIds: _mixBlk }) %>
+    <%- include('_blocks', { site, h1Blk: typeof _h1Blk !== 'undefined' ? _h1Blk : '', place: 'bottom', skipIds: _mixBlk }) %>
   <% } else if (page === 'home' && sigHome) { %>
     <%- sigHome.html %>
-    <%- include('_blocks', { site, place: 'top' }) %>
+    <%- include('_blocks', { site, h1Blk: typeof _h1Blk !== 'undefined' ? _h1Blk : '', place: 'top' }) %>
     <% customTail.forEach(i => { %><%- include('_lib-section', { item: i }) %>
     <% }) %>
-    <%- include('_blocks', { site, place: 'bottom' }) %>
+    <%- include('_blocks', { site, h1Blk: typeof _h1Blk !== 'undefined' ? _h1Blk : '', place: 'bottom' }) %>
   <% } else if (page === 'home') { %>
     <% const hv = site.sections.hero.videoUrl ? videoInfo(site.sections.hero.videoUrl) : null; const hvOn = !!(hv && hv.kind === 'file' && site.sections.hero.imageUrl); const hOv = parseInt(site.sections.hero.overlay, 10) || 0; %>
     <% if (bpHero) { %><%- include('_lib-section', { item: bpHero }) %><% } else { %>
@@ -530,7 +532,7 @@
         <% }) %>
       </nav>
     <% } %>
-    <%- include('_blocks', { site, place: 'top' }) %>
+    <%- include('_blocks', { site, h1Blk: typeof _h1Blk !== 'undefined' ? _h1Blk : '', place: 'top' }) %>
     <% if (bp) { %>
       <% bp.items.filter(i => i.family !== 'hero').forEach(i => { %><%- include('_lib-section', { item: i, icon: i.family === 'services' ? (mIcons[1] || '') : '' }) %>
       <% }) %>
@@ -728,7 +730,7 @@
         </div>
       </section>
     <% } %>
-    <%- include('_blocks', { site, place: 'bottom' }) %>
+    <%- include('_blocks', { site, h1Blk: typeof _h1Blk !== 'undefined' ? _h1Blk : '', place: 'bottom' }) %>
 
   <% } else if (page === 'about') { %>
     <section class="block" id="<%= page %>">
@@ -1330,7 +1332,7 @@
     </section>
   <% } %>
 
-  <% if (blkPage) { %><%- include('_blocks', { site, place: 'bottom', pageKey: blkPage }) %><% } %>
+  <% if (blkPage) { %><%- include('_blocks', { site, h1Blk: typeof _h1Blk !== 'undefined' ? _h1Blk : '', place: 'bottom', pageKey: blkPage }) %><% } %>
   <% if (_side) { %></div></div><% } %>
   </main>
 

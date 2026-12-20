@@ -22,7 +22,7 @@
     <div class="block-bar">
       <input type="hidden" name="block_type" value="<%= b.type %>">
       <input type="hidden" name="block_id" value="<%= b.id || '' %>">
-      <strong class="block-kind"><%= ({ steps: 'Numbered steps', features: 'Feature cards', cta: 'Closing call-to-action band', chips: 'Area / location chips', strip: 'Side-scrolling photo strip', split: 'Heading + text (split)', pricing: 'Pricing / packages', team: 'Team / staff', stats: 'Numbers (count up)', video: 'Video', tabs: 'Tabs', accordion: 'Open-and-close list (accordion)', wall: 'Brand wall (moving cards)', cascade: 'Card cascade (cards deal into a stack)', photoBanner: 'Photo banner (rounded photo, words on a fade)', beforeAfter: 'Before / after sliders', collage: 'Word carousel collage', trail: 'Photo trail', wave: 'Photo wave', bigwords: 'Big words with a photo', story: 'Scroll story', path: 'Path travel', zoomword: 'Zoom through the word', morph: 'Shape morph', nodes: 'Connected photo cards', shapes: 'Rolling words with photo shapes', stack: 'Stacked cards (turn as you scroll)', herocard: 'Hero card (big title, picture or reel, bar along the bottom)', aboutphone: 'About with phone (photo in soft shapes, words and phone)', thirds: 'Photo, words and a big letter (three columns)', mosaic: 'Photo mosaic hero (big title, six stepped photos)', crossband: 'Card over a color band (photo, checklist, colored card)', advice: 'Photo with round-photo points', photoblend: 'Photo that blends in', patterns: 'Gradient pattern (checks, retro, facets, confetti, arrows, boards, panes)', overlapcard: 'Photo over a text card (patterned shape, white card, dark button)', phototabs: 'Photo picks the words (up to 4 photos, each with its own card and color)', reviewcard: 'Reviews on a card (big photo, up to 3 reviews, your colors)', twinphotos: 'Two photos and links (big colored heading, two square photos, links on a tall panel)', ringcard: 'Words and photo with rings (white words panel, big photo, striped circle and ring)', shapeform: 'Contact form with shapes (your form on a card over a photo, colored shapes)', framedphoto: 'Photo in frames with a card (wide photo, color blocks, white card)', roundphoto: 'Round photo with a color card (round photo, rings and dots, color card)', photopairs: 'Photo and words pairs (label, heading, photos each beside a words tile)', offsetphoto: 'Photo on two color blocks (label, big heading, words, button; every color your own)' })[b.type] || (aboutBlocks.SPECS[b.type] ? aboutBlocks.GROUP_NAMES[aboutBlocks.SPECS[b.type].group] + ': ' + aboutBlocks.SPECS[b.type].name : 'Photo + text') %></strong>
+      <strong class="block-kind"><%= ({ steps: 'Numbered steps', features: 'Feature cards', cta: 'Closing call-to-action band', chips: 'Area / location chips', strip: 'Side-scrolling photo strip', split: 'Heading + text (split)', pricing: 'Pricing / packages', team: 'Team / staff', stats: 'Numbers (count up)', video: 'Video', tabs: 'Tabs', accordion: 'Open-and-close list (accordion)', wall: 'Brand wall (moving cards)', cascade: 'Card cascade (cards deal into a stack)', photoBanner: 'Photo banner (rounded photo, words on a fade)', beforeAfter: 'Before / after sliders', collage: 'Word carousel collage', trail: 'Photo trail', wave: 'Photo wave', bigwords: 'Big words with a photo', story: 'Scroll story', path: 'Path travel', zoomword: 'Zoom through the word', morph: 'Shape morph', nodes: 'Connected photo cards', shapes: 'Rolling words with photo shapes', stack: 'Stacked cards (turn as you scroll)', herocard: 'Hero card (big title, picture or reel, bar along the bottom)', aboutphone: 'About with phone (photo in soft shapes, words and phone)', thirds: 'Photo, words and a big letter (three columns)', mosaic: 'Photo mosaic hero (big title, six stepped photos)', crossband: 'Card over a color band (photo, checklist, colored card)', advice: 'Photo with round-photo points', photoblend: 'Photo that blends in', patterns: 'Gradient pattern (checks, retro, facets, confetti, arrows, boards, panes)', overlapcard: 'Photo over a text card (patterned shape, white card, dark button)', phototabs: 'Photo picks the words (up to 4 photos, each with its own card and color)', reviewcard: 'Reviews on a card (big photo, up to 3 reviews, your colors)', twinphotos: 'Two photos and links (big colored heading, two square photos, links on a tall panel)', ringcard: 'Words and photo with rings (white words panel, big photo, striped circle and ring)', shapeform: 'Contact form with shapes (your form on a card over a photo, colored shapes)', framedphoto: 'Photo in frames with a card (wide photo, color blocks, white card)', roundphoto: 'Round photo with a color card (round photo, rings and dots, color card)', cardstack: 'Rotating card stack (menu, big words, photo or video cards that turn)', photopairs: 'Photo and words pairs (label, heading, photos each beside a words tile)', offsetphoto: 'Photo on two color blocks (label, big heading, words, button; every color your own)' })[b.type] || (aboutBlocks.SPECS[b.type] ? aboutBlocks.GROUP_NAMES[aboutBlocks.SPECS[b.type].group] + ': ' + aboutBlocks.SPECS[b.type].name : 'Photo + text') %></strong>
       <span class="block-actions">
         <button type="button" class="btn-secondary" data-block="up" title="Move up">&uarr;</button>
         <button type="button" class="btn-secondary" data-block="down" title="Move down">&darr;</button>
@@ -484,6 +484,21 @@
       <input type="text" class="gw-label" maxlength="60" value="<%= gwOwn.label %>" placeholder="e.g. Now showing">
       <label>Words under the heading (each line is a paragraph, up to 2)</label>
       <textarea class="gw-text" rows="3" maxlength="1000" placeholder="A sentence or two about you or what's on show"><%= gwOwn.text.join('\n') %></textarea>
+    <% } else if (b.type === 'cardstack') { %>
+      <% const csOwn = cardStack.parse(b.body); %>
+      <textarea name="block_body" class="cs-body" hidden><%= b.body || '' %></textarea>
+      <p class="hint">The heading above is the big title. When this block opens your home page, Google reads it as the page's main heading (h1), so say what you do and where, e.g. "Mobile dog grooming in [Kissimmee]". Put a word in [square brackets] to make it thin and slanted.</p>
+      <label>Small line over the heading (optional)</label>
+      <input type="text" class="cs-label" maxlength="60" value="<%= csOwn.label %>" placeholder="e.g. Open 7 days a week">
+      <label>Subheading (each line is a paragraph, up to 2)</label>
+      <textarea class="cs-text" rows="3" maxlength="800" placeholder="A sentence or two that says who you help and why they should pick you"><%= csOwn.text.join('\n') %></textarea>
+      <label>Second button (optional; the Button boxes below are the first, filled button)</label>
+      <div class="upload-row">
+        <input type="text" class="cs-b2t" maxlength="40" value="<%= csOwn.button2 ? csOwn.button2.text : '' %>" placeholder="Words, e.g. See prices">
+        <input type="text" class="cs-b2u" maxlength="500" value="<%= csOwn.button2 ? csOwn.button2.url : '' %>" placeholder="Link, e.g. #services or tel:4075550100">
+      </div>
+      <label>Short points along the bottom (one per line, up to 4; optional)</label>
+      <textarea class="cs-points" rows="3" maxlength="300" placeholder="e.g. Same-day service&#10;Licensed and insured"><%= csOwn.points.join('\n') %></textarea>
     <% } else if (b.type === 'framedphoto') { %>
       <% const fpOwn = framedPhoto.parse(b.body); %>
       <textarea name="block_body" class="fp-body" hidden><%= b.body || '' %></textarea>
@@ -933,6 +948,47 @@
         <% galleryWall.SIDES.forEach(o => { %><option value="<%= o[0] %>" <%= galleryWall.cleanSide(b.side) === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
       </select>
       <p class="hint">Videos up to 60 MB (.mp4 or .webm); short clips of 5 to 15 seconds load fastest, and a landscape clip (about 3:2) fits the frame best. The people on the bench stay in front of your video. On phones and small screens the words always sit under the room. The Button boxes below add a button (optional).</p>
+    <% } else if (b.type === 'cardstack') { %>
+      <% const csOwn2 = cardStack.parse(b.body); %>
+      <input type="hidden" name="block_image" value="">
+      <label>Menu</label>
+      <select name="block_side">
+        <% cardStack.MENUS.forEach(o => { %><option value="<%= o[0] %>" <%= cardStack.cleanSide(b.side) === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <p class="hint">With the menu on and this block first on a Blocks home page, it fills the screen and your usual menu bar slides in once visitors scroll past it.</p>
+      <label>Cards (as many as you like; the first card is in front)</label>
+      <div class="cs-cards">
+        <% (csOwn2.cards.length ? csOwn2.cards : [{}, {}, {}]).forEach((c, n) => { %>
+        <fieldset class="cs-card" style="border: 1px solid #d6d9de; border-radius: 10px; padding: .6rem .8rem .8rem; margin: 0 0 .8rem;">
+          <legend style="font-size: .85rem; font-weight: 600; padding: 0 .3rem;">Card <span class="cs-num"><%= n + 1 %></span></legend>
+          <div class="upload-row">
+            <input type="url" class="cs-url" value="<%= c.src || '' %>" placeholder="Photo or .mp4 / .webm video: https://... or upload">
+            <input type="file" accept="video/mp4,video/webm,image/*" class="file-input" hidden>
+            <button type="button" class="btn-secondary upload-btn">Upload</button>
+            <button type="button" class="btn-secondary pick-btn">Choose photo</button>
+          </div>
+          <div class="upload-row">
+            <input type="text" class="cs-big" maxlength="60" value="<%= c.big || '' %>" placeholder="Big words on the card (optional)">
+            <input type="text" class="cs-small" maxlength="120" value="<%= c.small || '' %>" placeholder="Small words under them (optional)">
+          </div>
+          <div class="upload-row">
+            <select class="cs-spot" title="Where the words sit on the card"><% cardStack.SPOTS.forEach(o => { %><option value="<%= o[0] %>" <%= (c.spot || 'bl') === o[0] ? 'selected' : '' %>>Words: <%= o[1].toLowerCase() %></option><% }) %></select>
+            <input type="text" class="cs-alt" maxlength="140" value="<%= c.alt || '' %>" placeholder="What the picture shows, for Google (e.g. Groomer drying a poodle)">
+          </div>
+          <button type="button" class="btn-secondary cs-up" title="Move this card up">&uarr;</button>
+          <button type="button" class="btn-secondary cs-down" title="Move this card down">&darr;</button>
+          <button type="button" class="btn-secondary cs-remove">Remove card</button>
+        </fieldset>
+        <% }) %>
+      </div>
+      <button type="button" class="btn-secondary" data-csadd data-max="<%= cardStack.MAX_CARDS %>">+ Add card</button>
+      <label>How fast the cards turn</label>
+      <select class="cs-speed">
+        <% cardStack.SPEEDS.forEach(v => { %><option value="<%= v %>" <%= csOwn2.speed === v ? 'selected' : '' %>>A new card every <%= v %> second<%= v === '1' ? '' : 's' %></option><% }) %>
+      </select>
+      <label style="font-weight: 400;"><input type="checkbox" class="cs-own-bg"<%= csOwn2.bg ? ' checked' : '' %>> My own background color (unticked = deep night blue with a glow in your brand color)</label>
+      <input type="color" class="cs-bg" value="<%= csOwn2.bg || '#0c0a1d' %>">
+      <p class="hint">Each card takes a photo or a short video (.mp4 or .webm, up to 60 MB; it plays silently on a loop when its card is in front). Landscape pictures (about 16:10) fit best. Fill in "What the picture shows" so Google and screen readers know what is on each card. With no cards, your site's own photos fill them. Visitors who turn motion off see the stack standing still, and everyone gets a pause button.</p>
     <% } else if (b.type === 'framedphoto') { %>
       <label>Photo (leave empty to use your About photo, or another of your site's photos)</label>
       <div class="upload-row">
@@ -1432,6 +1488,7 @@
 <template id="tpl-block-ringcard"><% renderBlock({ type: 'ringcard' }); %></template>
 <template id="tpl-block-shapeform"><% renderBlock({ type: 'shapeform' }); %></template>
 <template id="tpl-block-framedphoto"><% renderBlock({ type: 'framedphoto' }); %></template>
+<template id="tpl-block-cardstack"><% renderBlock({ type: 'cardstack' }); %></template>
 <template id="tpl-block-gallerywall"><% renderBlock({ type: 'gallerywall' }); %></template>
 <template id="tpl-block-roundphoto"><% renderBlock({ type: 'roundphoto' }); %></template>
 <template id="tpl-block-photopairs"><% renderBlock({ type: 'photopairs' }); %></template>
@@ -1567,6 +1624,23 @@
       row.querySelector('.op-label').value = ov.label; row.querySelector('.op-text').value = ov.text.join('\n'); row.querySelector('.op-note').value = ov.note;
       ['color', 'accent', 'button', 'bg'].forEach(function (k) { row.querySelector('.op-own-' + k).checked = !!ov[k]; if (ov[k]) row.querySelector('.op-' + k).value = ov[k]; });
       row.querySelector('.op-shapes').checked = ov.shapes !== 'off';
+    }
+    const csBody = row.querySelector('.cs-body');
+    if (csBody) {   // Rotating card stack: the words, then one card box per card
+      const cv = { text: [], points: [], cards: [], label: '', button2: '', speed: '1', bg: '' };
+      String(item.block.body || '').split('\n').forEach(function (l) { const m = /^(label|text|button2|point|speed|bg|card):\s?(.*)$/.exec(l.trim()); if (!m) return; if (m[1] === 'text') cv.text.push(m[2]); else if (m[1] === 'point') cv.points.push(m[2]); else if (m[1] === 'card') cv.cards.push(m[2].split('|').map(function (x) { return x.trim(); })); else cv[m[1]] = m[2].trim(); });
+      row.querySelector('.cs-label').value = cv.label; row.querySelector('.cs-text').value = cv.text.join('\n'); row.querySelector('.cs-points').value = cv.points.join('\n');
+      const b2 = cv.button2.split('|'); row.querySelector('.cs-b2t').value = (b2[0] || '').trim(); row.querySelector('.cs-b2u').value = (b2[1] || '').trim();
+      row.querySelector('.cs-speed').value = cv.speed || '1';
+      row.querySelector('.cs-own-bg').checked = !!cv.bg; if (cv.bg) row.querySelector('.cs-bg').value = cv.bg;
+      const list = row.querySelector('.cs-cards'), first = list.querySelector('.cs-card');
+      while (list.children.length < cv.cards.length) list.appendChild(first.cloneNode(true));
+      Array.prototype.forEach.call(list.querySelectorAll('.cs-card'), function (f, n) {
+        const c = cv.cards[n] || [];
+        f.querySelector('.cs-url').value = c[0] || ''; f.querySelector('.cs-big').value = c[1] || ''; f.querySelector('.cs-small').value = c[2] || '';
+        f.querySelector('.cs-spot').value = c[3] || 'bl'; f.querySelector('.cs-alt').value = c[4] || '';
+        f.querySelector('.cs-num').textContent = n + 1;
+      });
     }
     const gwBody = row.querySelector('.gw-body');
     if (gwBody) {

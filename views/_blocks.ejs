@@ -997,6 +997,43 @@
       </div>
     </section>
   <% } %>
+  <% if (blk.type === 'cardstack') { %>
+    <% const cs = cardStack.view(site, blk, _mbSvc, typeof navPages !== 'undefined' ? navPages : [], typeof h1Blk !== 'undefined' && !!h1Blk && h1Blk === blk.id); %>
+    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-cardstack blk-bg-<%= bg %><%= ec %><%= cs.bg ? ' sg-cs-ownbg' : '' %><%= cs.menu ? ' sg-cs-hasmenu' : '' %>" style="--cs-ink: <%= cs.ink %>;<%= cs.bg ? ' --cs-bg: ' + cs.bg + '; --edge: ' + cs.bg + ';' : '' %>"<%- cs.menu ? ' data-sg-mh-frame' : '' %>>
+      <span class="sg-cs-glow" aria-hidden="true"></span>
+      <% if (cs.menu) { %>
+      <nav class="blk-inner sg-mh-bar sg-cs-bar" aria-label="Menu">
+        <a class="sg-mh-name" href="<%= typeof basePath !== 'undefined' && basePath ? basePath : '/' %>"><% if (cs.menu.logo) { %><img src="<%= cs.menu.logo %>" alt="<%= cs.menu.name %> logo"><% } else { %><%= cs.menu.name %><% } %></a>
+        <% if (cs.menu.links.length) { %>
+        <button type="button" class="sg-mh-burger" aria-expanded="false" aria-label="Open the menu"><span></span><span></span><span></span></button>
+        <div class="sg-mh-links"><% cs.menu.links.forEach(l => { %><a href="<%= l.href %>"><%= l.label %></a><% }) %></div>
+        <% } %>
+        <div class="sg-mh-end"><% if (cs.menu.call) { %><a class="sg-mh-call" href="<%= cs.menu.call.href %>"><%= cs.menu.call.label %></a><% } %></div>
+      </nav>
+      <% } %>
+      <div class="blk-inner sg-cs">
+        <div class="sg-cs-words" data-reveal>
+          <% if (cs.label) { %><p class="sg-cs-label"><%= cs.label %></p><% } %>
+          <% if (blk.heading) { %><<%= cs.tag %> class="sg-cs-h"><%- cs.headingHtml %></<%= cs.tag %>><% } %>
+          <% cs.text.forEach(t => { %><p class="sg-cs-text"><%= t %></p><% }) %>
+          <% if (cs.button || cs.button2) { %><div class="sg-cs-btns">
+            <% if (cs.button) { %><a class="btn sg-cs-btn" href="<%= cs.button.url %>"<%- /^https?:/i.test(cs.button.url) ? ' target="_blank" rel="noopener"' : '' %>><%= cs.button.text %> <span aria-hidden="true">&rarr;</span></a><% } %>
+            <% if (cs.button2) { %><a class="sg-cs-btn2" href="<%= cs.button2.url %>"<%- /^https?:/i.test(cs.button2.url) ? ' target="_blank" rel="noopener"' : '' %>><%= cs.button2.text %></a><% } %>
+          </div><% } %>
+        </div>
+        <div class="sg-cs-stage" data-sg-cs data-speed="<%= cs.speed %>" role="group" aria-roledescription="carousel" aria-label="<%= cs.filled ? 'Cards' : 'Photos' %>">
+          <% cs.cards.forEach((c, i) => { %>
+          <figure class="sg-cs-card sg-cs-at-<%= c.spot %>" data-pos="<%= Math.min(i, 4) %>"<%- c.color ? ' style="--cs-card: ' + c.color + '; --cs-on: ' + c.on + ';"' : '' %><%- i ? ' aria-hidden="true"' : '' %>>
+            <% if (c.media && c.media.kind === 'video') { %><video src="<%= c.media.src %>" muted loop playsinline<%= i ? '' : ' autoplay' %> preload="<%= i ? 'none' : 'metadata' %>" aria-label="<%= c.altText %>"></video><% } else if (c.media) { %><img src="<%= c.media.src %>" alt="<%= c.altText %>" width="800" height="500" decoding="async"<%- i ? ' loading="lazy"' : ' loading="eager" fetchpriority="high"' %>><% } %>
+            <% if (c.big || c.small) { %><figcaption class="sg-cs-cap"><% if (c.big) { %><strong class="sg-cs-big"><%= c.big %></strong><% } %><% if (c.small) { %><span class="sg-cs-small"><%= c.small %></span><% } %></figcaption><% } %>
+          </figure>
+          <% }) %>
+          <% if (cs.cards.length > 1) { %><button type="button" class="sg-cs-pause" aria-label="Pause the cards" aria-pressed="false"><svg class="sg-cs-i-pause" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="sg-cs-i-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button><% } %>
+        </div>
+      </div>
+      <% if (cs.points.length) { %><ul class="blk-inner sg-cs-points" role="list"><% cs.points.forEach(p => { %><li><span class="sg-cs-dot" aria-hidden="true"></span><%= p %></li><% }) %></ul><% } %>
+    </section>
+  <% } %>
   <% if (blk.type === 'roundphoto') { %>
     <% const rp = roundPhoto.view(site, blk, _mbSvc); %>
     <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-roundphoto blk-bg-<%= bg %><%= ec %><%= rp.bg ? ' sg-rp-ownbg' : '' %>" style="--rp-c: <%= rp.color %>; --rp-on: <%= rp.on %>;<%= rp.bg ? ' --rp-bg: ' + rp.bg + '; --edge: ' + rp.bg + ';' : '' %>">
