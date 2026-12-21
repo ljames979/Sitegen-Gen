@@ -22,7 +22,7 @@
     <div class="block-bar">
       <input type="hidden" name="block_type" value="<%= b.type %>">
       <input type="hidden" name="block_id" value="<%= b.id || '' %>">
-      <strong class="block-kind"><%= ({ steps: 'Numbered steps', features: 'Feature cards', cta: 'Closing call-to-action band', chips: 'Area / location chips', strip: 'Side-scrolling photo strip', split: 'Heading + text (split)', pricing: 'Pricing / packages', team: 'Team / staff', stats: 'Numbers (count up)', video: 'Video', tabs: 'Tabs', accordion: 'Open-and-close list (accordion)', wall: 'Brand wall (moving cards)', cascade: 'Card cascade (cards deal into a stack)', photoBanner: 'Photo banner (rounded photo, words on a fade)', beforeAfter: 'Before / after sliders', collage: 'Word carousel collage', trail: 'Photo trail', wave: 'Photo wave', bigwords: 'Big words with a photo', story: 'Scroll story', path: 'Path travel', zoomword: 'Zoom through the word', morph: 'Shape morph', nodes: 'Connected photo cards', shapes: 'Rolling words with photo shapes', stack: 'Stacked cards (turn as you scroll)', herocard: 'Hero card (big title, picture or reel, bar along the bottom)', aboutphone: 'About with phone (photo in soft shapes, words and phone)', thirds: 'Photo, words and a big letter (three columns)', mosaic: 'Photo mosaic hero (big title, six stepped photos)', crossband: 'Card over a color band (photo, checklist, colored card)', advice: 'Photo with round-photo points', photoblend: 'Photo that blends in', patterns: 'Gradient pattern (checks, retro, facets, confetti, arrows, boards, panes)', overlapcard: 'Photo over a text card (patterned shape, white card, dark button)', phototabs: 'Photo picks the words (up to 4 photos, each with its own card and color)', reviewcard: 'Reviews on a card (big photo, up to 3 reviews, your colors)', twinphotos: 'Two photos and links (big colored heading, two square photos, links on a tall panel)', ringcard: 'Words and photo with rings (white words panel, big photo, striped circle and ring)', shapeform: 'Contact form with shapes (your form on a card over a photo, colored shapes)', framedphoto: 'Photo in frames with a card (wide photo, color blocks, white card)', roundphoto: 'Round photo with a color card (round photo, rings and dots, color card)', gradprice: 'Gradient pricing cards (as many cards as you need, each in a gradient you pick)', cardstack: 'Rotating card stack (menu, big words, photo or video cards that turn)', videorows: 'Video windows that take turns (video or photo in a window, pill and words beside it)', photopairs: 'Photo and words pairs (label, heading, photos each beside a words tile)', offsetphoto: 'Photo on two color blocks (label, big heading, words, button; every color your own)' })[b.type] || (aboutBlocks.SPECS[b.type] ? aboutBlocks.GROUP_NAMES[aboutBlocks.SPECS[b.type].group] + ': ' + aboutBlocks.SPECS[b.type].name : 'Photo + text') %></strong>
+      <strong class="block-kind"><%= ({ steps: 'Numbered steps', features: 'Feature cards', cta: 'Closing call-to-action band', chips: 'Area / location chips', strip: 'Side-scrolling photo strip', split: 'Heading + text (split)', pricing: 'Pricing / packages', team: 'Team / staff', stats: 'Numbers (count up)', video: 'Video', tabs: 'Tabs', accordion: 'Open-and-close list (accordion)', wall: 'Brand wall (moving cards)', cascade: 'Card cascade (cards deal into a stack)', photoBanner: 'Photo banner (rounded photo, words on a fade)', beforeAfter: 'Before / after sliders', collage: 'Word carousel collage', trail: 'Photo trail', wave: 'Photo wave', bigwords: 'Big words with a photo', story: 'Scroll story', path: 'Path travel', zoomword: 'Zoom through the word', morph: 'Shape morph', nodes: 'Connected photo cards', shapes: 'Rolling words with photo shapes', stack: 'Stacked cards (turn as you scroll)', herocard: 'Hero card (big title, picture or reel, bar along the bottom)', aboutphone: 'About with phone (photo in soft shapes, words and phone)', thirds: 'Photo, words and a big letter (three columns)', mosaic: 'Photo mosaic hero (big title, six stepped photos)', crossband: 'Card over a color band (photo, checklist, colored card)', advice: 'Photo with round-photo points', photoblend: 'Photo that blends in', patterns: 'Gradient pattern (checks, retro, facets, confetti, arrows, boards, panes)', overlapcard: 'Photo over a text card (patterned shape, white card, dark button)', phototabs: 'Photo picks the words (up to 4 photos, each with its own card and color)', reviewcard: 'Reviews on a card (big photo, up to 3 reviews, your colors)', twinphotos: 'Two photos and links (big colored heading, two square photos, links on a tall panel)', ringcard: 'Words and photo with rings (white words panel, big photo, striped circle and ring)', shapeform: 'Contact form with shapes (your form on a card over a photo, colored shapes)', framedphoto: 'Photo in frames with a card (wide photo, color blocks, white card)', roundphoto: 'Round photo with a color card (round photo, rings and dots, color card)', gradprice: 'Gradient pricing cards (as many cards as you need, each in a gradient you pick)', cardstack: 'Rotating card stack (menu, big words, photo or video cards that turn)', skyhero: 'Centered words over a full photo (menu, big centered words and buttons over a photo across the whole block)', videorows: 'Video windows that take turns (video or photo in a window, pill and words beside it)', photopairs: 'Photo and words pairs (label, heading, photos each beside a words tile)', offsetphoto: 'Photo on two color blocks (label, big heading, words, button; every color your own)' })[b.type] || (aboutBlocks.SPECS[b.type] ? aboutBlocks.GROUP_NAMES[aboutBlocks.SPECS[b.type].group] + ': ' + aboutBlocks.SPECS[b.type].name : 'Photo + text') %></strong>
       <span class="block-actions">
         <button type="button" class="btn-secondary" data-block="up" title="Move up">&uarr;</button>
         <button type="button" class="btn-secondary" data-block="down" title="Move down">&darr;</button>
@@ -492,6 +492,19 @@
       <input type="text" class="vr-label" maxlength="60" value="<%= vrOwn.label %>" placeholder="e.g. How it works">
       <label>Words under the heading (optional; each line is a paragraph, up to 2)</label>
       <textarea class="vr-text" rows="2" maxlength="800" placeholder="A sentence that leads into the rows"><%= vrOwn.text.join('\n') %></textarea>
+    <% } else if (b.type === 'skyhero') { %>
+      <% const dkOwn = skyHero.parse(b.body); %>
+      <textarea name="block_body" class="dk-body" hidden><%= b.body || '' %></textarea>
+      <p class="hint">The heading above is the big centered title. When this block opens your home page, Google reads it as the page's main heading (h1), so say what you do and where, e.g. "Family law help in [Orlando]". Put a word in [square brackets] to make it slanted and in the accent color.</p>
+      <label>Small line over the heading (optional)</label>
+      <input type="text" class="dk-label" maxlength="60" value="<%= dkOwn.label %>" placeholder="e.g. Open 7 days a week">
+      <label>Words under the heading (each line is a paragraph, up to 2)</label>
+      <textarea class="dk-text" rows="3" maxlength="800" placeholder="A sentence or two that says who you help and why they should pick you"><%= dkOwn.text.join('\n') %></textarea>
+      <label>Second button (optional; the Button boxes below are the first, filled button)</label>
+      <div class="upload-row">
+        <input type="text" class="dk-b2t" maxlength="40" value="<%= dkOwn.button2 ? dkOwn.button2.text : '' %>" placeholder="Words, e.g. See prices">
+        <input type="text" class="dk-b2u" maxlength="500" value="<%= dkOwn.button2 ? dkOwn.button2.url : '' %>" placeholder="Link, e.g. #services or tel:4075550100">
+      </div>
     <% } else if (b.type === 'cardstack') { %>
       <% const csOwn = cardStack.parse(b.body); %>
       <textarea name="block_body" class="cs-body" hidden><%= b.body || '' %></textarea>
@@ -1003,6 +1016,34 @@
       </select>
       <label style="font-weight: 400;"><input type="checkbox" class="vr-bars"<%= vrOwn2.bars ? ' checked' : '' %>> Show the little sound-wave marks over the words</label>
       <p class="hint">Each row takes a short video (.mp4 or .webm, up to 60 MB; it plays silently on a loop, and visitors can turn the sound on or pause it) or a photo. Landscape clips (about 16:10) fit the window best. Fill in "What the video or photo shows" so Google and screen readers know what is in each window. With no rows, your services fill them. On phones each window sits above its words. The Button boxes below add one button under the rows (optional).</p>
+    <% } else if (b.type === 'skyhero') { %>
+      <% const dkOwn2 = skyHero.parse(b.body); %>
+      <label>Photo across the whole block (or a short .mp4 / .webm video; empty = a dusk city skyline picture)</label>
+      <div class="upload-row">
+        <input type="url" name="block_image" value="<%= b.imageUrl || '' %>" placeholder="Photo or .mp4 / .webm video: https://... or upload">
+        <input type="file" accept="video/mp4,video/webm,image/*" class="file-input" hidden>
+        <button type="button" class="btn-secondary upload-btn">Upload</button>
+        <button type="button" class="btn-secondary pick-btn">Choose photo</button>
+      </div>
+      <label>What the photo shows, for Google and screen readers</label>
+      <input type="text" class="dk-alt" maxlength="140" value="<%= dkOwn2.alt %>" placeholder="e.g. Our office building downtown at dusk">
+      <label>Which part of the photo stays in view</label>
+      <select class="dk-focus">
+        <% skyHero.FOCUS.forEach(o => { %><option value="<%= o[0] %>" <%= dkOwn2.focus === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <label>Dark veil over the photo</label>
+      <select class="dk-shade">
+        <% skyHero.SHADES.forEach(o => { %><option value="<%= o[0] %>" <%= dkOwn2.shade === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <label style="font-weight: 400;"><input type="checkbox" class="dk-own-btn"<%= dkOwn2.btn ? ' checked' : '' %>> My own button color (unticked = your brand color)</label>
+      <input type="color" class="dk-btn" value="<%= dkOwn2.btn || '#005032' %>">
+      <label style="font-weight: 400;"><input type="checkbox" class="dk-own-accent"<%= dkOwn2.accent ? ' checked' : '' %>> My own color for the small line and the [slanted] word (unticked = warm gold)</label>
+      <input type="color" class="dk-accent" value="<%= dkOwn2.accent || '#e2c496' %>">
+      <label>Menu</label>
+      <select name="block_side">
+        <% skyHero.MENUS.forEach(o => { %><option value="<%= o[0] %>" <%= skyHero.cleanSide(b.side) === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <p class="hint">Wide landscape photos (at least 1920 pixels across) look best; the middle of the photo sits behind the words. Even the "Light" veil keeps the words readable on a bright photo. With the menu on and this block first on a Blocks home page, it fills the screen and your usual menu bar slides in once visitors scroll past it. A video plays silently on a loop with a pause button, and stands still for visitors who turn motion off.</p>
     <% } else if (b.type === 'cardstack') { %>
       <% const csOwn2 = cardStack.parse(b.body); %>
       <input type="hidden" name="block_image" value="">
@@ -1587,6 +1628,7 @@
 <template id="tpl-block-shapeform"><% renderBlock({ type: 'shapeform' }); %></template>
 <template id="tpl-block-framedphoto"><% renderBlock({ type: 'framedphoto' }); %></template>
 <template id="tpl-block-cardstack"><% renderBlock({ type: 'cardstack' }); %></template>
+<template id="tpl-block-skyhero"><% renderBlock({ type: 'skyhero' }); %></template>
 <template id="tpl-block-videorows"><% renderBlock({ type: 'videorows' }); %></template>
 <template id="tpl-block-gradprice"><% renderBlock({ type: 'gradprice' }); %></template>
 <template id="tpl-block-gallerywall"><% renderBlock({ type: 'gallerywall' }); %></template>
@@ -1776,6 +1818,16 @@
         f.querySelector('.cs-spot').value = c[3] || 'bl'; f.querySelector('.cs-alt').value = c[4] || '';
         f.querySelector('.cs-num').textContent = n + 1;
       });
+    }
+    const dkBody = row.querySelector('.dk-body');
+    if (dkBody) {   // Centered words over a full photo: the words, second button, veil, button color, photo spot, description
+      const sv = { label: '', text: [], button2: '', shade: 'medium', btn: '', accent: '', focus: 'center', alt: '' };
+      String(item.block.body || '').split('\n').forEach(function (l) { const m = /^(label|text|button2|shade|btn|accent|focus|alt):\s?(.*)$/.exec(l.trim()); if (!m) return; if (m[1] === 'text') sv.text.push(m[2]); else sv[m[1]] = m[2].trim(); });
+      row.querySelector('.dk-label').value = sv.label; row.querySelector('.dk-text').value = sv.text.join('\n');
+      const b2 = sv.button2.split('|'); row.querySelector('.dk-b2t').value = (b2[0] || '').trim(); row.querySelector('.dk-b2u').value = (b2[1] || '').trim();
+      row.querySelector('.dk-shade').value = sv.shade || 'medium'; row.querySelector('.dk-focus').value = sv.focus || 'center'; row.querySelector('.dk-alt').value = sv.alt;
+      row.querySelector('.dk-own-btn').checked = !!sv.btn; if (sv.btn) row.querySelector('.dk-btn').value = sv.btn;
+      row.querySelector('.dk-own-accent').checked = !!sv.accent; if (sv.accent) row.querySelector('.dk-accent').value = sv.accent;
     }
     const gwBody = row.querySelector('.gw-body');
     if (gwBody) {

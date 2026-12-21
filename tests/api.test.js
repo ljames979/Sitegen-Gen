@@ -6041,7 +6041,7 @@ test('Content blocks in Page sections and on the Blocks screen: fixed ids, own e
   // the add-a-block picker: every design as a card, in its group
   assert.match(editor, /<div class="blkpick-group" data-group="words"[\s\S]*?data-newblock="steps"/);
   // every design is one card, except the Decorative card: one card per card style (6), and its Invitation Reveal card
-  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 99);
+  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 100);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="(royal|minimal|deco|stamp|ribbon|glass)" data-find/g) || []).length, 6);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="royal" data-dcreveal="envelope"/g) || []).length, 1);
   const order = `hero,blk:${ids[1]},about,services,testimonials,whyChoose,gallery,faq,blog,extraPages,hours,contact,blk:${ids[0]}`;
@@ -7116,6 +7116,42 @@ test('video windows block: rows take turns, window with video or photo, pill, h3
   assert.match(editor, /<option value="ocean" selected>Ocean blue<\/option>/);
   assert.match(editor, /<option value="left" selected>First window on the left/);
   assert.match(editor, /data-vradd/); assert.match(editor, /textarea\.vr-body/, 'the editor writes the block back');
+});
+
+test('centered words over a full photo: first on a Blocks home page it carries the menu and the h1; dusk picture or own photo/video; editor fields', async () => {
+  const c = makeClient();
+  const { siteId, editPath } = await basicSite(c, 'skyhero@example.com', 'North Law', {});
+  const body = ['label: Orlando law office', 'text: Clear answers on family and business law.', 'button2: Our services | #services', 'shade: heavy', 'btn: #005032', 'focus: bottom', 'alt: Downtown Orlando at dusk'].join('\n');
+  const f = { name: 'North Law', hero_headline: 'Hi', contact_phone: '(407) 555-0100', theme_homeLayout: 'mix', theme_mix: JSON.stringify([{ k: 'blk', v: 'bskyhr01' }, { k: 'blk', v: 'bskyhr02' }]),
+    block_id: ['bskyhr01', 'bskyhr02'], block_type: ['skyhero', 'skyhero'], block_heading: ['Legal help, [without] the wait', 'Second one'], block_body: [body, 'shade: pitch'],
+    block_image: ['/uploads/city.jpg', '/uploads/clip.webm'], block_side: ['menu', 'none'], block_buttonText: ['Book a call', ''], block_buttonUrl: ['#contact', ''],
+    block_edge: ['none', 'none'], block_bg: ['none', 'none'], block_place: ['top', 'bottom'], block_page: ['home', 'home'] };
+  await c.post(editPath, f);
+  let html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.match(html, /<body class="[^"]*\bsg-mh-top\b/, 'its menu is the menu at the top');
+  assert.match(html, /class="blk blk-skyhero [^"]*sg-dk-bottom sg-dk-hasmenu"/);
+  assert.match(html, /<nav class="blk-inner sg-mh-bar sg-dk-bar" aria-label="Menu">/);
+  assert.match(html, /<h1 class="sg-dk-h">Legal help, <em class="sg-hl">without<\/em> the wait<\/h1>/);
+  assert.match(html, /<h2 class="sg-dk-h">Second one<\/h2>/, 'the second one is not a second h1');
+  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, 'one h1 on the page');
+  assert.match(html, /<img src="\/uploads\/city\.jpg" alt="Downtown Orlando at dusk" width="1920" height="1080" decoding="async" loading="eager" fetchpriority="high">/);
+  assert.match(html, /--dk-btn: #005032; --dk-btn-ink: #ffffff;/);
+  assert.match(html, /<p class="sg-dk-label">Orlando law office<\/p>/); assert.match(html, /<p class="sg-dk-text">Clear answers on family and business law\.<\/p>/);
+  assert.match(html, /<a class="btn sg-dk-btn" href="#contact">Book a call<\/a>/); assert.match(html, /<a class="sg-dk-btn2" href="#services">Our services<\/a>/);
+  assert.match(html, /<video src="\/uploads\/clip\.webm#t=0\.1" muted loop playsinline autoplay preload="metadata" aria-label="North Law"><\/video>/);
+  assert.match(html, /class="sg-dk-pause"/);
+  await c.post(editPath, { ...f, block_image: ['', ''], theme_mix: JSON.stringify([{ k: 'blk', v: 'bskyhr02' }, { k: 'blk', v: 'bskyhr01' }]) });
+  html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.doesNotMatch(html, /<body class="[^"]*\bsg-mh-top\b/, 'not first with a menu: the site menu bar stays');
+  assert.match(html, /<h2 class="sg-dk-h">Legal help/, 'lower down it is an h2');
+  assert.match(html, /<img src="\/blocks\/skyhero\/dusk\.webp" srcset="\/blocks\/skyhero\/dusk-768\.webp 768w, [^"]+" sizes="100vw" alt="" width="1920" height="1080" decoding="async" loading="lazy">/, 'no photo: the dusk skyline');
+  const editor = await (await c.get(editPath)).text();
+  assert.match(editor, /data-newblock="skyhero"/); assert.match(editor, /<template id="tpl-block-skyhero">/);
+  assert.match(editor, /class="dk-alt"[^>]*value="Downtown Orlando at dusk"/);
+  assert.match(editor, /<option value="heavy" selected>/); assert.match(editor, /<option value="bottom" selected>/);
+  assert.match(editor, /<input type="checkbox" class="dk-own-btn" checked>/);
+  assert.match(editor, /textarea\.dk-body/, 'the editor writes the block back');
+  const sg = await c.get('/blocks/skyhero/dusk.webp'); assert.equal(sg.status, 200);
 });
 
 test('gradient pricing cards: cards in picked gradients with a frosted price panel, lists and buttons; placeholders when empty; editor fields', async () => {

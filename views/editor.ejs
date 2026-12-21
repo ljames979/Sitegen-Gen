@@ -1283,6 +1283,21 @@
           pcb.value = pcl.join('\n');
           return;
         }
+        var dkb = row.querySelector('textarea.dk-body');   // Centered words over a full photo: words, second button, veil, button and accent colors, photo spot, description
+        if (dkb) {
+          var dk1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var dkl = [];
+          if (dk1(row.querySelector('.dk-label'))) dkl.push('label: ' + dk1(row.querySelector('.dk-label')));
+          String(row.querySelector('.dk-text').value || '').split('\n').forEach(function (t) { t = dk1({ value: t }); if (t) dkl.push('text: ' + t); });
+          if (dk1(row.querySelector('.dk-b2t')) && dk1(row.querySelector('.dk-b2u'))) dkl.push('button2: ' + dk1(row.querySelector('.dk-b2t')) + ' | ' + dk1(row.querySelector('.dk-b2u')));
+          if (row.querySelector('.dk-shade').value !== 'medium') dkl.push('shade: ' + row.querySelector('.dk-shade').value);
+          if (row.querySelector('.dk-own-btn').checked) dkl.push('btn: ' + row.querySelector('.dk-btn').value);
+          if (row.querySelector('.dk-own-accent').checked) dkl.push('accent: ' + row.querySelector('.dk-accent').value);
+          if (row.querySelector('.dk-focus').value !== 'center') dkl.push('focus: ' + row.querySelector('.dk-focus').value);
+          if (dk1(row.querySelector('.dk-alt'))) dkl.push('alt: ' + dk1(row.querySelector('.dk-alt')));
+          dkb.value = dkl.join('\n');
+          return;
+        }
         var csb = row.querySelector('textarea.cs-body');   // Rotating card stack: words, second button, points, pace, color, then one line per card
         if (csb) {
           var cs1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
