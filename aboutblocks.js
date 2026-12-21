@@ -145,6 +145,30 @@ const SPECS = {
       { k: 'note', kind: 'line', max: 140, ph: 'Small line under the words (optional)' },
       { k: 'color', kind: 'color', def: '#1f3b4d', label: 'Own color for the panel (unticked = deep teal blue)' }
     ]
+  },
+  // Bold color story (Leo, 2026-12-20, from a screenshot of a snack brand's about section: our own version, no code,
+  // pictures or words from it). A photo and a bold color panel side by side, both rounded, on a thin frame of the
+  // block's background: very big heading at the top of the panel, a little drawing in its corner, the story and an
+  // outlined pill button with an arrow at the bottom. The panel's words take a dark shade of the drawing's line color
+  // that is easy to read on the panel (4.5:1 or more), so a bright yellow panel never gets white words that fade.
+  aboutsplit: {
+    name: 'Bold color story',
+    desc: 'A photo beside a bold color panel: a very big heading at the top, a little drawing in the corner, your story and a button at the bottom',
+    pic: 'p 1 2 28 36; n 31 2 28 36; W 34 6 17; W 34 11 13; o 54 7 4; W 34 25 18; W 34 28.5 16; W 34 32 11',
+    photoLabel: 'Photo beside the panel (people or your work up close look best; empty = your About photo)',
+    sides: LR('Photo on the left, color panel on the right', 'Photo on the right, color panel on the left'),
+    hint: 'Type the heading above: short and punchy reads best here, e.g. Fresh bread every [morning]. The panel\'s words turn dark or light to stay easy to read on your color. On phones the panel goes under the photo.',
+    fields: [
+      { k: 'label', kind: 'line', max: 60, ph: 'Small line over the heading (optional), e.g. Our story' },
+      { k: 'text', kind: 'paras', max: 3, ph: 'How you started, what you make and why people love it.' },
+      { k: 'note', kind: 'line', max: 140, ph: 'Small line under the words (optional)' },
+      { k: 'art', kind: 'rows', max: 1, nofill: true, label: 'Own drawing', cols: [{ k: 'photo', photo: true, ph: 'Your own drawing or sticker for the corner (a PNG with a see-through background; empty = our little starburst)' }] },
+      { k: 'shapes', kind: 'toggle', label: 'Show the drawing in the corner of the panel' },
+      { k: 'color', kind: 'color', def: '#ffac07', label: 'Own color for the panel (unticked = bold sunny orange)' },
+      { k: 'fill', kind: 'color', def: '#eadc98', label: 'Own fill color for the drawing (unticked = soft butter)' },
+      { k: 'line', kind: 'color', def: '#b66838', label: 'Own line color for the drawing; the panel\'s words use a darker shade of it (unticked = toasted brown)' },
+      { k: 'bg', kind: 'color', def: '#fefae7', label: 'Own background color for the frame around the photo and panel (unticked = the page color)' }
+    ]
   }
 };
 const ABOUT_TYPES = Object.keys(SPECS);
@@ -225,6 +249,8 @@ function view(type, site, blk, services) {
     out.links = socialBlocks.links(site, own);
     if (out.count) out.count = out.count.filter(r => r.net).map(r => { const l = out.links.find(x => x.k === r.net); return { ...r, name: socialBlocks.NET[r.net].name, icon: socialBlocks.ICON(r.net), url: l ? l.url : '' }; });
   }
+  // Bold color story: the panel's words are the drawing's line color made dark (or light) enough to read on the panel
+  if (type === 'aboutsplit') { const words = contrast.ensureContrast(out.line, out.color, 4.5); vars.push(`--ab-words: ${words}`, `--ab-words-soft: ${contrast.ensureContrast(out.line, out.color, 3)}`); out.drawing = (out.art[0] || {}).photo || ''; }
   out.style = vars.join('; ') + (vars.length ? ';' : '');
   out.button = b.buttonText && b.buttonUrl ? { text: b.buttonText, url: b.buttonUrl } : null;
   return out;
