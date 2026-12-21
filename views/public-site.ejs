@@ -256,6 +256,7 @@
    if (isSerif && !hFont) fontFamilies.push('Playfair+Display:wght@500;600;700');
    if (isWarm && !hFont) fontFamilies.push('Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700');
    if (blendTop || ((site.sections.blocks || {}).items || []).some(b => b.type === 'photoBanner' && /\[[^\]]+\]/.test(b.heading || ''))) fontFamilies.push('Instrument+Serif:ital@0;1');   // the italic words in the blended photo hero and photo banners
+   if (teamRow.wantsSerif(site) && !fontFamilies.some(f => f.startsWith('Fraunces:'))) fontFamilies.push('Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600');   // the serif heading and names of the scrolling team cards
    if (extraTheme && !hFont && extraTheme.heading.param && !fontFamilies.includes(extraTheme.heading.param)) fontFamilies.push(extraTheme.heading.param);
    if (extraTheme && extraTheme.body && !bFont && extraTheme.body.param && !fontFamilies.includes(extraTheme.body.param)) fontFamilies.push(extraTheme.body.param);
    if (mixHome) mixHome.fonts.forEach(f => { if (f && !fontFamilies.includes(f)) fontFamilies.push(f); });
