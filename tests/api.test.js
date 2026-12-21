@@ -6041,7 +6041,7 @@ test('Content blocks in Page sections and on the Blocks screen: fixed ids, own e
   // the add-a-block picker: every design as a card, in its group
   assert.match(editor, /<div class="blkpick-group" data-group="words"[\s\S]*?data-newblock="steps"/);
   // every design is one card, except the Decorative card: one card per card style (6), and its Invitation Reveal card
-  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 99);
+  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 100);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="(royal|minimal|deco|stamp|ribbon|glass)" data-find/g) || []).length, 6);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="royal" data-dcreveal="envelope"/g) || []).length, 1);
   const order = `hero,blk:${ids[1]},about,services,testimonials,whyChoose,gallery,faq,blog,extraPages,hours,contact,blk:${ids[0]}`;
@@ -7194,7 +7194,7 @@ test('photo on two color blocks and about us blocks: render with their colors an
   assert.match(html, /<div class="sg-ab-pic sg-ab-round sg-ab-round-1"><img src="\/uploads\/r1\.jpg"/);
   const editor = await (await c.get(editPath)).text();
   assert.match(editor, /data-pickgroup="about"/);
-  ['offsetphoto', 'aboutstory', 'aboutme', 'aboutbig', 'aboutfacts', 'aboutcollage', 'aboutnote', 'aboutpanel'].forEach(t => {
+  ['offsetphoto', 'aboutstory', 'aboutme', 'aboutbig', 'aboutfacts', 'aboutcollage', 'aboutnote', 'aboutpanel', 'aboutsplit'].forEach(t => {
     assert.match(editor, new RegExp('data-newblock="' + t + '"')); assert.match(editor, new RegExp('<template id="tpl-block-' + t + '">'));
   });
   assert.match(editor, /<input type="checkbox" class="op-own-button" checked>/);
