@@ -800,6 +800,28 @@
   });
 })();
 
+// Product on a landscape (landscapehero.js): a landscape video or a screen recording plays as a silent loop; the pause
+// button stops both; still for visitors who turn motion off or a no-motion site; rests while off screen or in a hidden tab.
+(function () {
+  var secs = document.querySelectorAll('[data-sg-ls]');
+  if (!secs.length) return;
+  var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (document.body && document.body.getAttribute('data-motion') === 'none');
+  Array.prototype.forEach.call(secs, function (sec) {
+    var vids = Array.prototype.slice.call(sec.querySelectorAll('video'));
+    var b = sec.querySelector('.sg-ls-pause');
+    var held = still, seen = true;
+    var sync = function () {
+      vids.forEach(function (v) { v.muted = true; if (!held && seen && !document.hidden) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); });
+      if (b) { b.setAttribute('aria-pressed', held ? 'true' : 'false'); b.setAttribute('aria-label', held ? 'Play the video' : 'Pause the video'); }
+    };
+    if (still) vids.forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
+    if (b) b.addEventListener('click', function () { held = !held; sync(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; sync(); }).observe(sec);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+  });
+})();
+
 // Photo, words and a big letter (thirdsblock.js): a spot with more than one photo shows them in turn; still for
 // visitors who turn motion off, resting while off screen
 (function () {

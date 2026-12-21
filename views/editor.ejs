@@ -1283,6 +1283,21 @@
           pcb.value = pcl.join('\n');
           return;
         }
+        var lsb = row.querySelector('textarea.ls-body');   // Product on a landscape: words, second button, the two pictures, device, alt, color
+        if (lsb) {
+          var ls1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var lsl = [];
+          if (ls1(row.querySelector('.ls-label'))) lsl.push('label: ' + ls1(row.querySelector('.ls-label')));
+          String(row.querySelector('.ls-text').value || '').split('\n').forEach(function (t) { t = ls1({ value: t }); if (t) lsl.push('text: ' + t); });
+          if (ls1(row.querySelector('.ls-b2t')) && ls1(row.querySelector('.ls-b2u'))) lsl.push('button2: ' + ls1(row.querySelector('.ls-b2t')) + ' | ' + ls1(row.querySelector('.ls-b2u')));
+          if (ls1(row.querySelector('.ls-photo'))) lsl.push('photo: ' + ls1(row.querySelector('.ls-photo')));
+          if (ls1(row.querySelector('.ls-screen'))) lsl.push('screen: ' + ls1(row.querySelector('.ls-screen')));
+          if (row.querySelector('.ls-device').value !== 'laptop') lsl.push('device: ' + row.querySelector('.ls-device').value);
+          if (ls1(row.querySelector('.ls-alt'))) lsl.push('alt: ' + ls1(row.querySelector('.ls-alt')));
+          if (row.querySelector('.ls-own-bg').checked) lsl.push('bg: ' + row.querySelector('.ls-bg').value);
+          lsb.value = lsl.join('\n');
+          return;
+        }
         var csb = row.querySelector('textarea.cs-body');   // Rotating card stack: words, second button, points, pace, color, then one line per card
         if (csb) {
           var cs1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
