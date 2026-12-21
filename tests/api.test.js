@@ -6041,7 +6041,7 @@ test('Content blocks in Page sections and on the Blocks screen: fixed ids, own e
   // the add-a-block picker: every design as a card, in its group
   assert.match(editor, /<div class="blkpick-group" data-group="words"[\s\S]*?data-newblock="steps"/);
   // every design is one card, except the Decorative card: one card per card style (6), and its Invitation Reveal card
-  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 99);
+  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 100);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="(royal|minimal|deco|stamp|ribbon|glass)" data-find/g) || []).length, 6);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="royal" data-dcreveal="envelope"/g) || []).length, 1);
   const order = `hero,blk:${ids[1]},about,services,testimonials,whyChoose,gallery,faq,blog,extraPages,hours,contact,blk:${ids[0]}`;
@@ -7202,6 +7202,30 @@ test('photo on two color blocks and about us blocks: render with their colors an
   assert.match(editor, /<input type="checkbox" class="ab-tog" data-ab="shapes" data-abf="toggle">/);
   assert.match(editor, /<input type="url" class="ab-c" value="\/uploads\/cut-face\.webp"/);
   assert.match(editor, /textarea\.ab-body/); assert.match(editor, /textarea\.op-body/);
+});
+
+test('our vision block: heading, two columns of words, portrait with name and role, big photo; side flips', async () => {
+  const c = makeClient();
+  const { siteId, editPath } = await basicSite(c, 'aboutvision@example.com', 'Stone & Oak', {});
+  await c.post(editPath, { name: 'Stone & Oak', hero_headline: 'Hi',
+    block_type: ['aboutvision', 'aboutvision'], block_heading: ['Our vision', 'Why we build'],
+    block_body: ['text: We build calm rooms.\ntext: Every job starts with listening.\nmore: Next we grow slowly.\nportrait: /uploads/face.jpg\nname: Ana Ruiz\nrole: Founder\ncolor: #a79989', 'text: Only one column'],
+    block_image: ['/uploads/office.jpg', ''], block_side: ['left', 'right'], block_buttonText: ['Meet the team', ''], block_buttonUrl: ['#team', ''],
+    block_edge: ['none', 'none'], block_bg: ['none', 'none'], block_place: ['bottom', 'bottom'], block_page: ['home', 'home'] });
+  const html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.match(html, /class="blk blk-about blk-aboutvision blk-bg-none" style="--ab-color: #a79989;[^"]*--ab-ink: #050607;/);
+  assert.match(html, /<div class="blk-inner sg-ab sg-ab-aboutvision sg-ab-side-left">/);
+  assert.match(html, /<h2 class="sg-ab-h">Our vision<\/h2>/);
+  assert.match(html, /<div class="sg-av-words" data-reveal>\s*<div class="sg-av-col"><p class="sg-ab-p">We build calm rooms.<\/p><p class="sg-ab-p">Every job starts with listening.<\/p><\/div>\s*<div class="sg-av-col"><p class="sg-ab-p">Next we grow slowly.<\/p><\/div>/);
+  assert.match(html, /<a class="sg-ab-btn" href="#team">Meet the team<\/a>/);
+  assert.match(html, /<div class="sg-ab-pic sg-av-face"><img src="\/uploads\/face\.jpg"/);
+  assert.match(html, /<figcaption><strong>Ana Ruiz<\/strong><span>Founder<\/span><\/figcaption>/);
+  assert.match(html, /<div class="sg-ab-pic sg-av-wide"><img src="\/uploads\/office\.jpg"/);
+  assert.match(html, /sg-ab-aboutvision sg-ab-side-right/); assert.match(html, /<div class="sg-av-words sg-av-one" data-reveal>/);
+  assert.equal((html.match(/class="sg-av-who"/g) || []).length, 1, 'no portrait, name or role = no portrait box');
+  const editor = await (await c.get(editPath)).text();
+  assert.match(editor, /data-newblock="aboutvision"/); assert.match(editor, /<template id="tpl-block-aboutvision">/);
+  assert.match(editor, /data-ab="more"/);
 });
 
 test('social media blocks: links from the block and the Contact section, follower counts, feed photos, strip; editor fields', async () => {
