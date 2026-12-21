@@ -4,7 +4,7 @@ const ab = require('../aboutblocks');
 const op = require('../offsetphoto');
 
 test('about us blocks: every spec has a name, a picture, sides and known field kinds', () => {
-  assert.equal(ab.ABOUT_TYPES.length, 7); assert.equal(ab.TYPES.length, 42);
+  assert.equal(ab.ABOUT_TYPES.length, 8); assert.equal(ab.TYPES.length, 43);
   ab.TYPES.forEach(t => {
     const s = ab.SPECS[t];
     assert.ok(s.name && s.desc && s.pic && s.hint && s.group, t);
@@ -73,4 +73,17 @@ test('list blocks that grow: up to 12 rows, links only https or on the site, num
   assert.equal(ab.cleanSide('numcards', 'x'), 'right'); assert.equal(ab.cleanSide('tipcards', 'left'), 'center');
   const v = ab.view('numcards', { sections: { about: { imageUrl: '/uploads/a.jpg' } } }, { body: 'item: A | b\ndark: #000000' }, []);
   assert.match(v.style, /--ab-dark: #000000; --ab-dark-on: #ffffff;/); assert.equal(v.main.photo, '/uploads/a.jpg');
+});
+
+test('bold color story: readable dark words on a bright panel, own drawing or the starburst, sides', () => {
+  const contrast = require('../contrast');
+  const v = ab.view('aboutsplit', { sections: { about: { imageUrl: '/uploads/a.jpg' } } }, { body: 'text: We bake at dawn.' }, []);
+  const words = /--ab-words: (#[0-9a-f]{6})/.exec(v.style)[1];
+  assert.ok(contrast.ratio(words, '#ffac07') >= 4.5, 'the default panel words pass AA');
+  assert.equal(v.drawing, ''); assert.equal(v.shapes, true); assert.equal(v.side, 'left'); assert.equal(v.main.photo, '/uploads/a.jpg');
+  const own = ab.view('aboutsplit', {}, { body: 'art: /uploads/cut-bag.png\ncolor: #1e3a8a\nline: #fde68a\nshapes: off', side: 'right' }, []);
+  assert.equal(own.drawing, '/uploads/cut-bag.png'); assert.equal(own.shapes, false); assert.equal(own.side, 'right');
+  assert.ok(contrast.ratio(/--ab-words: (#[0-9a-f]{6})/.exec(own.style)[1], '#1e3a8a') >= 4.5, 'light words on a dark panel');
+  assert.equal(ab.view('aboutsplit', {}, { body: 'art: javascript:alert(1)' }, []).drawing, '');
+  assert.equal(ab.cleanBody('aboutsplit', 'art: /uploads/d.png\nshapes: off\nnope: x'), 'art: /uploads/d.png\nshapes: off');
 });

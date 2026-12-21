@@ -6041,7 +6041,7 @@ test('Content blocks in Page sections and on the Blocks screen: fixed ids, own e
   // the add-a-block picker: every design as a card, in its group
   assert.match(editor, /<div class="blkpick-group" data-group="words"[\s\S]*?data-newblock="steps"/);
   // every design is one card, except the Decorative card: one card per card style (6), and its Invitation Reveal card
-  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 100);
+  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 102);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="(royal|minimal|deco|stamp|ribbon|glass)" data-find/g) || []).length, 6);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="royal" data-dcreveal="envelope"/g) || []).length, 1);
   const order = `hero,blk:${ids[1]},about,services,testimonials,whyChoose,gallery,faq,blog,extraPages,hours,contact,blk:${ids[0]}`;
@@ -7179,6 +7179,38 @@ test('gradient pricing cards: cards in picked gradients with a frosted price pan
   assert.match(editor, /data-pcadd/); assert.match(editor, /textarea\.pc-body/, 'the editor writes the block back');
 });
 
+test('bento grid block: dark panel, label, h2, logo / photo / stat tiles, h3 titles, tile links; editor fields', async () => {
+  const c = makeClient();
+  const { siteId, editPath } = await basicSite(c, 'bentovp@example.com', 'Paws Spa', {});
+  const body = ['label: Customers', 'text: Real results from real clients.',
+    'tile: logo |  |  |  | Happy Tails |  | 3 shops in Orlando |  | ',
+    'tile: photo |  | /uploads/a.jpg |  |  |  |  | Groomer drying a poodle | ',
+    'tile: stat |  |  | Repeat visits up by | 40% | More dogs come back each month | Since we added reminders |  | #reviews',
+    'tile: stat | mint |  | Booked in | 2 min | Online booking |  |  | '].join('\n');
+  await c.post(editPath, { name: 'Paws Spa', hero_headline: 'Hi', block_id: ['bbento01', 'bbento02'], block_type: ['bentovp', 'bentovp'], block_heading: ['Fast, careful and [fair]', 'Stand-ins'], block_body: [body, ''],
+    block_image: ['', ''], block_side: ['auto', 'auto'], block_buttonText: ['See reviews', ''], block_buttonUrl: ['#reviews', ''], block_edge: ['none', 'none'], block_bg: ['none', 'none'], block_place: ['bottom', 'bottom'], block_page: ['home', 'home'] });
+  const html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.match(html, /class="blk blk-bentovp blk-bg-none/);
+  assert.match(html, /<div class="blk-inner sg-bt sg-bt-panel-dark">/);
+  assert.match(html, /<p class="sg-bt-label"><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>Customers<\/p>/);
+  assert.match(html, /<h2 class="sg-bt-h">Fast, careful and <em class="sg-hl">fair<\/em><\/h2>/);
+  assert.match(html, /<ul class="sg-bt-grid" role="list">/);
+  assert.match(html, /<span class="sg-bt-name">Happy Tails<\/span><\/span>\s*<span class="sg-bt-cap">3 shops in Orlando<\/span>/);
+  assert.match(html, /<img src="\/uploads\/a\.jpg" alt="Groomer drying a poodle" loading="lazy"/);
+  assert.match(html, /<p class="sg-bt-big">40%<\/p>/); assert.match(html, /<h3 class="sg-bt-title">More dogs come back each month<\/h3>/);
+  assert.match(html, /sg-bt-stat sg-bt-has-link" style="--bt-bg: #141414;/, 'the first automatic stat is near-black');
+  assert.match(html, /<a class="sg-bt-link" href="#reviews"><span class="sg-bt-sr">More dogs come back each month<\/span><\/a>/);
+  assert.match(html, /data-color="mint"/);
+  assert.match(html, /<a class="btn sg-bt-btn" href="#reviews">See reviews<\/a>/);
+  assert.match(html, /<h2 class="sg-bt-h">Stand-ins<\/h2>[\s\S]*?<p class="sg-bt-big">\[Number\]<\/p>/, 'an empty block shows stand-ins, never made-up numbers');
+  const editor = await (await c.get(editPath)).text();
+  assert.match(editor, /data-newblock="bentovp"/); assert.match(editor, /<template id="tpl-block-bentovp">/);
+  assert.match(editor, /<fieldset class="bt-tile" data-kind="logo"/);
+  assert.match(editor, /class="bt-big bt-no-photo"[^>]*value="40%"/);
+  assert.match(editor, /<option value="mint" selected>Color: mint green<\/option>/);
+  assert.match(editor, /data-btadd/); assert.match(editor, /textarea\.bt-body/, 'the editor writes the block back');
+});
+
 test('photo and words pairs block: label, pairs with photos and words, last tile colored, button; editor fields', async () => {
   const c = makeClient();
   const { siteId, editPath } = await basicSite(c, 'photopairs@example.com', 'Code Camp', {});
@@ -7221,7 +7253,7 @@ test('photo on two color blocks and about us blocks: render with their colors an
   assert.match(html, /<div class="sg-ab-pic sg-ab-round sg-ab-round-1"><img src="\/uploads\/r1\.jpg"/);
   const editor = await (await c.get(editPath)).text();
   assert.match(editor, /data-pickgroup="about"/);
-  ['offsetphoto', 'aboutstory', 'aboutme', 'aboutbig', 'aboutfacts', 'aboutcollage', 'aboutnote', 'aboutpanel'].forEach(t => {
+  ['offsetphoto', 'aboutstory', 'aboutme', 'aboutbig', 'aboutfacts', 'aboutcollage', 'aboutnote', 'aboutpanel', 'aboutsplit'].forEach(t => {
     assert.match(editor, new RegExp('data-newblock="' + t + '"')); assert.match(editor, new RegExp('<template id="tpl-block-' + t + '">'));
   });
   assert.match(editor, /<input type="checkbox" class="op-own-button" checked>/);
