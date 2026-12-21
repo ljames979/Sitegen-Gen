@@ -22,7 +22,7 @@
     <div class="block-bar">
       <input type="hidden" name="block_type" value="<%= b.type %>">
       <input type="hidden" name="block_id" value="<%= b.id || '' %>">
-      <strong class="block-kind"><%= ({ steps: 'Numbered steps', features: 'Feature cards', cta: 'Closing call-to-action band', chips: 'Area / location chips', strip: 'Side-scrolling photo strip', split: 'Heading + text (split)', pricing: 'Pricing / packages', team: 'Team / staff', stats: 'Numbers (count up)', video: 'Video', tabs: 'Tabs', accordion: 'Open-and-close list (accordion)', wall: 'Brand wall (moving cards)', cascade: 'Card cascade (cards deal into a stack)', photoBanner: 'Photo banner (rounded photo, words on a fade)', beforeAfter: 'Before / after sliders', collage: 'Word carousel collage', trail: 'Photo trail', wave: 'Photo wave', bigwords: 'Big words with a photo', story: 'Scroll story', path: 'Path travel', zoomword: 'Zoom through the word', morph: 'Shape morph', nodes: 'Connected photo cards', shapes: 'Rolling words with photo shapes', stack: 'Stacked cards (turn as you scroll)', herocard: 'Hero card (big title, picture or reel, bar along the bottom)', aboutphone: 'About with phone (photo in soft shapes, words and phone)', thirds: 'Photo, words and a big letter (three columns)', mosaic: 'Photo mosaic hero (big title, six stepped photos)', crossband: 'Card over a color band (photo, checklist, colored card)', advice: 'Photo with round-photo points', photoblend: 'Photo that blends in', patterns: 'Gradient pattern (checks, retro, facets, confetti, arrows, boards, panes)', overlapcard: 'Photo over a text card (patterned shape, white card, dark button)', phototabs: 'Photo picks the words (up to 4 photos, each with its own card and color)', reviewcard: 'Reviews on a card (big photo, up to 3 reviews, your colors)', twinphotos: 'Two photos and links (big colored heading, two square photos, links on a tall panel)', ringcard: 'Words and photo with rings (white words panel, big photo, striped circle and ring)', shapeform: 'Contact form with shapes (your form on a card over a photo, colored shapes)', framedphoto: 'Photo in frames with a card (wide photo, color blocks, white card)', roundphoto: 'Round photo with a color card (round photo, rings and dots, color card)', gradprice: 'Gradient pricing cards (as many cards as you need, each in a gradient you pick)', cardstack: 'Rotating card stack (menu, big words, photo or video cards that turn)', videorows: 'Video windows that take turns (video or photo in a window, pill and words beside it)', photopairs: 'Photo and words pairs (label, heading, photos each beside a words tile)', offsetphoto: 'Photo on two color blocks (label, big heading, words, button; every color your own)' })[b.type] || (aboutBlocks.SPECS[b.type] ? aboutBlocks.GROUP_NAMES[aboutBlocks.SPECS[b.type].group] + ': ' + aboutBlocks.SPECS[b.type].name : 'Photo + text') %></strong>
+      <strong class="block-kind"><%= ({ steps: 'Numbered steps', features: 'Feature cards', cta: 'Closing call-to-action band', chips: 'Area / location chips', strip: 'Side-scrolling photo strip', split: 'Heading + text (split)', pricing: 'Pricing / packages', team: 'Team / staff', stats: 'Numbers (count up)', video: 'Video', tabs: 'Tabs', accordion: 'Open-and-close list (accordion)', wall: 'Brand wall (moving cards)', cascade: 'Card cascade (cards deal into a stack)', photoBanner: 'Photo banner (rounded photo, words on a fade)', beforeAfter: 'Before / after sliders', collage: 'Word carousel collage', trail: 'Photo trail', wave: 'Photo wave', bigwords: 'Big words with a photo', story: 'Scroll story', path: 'Path travel', zoomword: 'Zoom through the word', morph: 'Shape morph', nodes: 'Connected photo cards', shapes: 'Rolling words with photo shapes', stack: 'Stacked cards (turn as you scroll)', herocard: 'Hero card (big title, picture or reel, bar along the bottom)', aboutphone: 'About with phone (photo in soft shapes, words and phone)', thirds: 'Photo, words and a big letter (three columns)', mosaic: 'Photo mosaic hero (big title, six stepped photos)', crossband: 'Card over a color band (photo, checklist, colored card)', advice: 'Photo with round-photo points', photoblend: 'Photo that blends in', patterns: 'Gradient pattern (checks, retro, facets, confetti, arrows, boards, panes)', overlapcard: 'Photo over a text card (patterned shape, white card, dark button)', phototabs: 'Photo picks the words (up to 4 photos, each with its own card and color)', reviewcard: 'Reviews on a card (big photo, up to 3 reviews, your colors)', twinphotos: 'Two photos and links (big colored heading, two square photos, links on a tall panel)', ringcard: 'Words and photo with rings (white words panel, big photo, striped circle and ring)', shapeform: 'Contact form with shapes (your form on a card over a photo, colored shapes)', framedphoto: 'Photo in frames with a card (wide photo, color blocks, white card)', roundphoto: 'Round photo with a color card (round photo, rings and dots, color card)', gradprice: 'Gradient pricing cards (as many cards as you need, each in a gradient you pick)', bookcall: 'Book a call (heading, reasons and logos beside your own booking form)', cardstack: 'Rotating card stack (menu, big words, photo or video cards that turn)', videorows: 'Video windows that take turns (video or photo in a window, pill and words beside it)', photopairs: 'Photo and words pairs (label, heading, photos each beside a words tile)', offsetphoto: 'Photo on two color blocks (label, big heading, words, button; every color your own)' })[b.type] || (aboutBlocks.SPECS[b.type] ? aboutBlocks.GROUP_NAMES[aboutBlocks.SPECS[b.type].group] + ': ' + aboutBlocks.SPECS[b.type].name : 'Photo + text') %></strong>
       <span class="block-actions">
         <button type="button" class="btn-secondary" data-block="up" title="Move up">&uarr;</button>
         <button type="button" class="btn-secondary" data-block="down" title="Move down">&darr;</button>
@@ -507,6 +507,80 @@
       </div>
       <label>Short points along the bottom (one per line, up to 4; optional)</label>
       <textarea class="cs-points" rows="3" maxlength="300" placeholder="e.g. Same-day service&#10;Licensed and insured"><%= csOwn.points.join('\n') %></textarea>
+    <% } else if (b.type === 'bookcall') { %>
+      <% const bcOwn = bookCall.parse(b.body), bcGroups = bcOwn.hasForm ? bcOwn.groups : bookCall.DEFAULT_FORM;
+         const bcRows = []; bcGroups.forEach(g => { if (g.group) bcRows.push({ type: 'group', label: g.group }); g.fields.forEach(f => bcRows.push(f)); }); %>
+      <textarea name="block_body" class="bc-body" hidden><%= b.body || '' %></textarea>
+      <p class="hint">The heading above is the big line on the left, e.g. "Book a call with [our team]" (words in [square brackets] are slanted). Leave a box empty and it doesn't show. Messages from the form go to Leads, like your Contact page; "Take messages" must be on in the Contact section.</p>
+      <label>Small line over the heading (optional)</label>
+      <input type="text" class="bc-label" maxlength="60" value="<%= bcOwn.label %>" placeholder="e.g. Free 20-minute call">
+      <label>Words under the heading (each line is a paragraph, up to 2; optional)</label>
+      <textarea class="bc-text" rows="2" maxlength="800" placeholder="e.g. Tell us a little about you and we will call at a time that suits you."><%= bcOwn.text.join('\n') %></textarea>
+      <label>Reasons to book (up to 4; each has a small icon, a bold line and a sentence)</label>
+      <div class="bc-points">
+        <% for (let n = 0; n < bookCall.MAX_POINTS; n++) { const pt = bcOwn.points[n] || { icon: ['people', 'chart', 'star', 'check'][n], title: '', words: '' }; %>
+        <div class="upload-row bc-point" style="flex-wrap: wrap;">
+          <select class="bc-icon" aria-label="Icon for reason <%= n + 1 %>" style="flex: 0 0 auto; width: auto;"><% bookCall.ICON_NAMES.forEach(o => { %><option value="<%= o[0] %>" <%= pt.icon === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %></select>
+          <input type="text" class="bc-ptitle" maxlength="80" value="<%= pt.title %>" placeholder="Bold line, e.g. Talk to a real expert" aria-label="Reason <%= n + 1 %>: bold line">
+          <input type="text" class="bc-pwords" maxlength="240" value="<%= pt.words %>" placeholder="A sentence, e.g. You speak with the person who will do the work." aria-label="Reason <%= n + 1 %>: sentence" style="flex: 1 1 100%;">
+        </div>
+        <% } %>
+      </div>
+      <label>Line over the logos (optional)</label>
+      <input type="text" class="bc-trust" maxlength="60" value="<%= bcOwn.trust %>" placeholder="e.g. Trusted by">
+      <label>Logos of clients or partners (up to <%= bookCall.MAX_LOGOS %>; only logos you have permission to show; four or more drift sideways)</label>
+      <div class="bc-logos">
+        <% (bcOwn.logos.length ? bcOwn.logos : [{ url: '', name: '' }]).forEach(l => { %>
+        <div class="upload-row bc-logo" style="flex-wrap: wrap;">
+          <input type="url" class="bc-lurl" value="<%= l.url %>" placeholder="Logo picture: https://... or upload">
+          <input type="file" accept="image/*" class="file-input" hidden>
+          <button type="button" class="btn-secondary upload-btn">Upload</button>
+          <button type="button" class="btn-secondary pick-btn">Choose photo</button>
+          <input type="text" class="bc-lname" maxlength="60" value="<%= l.name %>" placeholder="Company name (read out to screen readers)">
+          <button type="button" class="btn-secondary bc-remove" title="Remove this logo">✕</button>
+        </div>
+        <% }) %>
+      </div>
+      <button type="button" class="btn-secondary" data-bcadd="logo" data-max="<%= bookCall.MAX_LOGOS %>">+ Add logo</button>
+      <label>The form (fields in order; a "Small title" starts a new group, like "Tell us about yourself")</label>
+      <div class="bc-fields">
+        <% bcRows.forEach(f => { %>
+        <div class="upload-row bc-fld" style="flex-wrap: wrap; align-items: center; border-left: 3px solid <%= f.type === 'group' ? '#7c3aed' : '#d6d9de' %>; padding-left: .5rem; margin-bottom: .5rem;">
+          <select class="bc-ftype" aria-label="Kind of field" style="flex: 0 0 auto; width: auto;">
+            <option value="group" <%= f.type === 'group' ? 'selected' : '' %>>Small title (starts a group)</option>
+            <% bookCall.TYPES.forEach(o => { %><option value="<%= o[0] %>" <%= f.type === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+          </select>
+          <input type="text" class="bc-flabel" maxlength="80" value="<%= f.label %>" placeholder="Words, e.g. Your business email" aria-label="Field label">
+          <input type="text" class="bc-fopts" maxlength="600" value="<%= (f.options || []).join(', ') %>" placeholder="Choices for a dropdown, with commas: Just me, 2 to 10, More" aria-label="Dropdown choices" style="flex: 1 1 100%;">
+          <label style="font-weight: 400; margin: 0;"><input type="checkbox" class="bc-freq"<%= f.req ? ' checked' : '' %>> Required</label>
+          <select class="bc-fwidth" aria-label="Width" style="flex: 0 0 auto; width: auto;"><option value="half" <%= f.width !== 'full' ? 'selected' : '' %>>Half width</option><option value="full" <%= f.width === 'full' ? 'selected' : '' %>>Full width</option></select>
+          <button type="button" class="btn-secondary bc-up" title="Move up">&uarr;</button>
+          <button type="button" class="btn-secondary bc-down" title="Move down">&darr;</button>
+          <button type="button" class="btn-secondary bc-remove" title="Remove">✕</button>
+        </div>
+        <% }) %>
+      </div>
+      <button type="button" class="btn-secondary" data-bcadd="field" data-max="<%= bookCall.MAX_FIELDS + 8 %>">+ Add field</button>
+      <button type="button" class="btn-secondary" data-bcadd="group" data-max="<%= bookCall.MAX_FIELDS + 8 %>">+ Add small title</button>
+      <p class="hint">Name, email, phone, your services and message land in the usual Leads columns; every other answer is listed with the lead. A form needs a name, an email or a phone box to be sent. "Your services" lists the services on your site. Up to <%= bookCall.MAX_FIELDS %> fields.</p>
+      <label>Tick box above the button (optional)</label>
+      <input type="text" class="bc-check" maxlength="200" value="<%= bcOwn.check %>" placeholder="e.g. Send me tips by email now and then">
+      <div class="upload-row">
+        <input type="text" class="bc-button" maxlength="40" value="<%= bcOwn.button %>" placeholder="Button words (empty = Book a call)" aria-label="Button words">
+      </div>
+      <label>Small print under the button (optional)</label>
+      <input type="text" class="bc-note" maxlength="240" value="<%= bcOwn.note %>" placeholder="e.g. By sending this form you agree to our">
+      <div class="upload-row">
+        <input type="text" class="bc-nlt" maxlength="60" value="<%= bcOwn.noteLinkText %>" placeholder="Link words, e.g. privacy policy" aria-label="Small print link words">
+        <input type="text" class="bc-nlu" maxlength="500" value="<%= bcOwn.noteLink %>" placeholder="Link, e.g. /privacy" aria-label="Small print link">
+      </div>
+      <% [['color', 'Own button color (unticked = black)', '#000000'], ['accent', 'Own color for focus rings and the small-print link (unticked = your brand color)', '#6b4ce6'], ['bg', 'Own background color (unticked = a very pale lilac, #fcfaff)', '#fcfaff']].forEach(o => { %>
+      <div class="upload-row" style="align-items: center;">
+        <label style="font-weight: 400; margin: 0;"><input type="checkbox" class="bc-own-<%= o[0] %>"<%= bcOwn[o[0]] ? ' checked' : '' %>> <%= o[1] %>:</label>
+        <input type="color" class="bc-<%= o[0] %>" oninput="this.parentNode.querySelector('.bc-own-<%= o[0] %>').checked = true" value="<%= bcOwn[o[0]] || o[2] %>" style="width: 64px; height: 36px; padding: 2px;">
+      </div>
+      <% }) %>
+      <label style="font-weight: 400;"><input type="checkbox" class="bc-rings"<%= bcOwn.rings ? ' checked' : '' %>> Show the faint rings on the right of the background</label>
     <% } else if (b.type === 'gradprice') { %>
       <% const pcOwn = gradPrice.parse(b.body); %>
       <textarea name="block_body" class="pc-body" hidden><%= b.body || '' %></textarea>
@@ -1044,6 +1118,8 @@
       <label style="font-weight: 400;"><input type="checkbox" class="cs-own-bg"<%= csOwn2.bg ? ' checked' : '' %>> My own background color (unticked = deep night blue with a glow in your brand color)</label>
       <input type="color" class="cs-bg" value="<%= csOwn2.bg || '#0c0a1d' %>">
       <p class="hint">Each card takes a photo or a short video (.mp4 or .webm, up to 60 MB; it plays silently on a loop when its card is in front). Landscape pictures (about 16:10) fit best. Fill in "What the picture shows" so Google and screen readers know what is on each card. With no cards, your site's own photos fill them. Visitors who turn motion off see the stack standing still, and everyone gets a pause button.</p>
+    <% } else if (b.type === 'bookcall') { %>
+      <input type="hidden" name="block_image" value=""><input type="hidden" name="block_side" value="auto">
     <% } else if (b.type === 'gradprice') { %>
       <% const pcOwn2 = gradPrice.parse(b.body), _pcFlat = [['', 'Automatic (from your colors)']].concat(..._lzCardGroups.map(g => g[1])); %>
       <input type="hidden" name="block_image" value=""><input type="hidden" name="block_side" value="auto">
@@ -1277,7 +1353,7 @@
       </select>
       <% } %>
     <% } %>
-    <div class="upload-row blk-btnrow">
+    <div class="upload-row blk-btnrow"<%- b.type === 'bookcall' ? ' style="display: none;"' : '' %>>
       <input type="text" name="block_buttonText" maxlength="40" value="<%= b.buttonText || '' %>" placeholder="Button text (optional)">
       <input type="url" name="block_buttonUrl" value="<%= b.buttonUrl || '' %>" placeholder="Button link, e.g. /site/name/contact">
     </div>
@@ -1589,6 +1665,7 @@
 <template id="tpl-block-cardstack"><% renderBlock({ type: 'cardstack' }); %></template>
 <template id="tpl-block-videorows"><% renderBlock({ type: 'videorows' }); %></template>
 <template id="tpl-block-gradprice"><% renderBlock({ type: 'gradprice' }); %></template>
+<template id="tpl-block-bookcall"><% renderBlock({ type: 'bookcall' }); %></template>
 <template id="tpl-block-gallerywall"><% renderBlock({ type: 'gallerywall' }); %></template>
 <template id="tpl-block-roundphoto"><% renderBlock({ type: 'roundphoto' }); %></template>
 <template id="tpl-block-photopairs"><% renderBlock({ type: 'photopairs' }); %></template>
@@ -1644,6 +1721,7 @@
     });
     if (window.sgFilmUi) window.sgFilmUi(row);
     if (window.sgDecoFill) window.sgDecoFill(row);   // Decorative card: its boxes from the saved body
+    if (window.sgBcFill && row.querySelector('.bc-body')) window.sgBcFill(row, item.block.body);   // Book a call: its boxes from the saved body
     const wallSide = row.querySelector('.wall-side');
     if (wallSide) { const parts = wallSide.value.split(':'); Array.prototype.forEach.call(row.querySelectorAll('.wall-opts select'), function (x, n) { if (parts[n]) x.value = parts[n]; }); }
     const gpSide = row.querySelector('.gp-side');   // Gradient pattern: its pattern, look, motion and version

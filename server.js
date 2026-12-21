@@ -67,6 +67,7 @@ const galleryWall = require('./gallerywall');
 const cardStack = require('./cardstack');
 const videoRows = require('./videorows');
 const gradPrice = require('./gradprice');
+const bookCall = require('./bookcall');
 const roundPhoto = require('./roundphoto');
 const photoPairs = require('./photopairs');
 const offsetPhoto = require('./offsetphoto');
@@ -220,6 +221,7 @@ app.locals.galleryWall = galleryWall;
 app.locals.cardStack = cardStack;
 app.locals.videoRows = videoRows;
 app.locals.gradPrice = gradPrice;
+app.locals.bookCall = bookCall;
 app.locals.roundPhoto = roundPhoto;
 app.locals.photoPairs = photoPairs;
 app.locals.offsetPhoto = offsetPhoto;
@@ -818,6 +820,14 @@ function handleContactSubmission(req, res, row, basePath) {
       phone = ''; service = '';
       message = 'Please add me to the email list.';
       if (!email) return redirectTo('contact_error');
+    } else if (b.sg_bc) {
+      // a "Book a call" block's own form (bookcall.js): its fields, checked against that block
+      const blk = ((siteData.sections.blocks || {}).items || []).find(x => x && x.type === 'bookcall' && x.id === str(b.sg_bc, 8));
+      if (!blk) return redirectTo('contact_error');
+      const result = bookCall.validate(blk, b, { services: siteData.sections.services.items.map(it => it.title), hasFile: false, isValidEmail });
+      if (!result.ok) return redirectTo('contact_error');
+      ({ name, email, phone, message, service } = result.values);
+      answers = result.answers;
     } else if (customForm.mode === 'custom') {
       const result = forms.validate(customForm, b, { services: siteData.sections.services.items.map(it => it.title), hasFile: !!req.file, isValidEmail });
       if (!result.ok) return redirectTo('contact_error');
@@ -1201,7 +1211,7 @@ function parseThemeFromBody(b) {
 // editor, one entry per block; steps are one per line as "Title | text".
 // content blocks a site can have (hidden ones count too); was 20, which silently dropped new blocks (Leo, 2026-11-02)
 const MAX_BLOCKS = require('./blockcatalog').MAX_BLOCKS;
-const BLOCK_TYPES = ['photoText', 'steps', 'features', 'cta', 'chips', 'strip', 'split', 'pricing', 'team', 'stats', 'video', 'tabs', 'accordion', 'wall', 'cascade', 'photoBanner', 'beforeAfter', 'collage', 'trail', 'wave', 'bigwords', 'story', 'path', 'zoomword', 'morph', 'nodes', 'shapes', 'stack', 'herocard', 'aboutphone', 'thirds', 'mosaic', 'crossband', 'advice', 'photoblend', 'patterns', 'overlapcard', 'phototabs', 'reviewcard', 'twinphotos', 'ringcard', 'shapeform', 'framedphoto', 'gallerywall', 'cardstack', 'videorows', 'gradprice', 'roundphoto', 'photopairs', 'offsetphoto', 'aboutstory', 'aboutme', 'aboutbig', 'aboutfacts', 'aboutcollage', 'aboutnote', 'aboutpanel', 'socialshapes', 'socialphoto', 'socialcounts', 'socialonphoto', 'socialfeed', 'socialprofile', 'socialstrip', 'numcards', 'tipcards', 'decocard', 'apphero', 'spotcards', 'compare', 'quotehero', 'proofbar', 'glance', 'offers', 'jobs', 'guarantee', 'menutabs', 'pricelist', 'areamap', 'emailband', 'agcheck', 'agstats', 'agwords', 'agjourney', 'agservices', 'agfounder', 'agstudio', 'agseal', 'agquotes', 'agportal', 'agteam', 'agfaq', 'agcta'];
+const BLOCK_TYPES = ['photoText', 'steps', 'features', 'cta', 'chips', 'strip', 'split', 'pricing', 'team', 'stats', 'video', 'tabs', 'accordion', 'wall', 'cascade', 'photoBanner', 'beforeAfter', 'collage', 'trail', 'wave', 'bigwords', 'story', 'path', 'zoomword', 'morph', 'nodes', 'shapes', 'stack', 'herocard', 'aboutphone', 'thirds', 'mosaic', 'crossband', 'advice', 'photoblend', 'patterns', 'overlapcard', 'phototabs', 'reviewcard', 'twinphotos', 'ringcard', 'shapeform', 'framedphoto', 'gallerywall', 'cardstack', 'videorows', 'gradprice', 'bookcall', 'roundphoto', 'photopairs', 'offsetphoto', 'aboutstory', 'aboutme', 'aboutbig', 'aboutfacts', 'aboutcollage', 'aboutnote', 'aboutpanel', 'socialshapes', 'socialphoto', 'socialcounts', 'socialonphoto', 'socialfeed', 'socialprofile', 'socialstrip', 'numcards', 'tipcards', 'decocard', 'apphero', 'spotcards', 'compare', 'quotehero', 'proofbar', 'glance', 'offers', 'jobs', 'guarantee', 'menutabs', 'pricelist', 'areamap', 'emailband', 'agcheck', 'agstats', 'agwords', 'agjourney', 'agservices', 'agfounder', 'agstudio', 'agseal', 'agquotes', 'agportal', 'agteam', 'agfaq', 'agcta'];
 const BLOCK_PAGES = ['home', 'about', 'services', 'testimonials', 'whyChoose', 'gallery', 'faq', 'blog', 'hours', 'contact'];
 function parseBlocksFromBody(b) {
   const cap = (v, n) => str(v, n);
@@ -1274,6 +1284,8 @@ function parseBlocksFromBody(b) {
         ? videoRows.cleanBody(str(col('block_body')[i], 20000))
         : type === 'gradprice'
         ? gradPrice.cleanBody(str(col('block_body')[i], 30000))
+        : type === 'bookcall'
+        ? bookCall.cleanBody(str(col('block_body')[i], 12000))
         : type === 'roundphoto'
         ? roundPhoto.cleanBody(str(col('block_body')[i], 4000))
         : type === 'photopairs'
@@ -1303,7 +1315,7 @@ function parseBlocksFromBody(b) {
       imgfx: imgFx.clean(col('block_imgfx')[i]),
       height: heightFx.clean(col('block_height')[i])
     };
-    if (saved || blk.heading || blk.body || blk.imageUrl || type === 'wall' || type === 'cascade' || ['collage', 'trail', 'wave', 'path', 'nodes', 'stack', 'herocard', 'aboutphone', 'thirds', 'mosaic', 'crossband', 'advice', 'photoblend', 'patterns', 'overlapcard', 'phototabs', 'reviewcard', 'twinphotos', 'ringcard', 'shapeform', 'framedphoto', 'gallerywall', 'cardstack', 'videorows', 'gradprice', 'roundphoto', 'photopairs', 'offsetphoto', 'decocard'].includes(type) || !!aboutBlocks.SPECS[type]) { ids.add(id); out.push(blk); }   // a wall, cascade, collage, trail, wave, photo cards or stacked cards shows the site's own content even when empty
+    if (saved || blk.heading || blk.body || blk.imageUrl || type === 'wall' || type === 'cascade' || ['collage', 'trail', 'wave', 'path', 'nodes', 'stack', 'herocard', 'aboutphone', 'thirds', 'mosaic', 'crossband', 'advice', 'photoblend', 'patterns', 'overlapcard', 'phototabs', 'reviewcard', 'twinphotos', 'ringcard', 'shapeform', 'framedphoto', 'gallerywall', 'cardstack', 'videorows', 'gradprice', 'bookcall', 'roundphoto', 'photopairs', 'offsetphoto', 'decocard'].includes(type) || !!aboutBlocks.SPECS[type]) { ids.add(id); out.push(blk); }   // a wall, cascade, collage, trail, wave, photo cards or stacked cards shows the site's own content even when empty
   });
   return out.slice(0, MAX_BLOCKS);
 }

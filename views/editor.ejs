@@ -1265,6 +1265,33 @@
           vrb.value = vrl.join('\n');
           return;
         }
+        var bcb = row.querySelector('textarea.bc-body');   // Book a call: words, reasons, logos, then the form (small titles and fields), the button and colors
+        if (bcb) {
+          var bc1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var bcl = [];
+          if (bc1(row.querySelector('.bc-label'))) bcl.push('label: ' + bc1(row.querySelector('.bc-label')));
+          String(row.querySelector('.bc-text').value || '').split('\n').forEach(function (t) { t = bc1({ value: t }); if (t) bcl.push('text: ' + t); });
+          Array.prototype.forEach.call(row.querySelectorAll('.bc-point'), function (f) {
+            var t = bc1(f.querySelector('.bc-ptitle')), w = bc1(f.querySelector('.bc-pwords'));
+            if (t || w) bcl.push('point: ' + f.querySelector('.bc-icon').value + ' | ' + t + ' | ' + w);
+          });
+          if (bc1(row.querySelector('.bc-trust'))) bcl.push('trust: ' + bc1(row.querySelector('.bc-trust')));
+          Array.prototype.forEach.call(row.querySelectorAll('.bc-logo'), function (f) { var u = bc1(f.querySelector('.bc-lurl')); if (u) bcl.push('logo: ' + u + ' | ' + bc1(f.querySelector('.bc-lname'))); });
+          var bcAny = false;
+          Array.prototype.forEach.call(row.querySelectorAll('.bc-fld'), function (f) {
+            var ty = f.querySelector('.bc-ftype').value, lb = bc1(f.querySelector('.bc-flabel'));
+            if (ty === 'group') { bcl.push('group: ' + lb); bcAny = true; return; }
+            bcl.push('field: ' + ty + ' | ' + lb + ' | ' + (f.querySelector('.bc-freq').checked ? '1' : '') + ' | ' + bc1(f.querySelector('.bc-fopts')) + ' | ' + f.querySelector('.bc-fwidth').value);
+            bcAny = true;
+          });
+          if (!bcAny) bcl.push('group: ');   // every field removed: an empty form, not the starter one
+          ['check', 'button'].forEach(function (k) { if (bc1(row.querySelector('.bc-' + k))) bcl.push(k + ': ' + bc1(row.querySelector('.bc-' + k))); });
+          if (bc1(row.querySelector('.bc-note'))) bcl.push('note: ' + bc1(row.querySelector('.bc-note')) + ' | ' + bc1(row.querySelector('.bc-nlt')) + ' | ' + bc1(row.querySelector('.bc-nlu')));
+          ['color', 'accent', 'bg'].forEach(function (k) { if (row.querySelector('.bc-own-' + k).checked) bcl.push(k + ': ' + row.querySelector('.bc-' + k).value); });
+          if (!row.querySelector('.bc-rings').checked) bcl.push('rings: off');
+          bcb.value = bcl.join('\n');
+          return;
+        }
         var pcb = row.querySelector('textarea.pc-body');   // Gradient pricing cards: words, how the gradients are drawn, the panel, then each card and its list
         if (pcb) {
           var pc1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
@@ -1473,6 +1500,38 @@
       all(document);
     })();
     // Stacked cards: the card boxes shown follow "How many cards"
+    // Book a call: a small title's row gets a purple edge; and the boxes refilled from a saved body (a block from the library)
+    document.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('select.bc-ftype')) e.target.closest('.bc-fld').style.borderLeftColor = e.target.value === 'group' ? '#7c3aed' : '#d6d9de'; });
+    window.sgBcFill = function (row, body) {
+      var v = { label: '', text: [], point: [], trust: '', logo: [], rows: [], check: '', button: '', note: '', color: '', accent: '', bg: '', rings: '' };
+      String(body || '').split('\n').forEach(function (l) {
+        var m = /^(label|text|point|trust|logo|group|field|check|button|note|color|accent|bg|rings):\s?(.*)$/.exec(l.trim()); if (!m) return;
+        var p = m[2].split('|').map(function (x) { return x.trim(); });
+        if (m[1] === 'text' || m[1] === 'point' || m[1] === 'logo') v[m[1]].push(m[1] === 'text' ? m[2].trim() : p);
+        else if (m[1] === 'group') { if (p[0]) v.rows.push(['group', p[0]]); }
+        else if (m[1] === 'field') v.rows.push(p);
+        else v[m[1]] = m[2].trim();
+      });
+      var q = function (s) { return row.querySelector(s); };
+      q('.bc-label').value = v.label; q('.bc-text').value = v.text.join('\n'); q('.bc-trust').value = v.trust;
+      Array.prototype.forEach.call(row.querySelectorAll('.bc-point'), function (f, n) { var p = v.point[n] || []; if (p[0]) f.querySelector('.bc-icon').value = p[0]; f.querySelector('.bc-ptitle').value = p[1] || ''; f.querySelector('.bc-pwords').value = p.slice(2).join(' '); });
+      var fill = function (listSel, rowSel, items, put) {
+        var list = q(listSel), first = list.querySelector(rowSel);
+        while (list.children.length > Math.max(1, items.length)) list.lastElementChild.remove();
+        while (list.children.length < items.length) list.appendChild(first.cloneNode(true));
+        Array.prototype.forEach.call(list.querySelectorAll(rowSel), function (f, n) { put(f, items[n] || []); });
+      };
+      fill('.bc-logos', '.bc-logo', v.logo, function (f, p) { f.querySelector('.bc-lurl').value = p[0] || ''; f.querySelector('.bc-lname').value = p[1] || ''; });
+      if (v.rows.length) fill('.bc-fields', '.bc-fld', v.rows, function (f, p) {
+        f.querySelector('.bc-ftype').value = p[0] || 'text'; f.querySelector('.bc-flabel').value = p[1] || '';
+        f.querySelector('.bc-freq').checked = p[2] === '1'; f.querySelector('.bc-fopts').value = p[3] || ''; f.querySelector('.bc-fwidth').value = p[4] === 'full' ? 'full' : 'half';
+        f.style.borderLeftColor = p[0] === 'group' ? '#7c3aed' : '#d6d9de';
+      });
+      q('.bc-check').value = v.check; q('.bc-button').value = v.button;
+      var n = v.note.split('|'); q('.bc-note').value = (n[0] || '').trim(); q('.bc-nlt').value = (n[1] || '').trim(); q('.bc-nlu').value = (n[2] || '').trim();
+      ['color', 'accent', 'bg'].forEach(function (k) { q('.bc-own-' + k).checked = !!v[k]; if (v[k]) q('.bc-' + k).value = v[k]; });
+      q('.bc-rings').checked = v.rings !== 'off';
+    };
     document.addEventListener('change', function (e) {
       if (!e.target.classList || !e.target.classList.contains('sk-count')) return;
       var n = +e.target.value;
@@ -1498,6 +1557,31 @@
         else if (vrBtn.classList.contains('vr-up') && vrRow.previousElementSibling) vrList.insertBefore(vrRow, vrRow.previousElementSibling);
         else if (vrBtn.classList.contains('vr-down') && vrRow.nextElementSibling) vrList.insertBefore(vrRow.nextElementSibling, vrRow);
         vrNum(); syncStrips(); scheduleAutosave();
+        return;
+      }
+      var bcAdd = e.target.closest('[data-bcadd]');   // Book a call: a new logo, field or small title; moving and removing them
+      var bcBtn = e.target.closest('.bc-up, .bc-down, .bc-remove');
+      if (bcAdd || bcBtn) {
+        var bcBlock = (bcAdd || bcBtn).closest('.block-row');
+        var bcIsLogo = bcAdd ? bcAdd.dataset.bcadd === 'logo' : !!bcBtn.closest('.bc-logo');
+        var bcList = bcBlock.querySelector(bcIsLogo ? '.bc-logos' : '.bc-fields');
+        var bcRowSel = bcIsLogo ? '.bc-logo' : '.bc-fld';
+        var bcClear = function (f) { f.querySelectorAll('input').forEach(function (i) { if (i.type === 'checkbox') i.checked = false; else if (i.type !== 'file') i.value = ''; }); };
+        var bcMark = function (f) { f.style.borderLeftColor = f.querySelector('.bc-ftype').value === 'group' ? '#7c3aed' : '#d6d9de'; };
+        if (bcAdd) {
+          if (bcList.children.length >= +(bcAdd.dataset.max || 20)) return;
+          var bcNew = bcList.querySelector(bcRowSel).cloneNode(true);
+          bcClear(bcNew);
+          if (!bcIsLogo) { bcNew.querySelector('.bc-ftype').value = bcAdd.dataset.bcadd === 'group' ? 'group' : 'text'; bcNew.querySelector('.bc-fwidth').value = 'half'; bcMark(bcNew); }
+          bcList.appendChild(bcNew);
+          (bcNew.querySelector(bcIsLogo ? '.bc-lurl' : '.bc-flabel')).focus();
+        } else {
+          var bcRow = bcBtn.closest(bcRowSel);
+          if (bcBtn.classList.contains('bc-remove')) { if (bcList.children.length > 1) bcRow.remove(); else bcClear(bcRow); }
+          else if (bcBtn.classList.contains('bc-up') && bcRow.previousElementSibling) bcList.insertBefore(bcRow, bcRow.previousElementSibling);
+          else if (bcBtn.classList.contains('bc-down') && bcRow.nextElementSibling) bcList.insertBefore(bcRow.nextElementSibling, bcRow);
+        }
+        syncStrips(); scheduleAutosave();
         return;
       }
       var pcAdd = e.target.closest('[data-pcadd]');   // Gradient pricing cards: a new empty card at the end, moving and removing cards
