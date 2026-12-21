@@ -258,6 +258,7 @@
    if (blendTop || ((site.sections.blocks || {}).items || []).some(b => b.type === 'photoBanner' && /\[[^\]]+\]/.test(b.heading || ''))) fontFamilies.push('Instrument+Serif:ital@0;1');   // the italic words in the blended photo hero and photo banners
    if (extraTheme && !hFont && extraTheme.heading.param && !fontFamilies.includes(extraTheme.heading.param)) fontFamilies.push(extraTheme.heading.param);
    if (extraTheme && extraTheme.body && !bFont && extraTheme.body.param && !fontFamilies.includes(extraTheme.body.param)) fontFamilies.push(extraTheme.body.param);
+   ((site.sections.blocks || {}).items || []).forEach(b => { const f = (aboutBlocks.SPECS[b.type] || {}).font; if (f && !fontFamilies.includes(f)) fontFamilies.push(f); });   // a block's own type (the team story's serif)
    if (mixHome) mixHome.fonts.forEach(f => { if (f && !fontFamilies.includes(f)) fontFamilies.push(f); });
    themeTokens.fontParams(site.theme).forEach(p => { const v = p.replace(/^family=/, ''); if (!fontFamilies.includes(v)) fontFamilies.push(v); });
    const customFonts = [hFont, bFont].concat(decoCard.fontsOf(site)).filter(Boolean).filter(n => !themeTokens.fontParams(site.theme).some(p => p.startsWith('family=' + encodeURIComponent(n).replace(/%20/g, '+') + ':'))).filter((n, i, a) => a.indexOf(n) === i);
