@@ -2362,6 +2362,45 @@ a.sg-so-count:hover .sg-so-ring { transform: scale(1.06); }
 .sg-pc-panel > :last-child { margin-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { .sg-pc-btn { transition: none; } .sg-pc-btn:hover { transform: none; } }
 @media (max-width: 640px) { .sg-pc-top { padding-bottom: 1.8rem; } }
+/* Team in arch photos (archteam.js): heading on the block's own color, then arch-framed headshots with names, job
+   titles and a profile link; a soft band (default #f7f7f8) starts halfway down the first row of photos. Phones show
+   two across, tablets three, wide screens four (or three). */
+.blk-archteam { overflow: clip; }
+.blk-archteam.sg-at-banded { --edge: var(--at-band); }
+.sg-at { --at-n: 2; --at-gap: clamp(.75rem, 1.6vw, 1.05rem); }
+.sg-at-head { position: relative; z-index: 1; max-width: 46rem; margin: 0 0 clamp(2.4rem, 7vw, 5.6rem); }
+.sg-at-label { margin: 0 0 .8rem; font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+.blk .sg-at-h { margin: 0 0 .9rem; font-family: var(--heading-font, inherit); font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.08; font-weight: 500; letter-spacing: -.025em; }
+.sg-at-text { margin: 0 0 .6rem; max-width: 36rem; font-size: clamp(1rem, 1.2vw, 1.08rem); line-height: 1.6; opacity: .85; }
+.sg-at-body { position: relative; container-type: inline-size; }
+.sg-at-band { position: absolute; z-index: 0; left: 50%; width: 100vw; margin-left: -50vw; top: calc((100cqi - (var(--at-n) - 1) * var(--at-gap)) / var(--at-n) / 2); bottom: -60rem; background: var(--at-band); pointer-events: none; }
+.sg-at-grid { position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--at-n), minmax(0, 1fr)); column-gap: var(--at-gap); row-gap: clamp(2rem, 5.5vw, 4.6rem); }
+@media (min-width: 720px) { .sg-at { --at-n: 3; } }
+@media (min-width: 1000px) { .sg-at-c4 { --at-n: 4; } }
+.sg-at-card { min-width: 0; margin: 0; }
+.sg-at-photo { margin: 0; aspect-ratio: 1; overflow: hidden; border-radius: 50% 50% 0 0 / 50% 50% 0 0; background: color-mix(in srgb, var(--primary, #2f5bd3) 12%, #e8e9ee); }
+.sg-at-s-soft .sg-at-photo { border-radius: 14px; }
+.sg-at-s-circle .sg-at-photo { border-radius: 50%; }
+.sg-at-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+.sg-at-card:hover .sg-at-photo img, .sg-at-card:focus-within .sg-at-photo img { transform: scale(1.045); }
+.sg-at-empty svg { display: block; width: 100%; height: 100%; fill: color-mix(in srgb, var(--primary, #2f5bd3) 26%, #fff); }
+.sg-at-info { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 4.4rem; padding: 1.05rem .55rem .35rem 0; border-right: 1px solid var(--at-line, color-mix(in srgb, currentColor 16%, transparent)); }
+.sg-at-words { min-width: 0; }
+.blk .sg-at-name { margin: 0 0 .4rem; font-family: var(--body-font, inherit); font-size: clamp(.95rem, 1.25vw, 1.06rem); line-height: 1.3; font-weight: 500; letter-spacing: -.005em; overflow-wrap: anywhere; }
+.blk .sg-at-role { margin: 0; font-size: .7rem; line-height: 1.55; overflow-wrap: anywhere; }
+.blk-archteam:not(.sg-at-banded) .sg-at-role { opacity: .72; }
+.blk.sg-at-banded .sg-at-name { color: var(--at-ink); }
+.blk.sg-at-banded .sg-at-role { color: var(--at-muted); }
+.sg-at-r-mono .sg-at-role { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; text-transform: uppercase; letter-spacing: .1em; }
+@media (max-width: 480px) { .sg-at-r-mono .sg-at-role { letter-spacing: .06em; } }
+.sg-at-r-caps .sg-at-role { text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+.blk .sg-at-r-plain .sg-at-role { font-size: .86rem; }
+.sg-at-link { flex: none; display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 7px; color: var(--at-icon, var(--primary, #2f5bd3)); transition: background-color .2s; }
+.sg-at-link svg { fill: currentColor; }
+.sg-at-link:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.sg-at-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.sg-at-cta { position: relative; z-index: 1; margin: clamp(2.4rem, 5vw, 3.6rem) 0 0; }
+@media (prefers-reduced-motion: reduce) { .sg-at-photo img { transition: none; } .sg-at-card:hover .sg-at-photo img, .sg-at-card:focus-within .sg-at-photo img { transform: none; } }
 
 /* Round photo with a color card (roundphoto.js): a big round photo with rings and dots around it, a card in the same
    color over its lower corner */

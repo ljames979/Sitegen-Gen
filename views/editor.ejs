@@ -1265,6 +1265,24 @@
           vrb.value = vrl.join('\n');
           return;
         }
+        var atb = row.querySelector('textarea.at-body');   // Team in arch photos: words, looks, then one line per person
+        if (atb) {
+          var at1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var atl = [];
+          if (at1(row.querySelector('.at-label'))) atl.push('label: ' + at1(row.querySelector('.at-label')));
+          String(row.querySelector('.at-text').value || '').split('\n').forEach(function (t) { t = at1({ value: t }); if (t) atl.push('text: ' + t); });
+          var atBand = row.querySelector('.at-band-on').checked ? row.querySelector('.at-band').value.toLowerCase() : 'off';
+          if (atBand !== '#f7f7f8') atl.push('band: ' + atBand);
+          if (row.querySelector('.at-cols').value !== '4') atl.push('cols: ' + row.querySelector('.at-cols').value);
+          if (row.querySelector('.at-shape').value !== 'arch') atl.push('shape: ' + row.querySelector('.at-shape').value);
+          if (row.querySelector('.at-roles').value !== 'mono') atl.push('roles: ' + row.querySelector('.at-roles').value);
+          Array.prototype.forEach.call(row.querySelectorAll('.at-person'), function (f) {
+            var p = ['photo', 'name', 'role', 'link', 'alt'].map(function (k) { return at1(f.querySelector('.at-' + k)); });
+            if (p[0] || p[1] || p[2]) atl.push('person: ' + p.join(' | '));
+          });
+          atb.value = atl.join('\n');
+          return;
+        }
         var pcb = row.querySelector('textarea.pc-body');   // Gradient pricing cards: words, how the gradients are drawn, the panel, then each card and its list
         if (pcb) {
           var pc1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
@@ -1479,6 +1497,27 @@
       e.target.closest('.block-row').querySelectorAll('.sk-card').forEach(function (c, i) { c.hidden = i >= n; });
     });
     document.addEventListener('click', function (e) {
+      var atAdd = e.target.closest('[data-atadd]');   // Team in arch photos: a new empty person at the end; move or remove one
+      var atBtn = e.target.closest('.at-up, .at-down, .at-remove');
+      if (atAdd || atBtn) {
+        var atList = atAdd ? atAdd.previousElementSibling : atBtn.closest('.at-people');
+        var atNum = function () { Array.prototype.forEach.call(atList.querySelectorAll('.at-person'), function (f, n) { f.querySelector('.at-num').textContent = n + 1; }); };
+        var atClear = function (f) { f.querySelectorAll('input').forEach(function (i) { if (i.type !== 'file') i.value = ''; }); f.querySelectorAll('.photo-edit-btn, .sg-thumb').forEach(function (x) { x.remove(); }); };
+        if (atAdd) {
+          if (atList.children.length >= +(atAdd.dataset.max || 40)) return;
+          var atNew = atList.lastElementChild.cloneNode(true);
+          atClear(atNew);
+          atList.appendChild(atNew); atNum();
+          atNew.querySelector('.at-name').focus();
+          return;
+        }
+        var atRow = atBtn.closest('.at-person');
+        if (atBtn.classList.contains('at-remove')) { if (atList.children.length > 1) atRow.remove(); else atClear(atRow); }
+        else if (atBtn.classList.contains('at-up') && atRow.previousElementSibling) atList.insertBefore(atRow, atRow.previousElementSibling);
+        else if (atBtn.classList.contains('at-down') && atRow.nextElementSibling) atList.insertBefore(atRow.nextElementSibling, atRow);
+        atNum(); syncStrips(); scheduleAutosave();
+        return;
+      }
       var vrAdd = e.target.closest('[data-vradd]');   // Video windows: a new empty row at the end; move or remove a row
       var vrBtn = e.target.closest('.vr-up, .vr-down, .vr-remove');
       if (vrAdd || vrBtn) {
