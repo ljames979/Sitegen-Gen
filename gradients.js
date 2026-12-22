@@ -307,7 +307,7 @@ const CARD_SEL = ['.card', '.step-card', '.feat-card', '.team-card', '.t-card', 
 // the extra class a block gets when its texture is drawn in chosen colors ('' when it isn't)
 // Block types with nothing inside that CARD_SEL reaches (checked against views/_blocks.ejs, 2026-11-17): the editor
 // hides their "Cards" row unless a card gradient is already set. A new type shows the row until it is listed here.
-const NO_CARD_TYPES = ['photoText', 'cta', 'chips', 'stats', 'video', 'tabs', 'cascade', 'beforeAfter', 'trail', 'wave', 'bigwords', 'path', 'zoomword', 'morph', 'stack', 'photoblend', 'patterns', 'thirds', 'offsetphoto', 'decocard', 'ringcard', 'twinphotos', 'aboutphone', 'herocard', 'shapes', 'photoBanner', 'strip', 'split', 'gradprice'];
+const NO_CARD_TYPES = ['photoText', 'cta', 'chips', 'stats', 'video', 'tabs', 'cascade', 'beforeAfter', 'trail', 'wave', 'bigwords', 'path', 'zoomword', 'morph', 'stack', 'photoblend', 'patterns', 'thirds', 'offsetphoto', 'decocard', 'ringcard', 'twinphotos', 'aboutphone', 'herocard', 'shapes', 'photoBanner', 'strip', 'split', 'gradprice', 'bentovp'];
 const hasCards = type => !NO_CARD_TYPES.includes(type);
 const inkClass = (id, ink) => (textures.isTexture(id) && textures.inkKey(ink) ? 'blk-gi-' + textures.inkKey(ink) : '');
 // A block's background value: the four plain ones, or g-<gradient id>
