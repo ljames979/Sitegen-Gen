@@ -7051,6 +7051,41 @@ test('gallery wall block: video in the big frame with a still, words on a wall, 
   const sg = await c.get('/blocks/gallerywall/room.webp'); assert.equal(sg.status, 200);
 });
 
+test('product on a landscape: first on a Blocks home page it carries the menu and the h1; screenshot in a device; editor fields', async () => {
+  const c = makeClient();
+  const { siteId, editPath } = await basicSite(c, 'landscape@example.com', 'Paws Spa', {});
+  const body = ['label: New: book online', 'text: Book a groom in 30 seconds.', 'button2: See how | #services', 'photo: /uploads/hills.jpg',
+    'screen: /uploads/app.png', 'device: tablet', 'alt: Booking calendar on a tablet'].join('\n');
+  const f = { name: 'Paws Spa', hero_headline: 'Hi', contact_phone: '(407) 555-0100', theme_homeLayout: 'mix', theme_mix: JSON.stringify([{ k: 'blk', v: 'bland001' }, { k: 'blk', v: 'bland002' }]),
+    block_id: ['bland001', 'bland002'], block_type: ['landscape', 'landscape'], block_heading: ['Dog grooming in [Kissimmee]', 'More'], block_body: [body, 'screen: /uploads/rec.webm\nbg: #f4f4f4'],
+    block_image: ['', ''], block_side: ['menu', 'none'], block_buttonText: ['Book now', ''], block_buttonUrl: ['#contact', ''],
+    block_edge: ['none', 'none'], block_bg: ['none', 'none'], block_place: ['top', 'bottom'], block_page: ['home', 'home'] };
+  await c.post(editPath, f);
+  let html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.match(html, /<body class="[^"]*\bsg-mh-top\b/, 'its menu is the menu at the top');
+  assert.match(html, /<nav class="blk-inner sg-mh-bar sg-ls-bar" aria-label="Menu">/);
+  assert.match(html, /<h1 class="sg-ls-h">Dog grooming in <em class="sg-hl">Kissimmee<\/em><\/h1>/);
+  assert.match(html, /<h2 class="sg-ls-h">More<\/h2>/, 'the second one is not a second h1');
+  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, 'one h1 on the page');
+  assert.match(html, /class="blk blk-landscape [^"]*sg-ls-hasphoto sg-ls-dark sg-ls-hasmenu"/);
+  assert.match(html, /<img class="sg-ls-photo" src="\/uploads\/hills\.jpg" alt=""/);
+  assert.match(html, /<p class="sg-ls-label">New: book online<\/p>/); assert.match(html, /<p class="sg-ls-text">Book a groom in 30 seconds\.<\/p>/);
+  assert.match(html, /<a class="btn sg-ls-btn" href="#contact">Book now<\/a>/);
+  assert.match(html, /<a class="sg-ls-btn2" href="#services">See how <span aria-hidden="true">&rarr;<\/span><\/a>/);
+  assert.match(html, /<figure class="sg-ls-dev sg-ls-tablet">/);
+  assert.match(html, /<img src="\/uploads\/app\.png" alt="Booking calendar on a tablet" width="1600" height="1000" decoding="async" loading="eager" fetchpriority="high">/);
+  assert.match(html, /class="sg-ls-ground"/, 'on a photo the device gets a shadow, not the drawn rock');
+  assert.match(html, /sg-ls-drawn sg-ls-light"[^>]*data-sg-ls>/, 'second: drawn scene, light color, has a video');
+  assert.match(html, /<video src="\/uploads\/rec\.webm#t=0\.1" muted loop playsinline autoplay preload="metadata" aria-label="More"><\/video>/);
+  assert.match(html, /class="sg-ls-pause"/); assert.match(html, /class="sg-ls-mtn"/); assert.match(html, /class="sg-ls-rock"/);
+  const editor = await (await c.get(editPath)).text();
+  assert.match(editor, /data-newblock="landscape"/); assert.match(editor, /<template id="tpl-block-landscape">/);
+  assert.match(editor, /<input type="url" class="ls-screen" value="\/uploads\/app\.png"/);
+  assert.match(editor, /class="ls-alt"[^>]*value="Booking calendar on a tablet"/);
+  assert.match(editor, /<option value="tablet" selected>Tablet<\/option>/);
+  assert.match(editor, /textarea\.ls-body/, 'the editor writes the block back');
+});
+
 test('rotating card stack: first on a Blocks home page it carries the menu and the h1; cards with photo, video and words; editor fields', async () => {
   const c = makeClient();
   const { siteId, editPath } = await basicSite(c, 'cardstack@example.com', 'Paws Spa', {});
