@@ -822,6 +822,28 @@
   });
 })();
 
+// Product on a landscape (landscapehero.js): a landscape video or a screen recording plays as a silent loop; the pause
+// button stops both; still for visitors who turn motion off or a no-motion site; rests while off screen or in a hidden tab.
+(function () {
+  var secs = document.querySelectorAll('[data-sg-ls]');
+  if (!secs.length) return;
+  var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (document.body && document.body.getAttribute('data-motion') === 'none');
+  Array.prototype.forEach.call(secs, function (sec) {
+    var vids = Array.prototype.slice.call(sec.querySelectorAll('video'));
+    var b = sec.querySelector('.sg-ls-pause');
+    var held = still, seen = true;
+    var sync = function () {
+      vids.forEach(function (v) { v.muted = true; if (!held && seen && !document.hidden) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); });
+      if (b) { b.setAttribute('aria-pressed', held ? 'true' : 'false'); b.setAttribute('aria-label', held ? 'Play the video' : 'Pause the video'); }
+    };
+    if (still) vids.forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
+    if (b) b.addEventListener('click', function () { held = !held; sync(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; sync(); }).observe(sec);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+  });
+})();
+
 // Photo, words and a big letter (thirdsblock.js): a spot with more than one photo shows them in turn; still for
 // visitors who turn motion off, resting while off screen
 (function () {
@@ -1114,4 +1136,43 @@
     });
   });
   document.addEventListener('visibilitychange', function () { reels.forEach(function (r) { r.sync(); }); });
+})();
+
+// Team cards that scroll (teamrow.js): the round back / next buttons move the row by about one screen of cards and
+// turn faint at each end; they hide when every card already fits. The row itself scrolls by touch, trackpad and
+// keyboard (focus it, then the arrow keys). No smooth glide for visitors who turn motion off or a no-motion site.
+(function () {
+  var blocks = document.querySelectorAll('[data-sg-tr]');
+  if (!blocks.length) return;
+  var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (document.body && document.body.getAttribute('data-motion') === 'none');
+  Array.prototype.forEach.call(blocks, function (blk) {
+    var track = blk.querySelector('.sg-tr-track'), btns = blk.querySelectorAll('[data-tr-go]');
+    if (!track || !btns.length) return;
+    var step = function () {
+      var card = track.querySelector('.sg-tr-card'), gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      var w = card ? card.getBoundingClientRect().width + gap : track.clientWidth * 0.8;
+      return Math.max(w, Math.floor(track.clientWidth / w) * w);
+    };
+    var sync = function () {
+      var max = track.scrollWidth - track.clientWidth - 2;
+      Array.prototype.forEach.call(btns, function (b) {
+        b.hidden = max <= 0;
+        var end = +b.getAttribute('data-tr-go') < 0 ? track.scrollLeft <= 2 : track.scrollLeft >= max;
+        b.setAttribute('aria-disabled', end ? 'true' : 'false');
+      });
+    };
+    Array.prototype.forEach.call(btns, function (b) {
+      b.addEventListener('click', function () {
+        if (b.getAttribute('aria-disabled') === 'true') return;
+        track.scrollBy({ left: +b.getAttribute('data-tr-go') * step(), behavior: still ? 'auto' : 'smooth' });
+      });
+    });
+    var t = 0;
+    var onRowScroll = function () { if (!t) t = requestAnimationFrame(function () { t = 0; sync(); }); };   // the row's own sideways scroll, not the page's
+    track.addEventListener('scroll', onRowScroll, { passive: true });
+    window.addEventListener('resize', sync);
+    if ('ResizeObserver' in window) new ResizeObserver(sync).observe(track);
+    track.addEventListener('load', sync, true);
+    sync();
+  });
 })();

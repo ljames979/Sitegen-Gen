@@ -65,9 +65,10 @@ const shapeForm = require('./shapeform');
 const framedPhoto = require('./framedphoto');
 const galleryWall = require('./gallerywall');
 const cardStack = require('./cardstack');
-const skyHero = require('./skyhero');
+const phoneHand = require('./phonehand');
 const videoRows = require('./videorows');
 const gradPrice = require('./gradprice');
+const teamRow = require('./teamrow');
 const valueBento = require('./valuebento');
 const roundPhoto = require('./roundphoto');
 const photoPairs = require('./photopairs');
@@ -220,15 +221,17 @@ app.locals.shapeForm = shapeForm;
 app.locals.framedPhoto = framedPhoto;
 app.locals.galleryWall = galleryWall;
 app.locals.cardStack = cardStack;
-app.locals.skyHero = skyHero;
+app.locals.phoneHand = phoneHand;
 app.locals.videoRows = videoRows;
 app.locals.gradPrice = gradPrice;
+app.locals.teamRow = teamRow;
 app.locals.valueBento = valueBento;
 app.locals.roundPhoto = roundPhoto;
 app.locals.photoPairs = photoPairs;
 app.locals.offsetPhoto = offsetPhoto;
 app.locals.aboutBlocks = aboutBlocks;
 app.locals.agencyBlocks = require('./agencyblocks');
+app.locals.teamStory = require('./teamstory');
 app.locals.firstScreen = require('./firstscreen');
 app.locals.salesBlocks = require('./salesblocks');
 app.locals.localBlocks = require('./localblocks');
@@ -822,6 +825,14 @@ function handleContactSubmission(req, res, row, basePath) {
       phone = ''; service = '';
       message = 'Please add me to the email list.';
       if (!email) return redirectTo('contact_error');
+    } else if (b.sg_bc) {
+      // a "Book a call" block's own form (bookcall.js): its fields, checked against that block
+      const blk = ((siteData.sections.blocks || {}).items || []).find(x => x && x.type === 'bookcall' && x.id === str(b.sg_bc, 8));
+      if (!blk) return redirectTo('contact_error');
+      const result = bookCall.validate(blk, b, { services: siteData.sections.services.items.map(it => it.title), hasFile: false, isValidEmail });
+      if (!result.ok) return redirectTo('contact_error');
+      ({ name, email, phone, message, service } = result.values);
+      answers = result.answers;
     } else if (customForm.mode === 'custom') {
       const result = forms.validate(customForm, b, { services: siteData.sections.services.items.map(it => it.title), hasFile: !!req.file, isValidEmail });
       if (!result.ok) return redirectTo('contact_error');
@@ -1274,12 +1285,14 @@ function parseBlocksFromBody(b) {
         ? galleryWall.cleanBody(str(col('block_body')[i], 2000))
         : type === 'cardstack'
         ? cardStack.cleanBody(str(col('block_body')[i], 30000))
-        : type === 'skyhero'
-        ? skyHero.cleanBody(str(col('block_body')[i], 3000))
+        : type === 'phonehand'
+        ? phoneHand.cleanBody(str(col('block_body')[i], 4000))
         : type === 'videorows'
         ? videoRows.cleanBody(str(col('block_body')[i], 20000))
         : type === 'gradprice'
         ? gradPrice.cleanBody(str(col('block_body')[i], 30000))
+        : type === 'teamrow'
+        ? teamRow.cleanBody(str(col('block_body')[i], 20000))
         : type === 'bentovp'
         ? valueBento.cleanBody(str(col('block_body')[i], 20000))
         : type === 'roundphoto'
@@ -1296,7 +1309,7 @@ function parseBlocksFromBody(b) {
       imageUrl: isSafeUrl(col('block_image')[i]) ? cap(col('block_image')[i], 500) : '',
       buttonText: cap(col('block_buttonText')[i], 40),
       buttonUrl: isSafeUrl(col('block_buttonUrl')[i]) ? cap(col('block_buttonUrl')[i], 500) : '',
-      side: type === 'wave' ? motionBlocks.cleanShape(col('block_side')[i]) : type === 'wall' ? brandWall.cleanSide(col('block_side')[i]) : type === 'cascade' ? cardCascade.cleanSide(col('block_side')[i]) : type === 'photoBanner' ? photoBanner.cleanSide(col('block_side')[i]) : type === 'video' ? videoMask.clean(col('block_side')[i]) : type === 'nodes' ? nodeCards.cleanSide(col('block_side')[i]) : type === 'shapes' ? shapeBlock.cleanSide(col('block_side')[i]) : type === 'stack' ? stackCards.cleanSide(col('block_side')[i]) : type === 'herocard' ? heroCard.cleanSide(col('block_side')[i]) : type === 'aboutphone' ? aboutBlob.cleanSide(col('block_side')[i]) : type === 'thirds' ? thirdsBlock.cleanSide(col('block_side')[i]) : type === 'mosaic' ? mosaicHero.cleanSide(col('block_side')[i]) : type === 'advice' ? adviceBlock.cleanSide(col('block_side')[i]) : type === 'photoblend' ? photoBlend.cleanSide(col('block_side')[i]) : type === 'patterns' ? patternBlock.cleanSide(col('block_side')[i]) : type === 'overlapcard' ? overlapCard.cleanSide(col('block_side')[i]) : type === 'phototabs' ? photoTabs.cleanSide(col('block_side')[i]) : type === 'reviewcard' ? reviewCard.cleanSide(col('block_side')[i]) : type === 'twinphotos' ? twinPhotos.cleanSide(col('block_side')[i]) : type === 'ringcard' ? ringCard.cleanSide(col('block_side')[i]) : type === 'shapeform' ? shapeForm.cleanSide(col('block_side')[i]) : type === 'framedphoto' ? framedPhoto.cleanSide(col('block_side')[i]) : type === 'gallerywall' ? galleryWall.cleanSide(col('block_side')[i]) : type === 'cardstack' ? cardStack.cleanSide(col('block_side')[i]) : type === 'skyhero' ? skyHero.cleanSide(col('block_side')[i]) : type === 'videorows' ? videoRows.cleanSide(col('block_side')[i]) : type === 'roundphoto' ? roundPhoto.cleanSide(col('block_side')[i]) : type === 'photopairs' ? photoPairs.cleanSide(col('block_side')[i]) : type === 'offsetphoto' ? offsetPhoto.cleanSide(col('block_side')[i]) : aboutBlocks.SPECS[type] ? aboutBlocks.cleanSide(type, col('block_side')[i]) : pick(col('block_side')[i], type === 'steps' ? ['auto', 'timeline', 'stack'] : type === 'collage' ? ['auto', 'banner'] : ['auto', 'left', 'right'], 'auto'),
+      side: type === 'wave' ? motionBlocks.cleanShape(col('block_side')[i]) : type === 'wall' ? brandWall.cleanSide(col('block_side')[i]) : type === 'cascade' ? cardCascade.cleanSide(col('block_side')[i]) : type === 'photoBanner' ? photoBanner.cleanSide(col('block_side')[i]) : type === 'video' ? videoMask.clean(col('block_side')[i]) : type === 'nodes' ? nodeCards.cleanSide(col('block_side')[i]) : type === 'shapes' ? shapeBlock.cleanSide(col('block_side')[i]) : type === 'stack' ? stackCards.cleanSide(col('block_side')[i]) : type === 'herocard' ? heroCard.cleanSide(col('block_side')[i]) : type === 'aboutphone' ? aboutBlob.cleanSide(col('block_side')[i]) : type === 'thirds' ? thirdsBlock.cleanSide(col('block_side')[i]) : type === 'mosaic' ? mosaicHero.cleanSide(col('block_side')[i]) : type === 'advice' ? adviceBlock.cleanSide(col('block_side')[i]) : type === 'photoblend' ? photoBlend.cleanSide(col('block_side')[i]) : type === 'patterns' ? patternBlock.cleanSide(col('block_side')[i]) : type === 'overlapcard' ? overlapCard.cleanSide(col('block_side')[i]) : type === 'phototabs' ? photoTabs.cleanSide(col('block_side')[i]) : type === 'reviewcard' ? reviewCard.cleanSide(col('block_side')[i]) : type === 'twinphotos' ? twinPhotos.cleanSide(col('block_side')[i]) : type === 'ringcard' ? ringCard.cleanSide(col('block_side')[i]) : type === 'shapeform' ? shapeForm.cleanSide(col('block_side')[i]) : type === 'framedphoto' ? framedPhoto.cleanSide(col('block_side')[i]) : type === 'gallerywall' ? galleryWall.cleanSide(col('block_side')[i]) : type === 'cardstack' ? cardStack.cleanSide(col('block_side')[i]) : type === 'phonehand' ? phoneHand.cleanSide(col('block_side')[i]) : type === 'videorows' ? videoRows.cleanSide(col('block_side')[i]) : type === 'roundphoto' ? roundPhoto.cleanSide(col('block_side')[i]) : type === 'photopairs' ? photoPairs.cleanSide(col('block_side')[i]) : type === 'offsetphoto' ? offsetPhoto.cleanSide(col('block_side')[i]) : aboutBlocks.SPECS[type] ? aboutBlocks.cleanSide(type, col('block_side')[i]) : pick(col('block_side')[i], type === 'steps' ? ['auto', 'timeline', 'stack'] : type === 'collage' ? ['auto', 'banner'] : ['auto', 'left', 'right'], 'auto'),
       bg: gradients.cleanBlockBg(col('block_bg')[i]),
       bgmix: gradients.cleanBlockMix(col('block_bgmix')[i]),
       bgink: gradients.textures.cleanInk(col('block_bgink')[i]),
@@ -1311,7 +1324,7 @@ function parseBlocksFromBody(b) {
       imgfx: imgFx.clean(col('block_imgfx')[i]),
       height: heightFx.clean(col('block_height')[i])
     };
-    if (saved || blk.heading || blk.body || blk.imageUrl || type === 'wall' || type === 'cascade' || ['collage', 'trail', 'wave', 'path', 'nodes', 'stack', 'herocard', 'aboutphone', 'thirds', 'mosaic', 'crossband', 'advice', 'photoblend', 'patterns', 'overlapcard', 'phototabs', 'reviewcard', 'twinphotos', 'ringcard', 'shapeform', 'framedphoto', 'gallerywall', 'cardstack', 'skyhero', 'videorows', 'gradprice', 'bentovp', 'roundphoto', 'photopairs', 'offsetphoto', 'decocard'].includes(type) || !!aboutBlocks.SPECS[type]) { ids.add(id); out.push(blk); }   // a wall, cascade, collage, trail, wave, photo cards or stacked cards shows the site's own content even when empty
+    if (saved || blk.heading || blk.body || blk.imageUrl || type === 'wall' || type === 'cascade' || ['collage', 'trail', 'wave', 'path', 'nodes', 'stack', 'herocard', 'aboutphone', 'thirds', 'mosaic', 'crossband', 'advice', 'photoblend', 'patterns', 'overlapcard', 'phototabs', 'reviewcard', 'twinphotos', 'ringcard', 'shapeform', 'framedphoto', 'gallerywall', 'cardstack', 'videorows', 'gradprice', 'teamrow', 'bentovp', 'roundphoto', 'photopairs', 'offsetphoto', 'decocard'].includes(type) || !!aboutBlocks.SPECS[type]) { ids.add(id); out.push(blk); }   // a wall, cascade, collage, trail, wave, photo cards or stacked cards shows the site's own content even when empty
   });
   return out.slice(0, MAX_BLOCKS);
 }

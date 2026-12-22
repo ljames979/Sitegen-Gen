@@ -22,7 +22,7 @@
     <div class="block-bar">
       <input type="hidden" name="block_type" value="<%= b.type %>">
       <input type="hidden" name="block_id" value="<%= b.id || '' %>">
-      <strong class="block-kind"><%= ({ steps: 'Numbered steps', features: 'Feature cards', cta: 'Closing call-to-action band', chips: 'Area / location chips', strip: 'Side-scrolling photo strip', split: 'Heading + text (split)', pricing: 'Pricing / packages', team: 'Team / staff', stats: 'Numbers (count up)', video: 'Video', tabs: 'Tabs', accordion: 'Open-and-close list (accordion)', wall: 'Brand wall (moving cards)', cascade: 'Card cascade (cards deal into a stack)', photoBanner: 'Photo banner (rounded photo, words on a fade)', beforeAfter: 'Before / after sliders', collage: 'Word carousel collage', trail: 'Photo trail', wave: 'Photo wave', bigwords: 'Big words with a photo', story: 'Scroll story', path: 'Path travel', zoomword: 'Zoom through the word', morph: 'Shape morph', nodes: 'Connected photo cards', shapes: 'Rolling words with photo shapes', stack: 'Stacked cards (turn as you scroll)', herocard: 'Hero card (big title, picture or reel, bar along the bottom)', aboutphone: 'About with phone (photo in soft shapes, words and phone)', thirds: 'Photo, words and a big letter (three columns)', mosaic: 'Photo mosaic hero (big title, six stepped photos)', crossband: 'Card over a color band (photo, checklist, colored card)', advice: 'Photo with round-photo points', photoblend: 'Photo that blends in', patterns: 'Gradient pattern (checks, retro, facets, confetti, arrows, boards, panes)', overlapcard: 'Photo over a text card (patterned shape, white card, dark button)', phototabs: 'Photo picks the words (up to 4 photos, each with its own card and color)', reviewcard: 'Reviews on a card (big photo, up to 3 reviews, your colors)', twinphotos: 'Two photos and links (big colored heading, two square photos, links on a tall panel)', ringcard: 'Words and photo with rings (white words panel, big photo, striped circle and ring)', shapeform: 'Contact form with shapes (your form on a card over a photo, colored shapes)', framedphoto: 'Photo in frames with a card (wide photo, color blocks, white card)', roundphoto: 'Round photo with a color card (round photo, rings and dots, color card)', gradprice: 'Gradient pricing cards (as many cards as you need, each in a gradient you pick)', bentovp: 'Bento grid of numbers, logos and photos (dark mode; add or remove tiles)', cardstack: 'Rotating card stack (menu, big words, photo or video cards that turn)', skyhero: 'Centered words over a full photo (menu, big centered words and buttons over a photo across the whole block)', videorows: 'Video windows that take turns (video or photo in a window, pill and words beside it)', photopairs: 'Photo and words pairs (label, heading, photos each beside a words tile)', offsetphoto: 'Photo on two color blocks (label, big heading, words, button; every color your own)' })[b.type] || (aboutBlocks.SPECS[b.type] ? aboutBlocks.GROUP_NAMES[aboutBlocks.SPECS[b.type].group] + ': ' + aboutBlocks.SPECS[b.type].name : 'Photo + text') %></strong>
+      <strong class="block-kind"><%= ({ steps: 'Numbered steps', features: 'Feature cards', cta: 'Closing call-to-action band', chips: 'Area / location chips', strip: 'Side-scrolling photo strip', split: 'Heading + text (split)', pricing: 'Pricing / packages', team: 'Team / staff', stats: 'Numbers (count up)', video: 'Video', tabs: 'Tabs', accordion: 'Open-and-close list (accordion)', wall: 'Brand wall (moving cards)', cascade: 'Card cascade (cards deal into a stack)', photoBanner: 'Photo banner (rounded photo, words on a fade)', beforeAfter: 'Before / after sliders', collage: 'Word carousel collage', trail: 'Photo trail', wave: 'Photo wave', bigwords: 'Big words with a photo', story: 'Scroll story', path: 'Path travel', zoomword: 'Zoom through the word', morph: 'Shape morph', nodes: 'Connected photo cards', shapes: 'Rolling words with photo shapes', stack: 'Stacked cards (turn as you scroll)', herocard: 'Hero card (big title, picture or reel, bar along the bottom)', aboutphone: 'About with phone (photo in soft shapes, words and phone)', thirds: 'Photo, words and a big letter (three columns)', mosaic: 'Photo mosaic hero (big title, six stepped photos)', crossband: 'Card over a color band (photo, checklist, colored card)', advice: 'Photo with round-photo points', photoblend: 'Photo that blends in', patterns: 'Gradient pattern (checks, retro, facets, confetti, arrows, boards, panes)', overlapcard: 'Photo over a text card (patterned shape, white card, dark button)', phototabs: 'Photo picks the words (up to 4 photos, each with its own card and color)', reviewcard: 'Reviews on a card (big photo, up to 3 reviews, your colors)', twinphotos: 'Two photos and links (big colored heading, two square photos, links on a tall panel)', ringcard: 'Words and photo with rings (white words panel, big photo, striped circle and ring)', shapeform: 'Contact form with shapes (your form on a card over a photo, colored shapes)', framedphoto: 'Photo in frames with a card (wide photo, color blocks, white card)', roundphoto: 'Round photo with a color card (round photo, rings and dots, color card)', gradprice: 'Gradient pricing cards (as many cards as you need, each in a gradient you pick)', bentovp: 'Bento grid of numbers, logos and photos (dark mode; add or remove tiles)', cardstack: 'Rotating card stack (menu, big words, photo or video cards that turn)', videorows: 'Video windows that take turns (video or photo in a window, pill and words beside it)', teamrow: 'Team cards that scroll (portrait, name and job title on each card)', photopairs: 'Photo and words pairs (label, heading, photos each beside a words tile)', offsetphoto: 'Photo on two color blocks (label, big heading, words, button; every color your own)' })[b.type] || (aboutBlocks.SPECS[b.type] ? aboutBlocks.GROUP_NAMES[aboutBlocks.SPECS[b.type].group] + ': ' + aboutBlocks.SPECS[b.type].name : 'Photo + text') %></strong>
       <span class="block-actions">
         <button type="button" class="btn-secondary" data-block="up" title="Move up">&uarr;</button>
         <button type="button" class="btn-secondary" data-block="down" title="Move down">&darr;</button>
@@ -492,19 +492,14 @@
       <input type="text" class="vr-label" maxlength="60" value="<%= vrOwn.label %>" placeholder="e.g. How it works">
       <label>Words under the heading (optional; each line is a paragraph, up to 2)</label>
       <textarea class="vr-text" rows="2" maxlength="800" placeholder="A sentence that leads into the rows"><%= vrOwn.text.join('\n') %></textarea>
-    <% } else if (b.type === 'skyhero') { %>
-      <% const dkOwn = skyHero.parse(b.body); %>
-      <textarea name="block_body" class="dk-body" hidden><%= b.body || '' %></textarea>
-      <p class="hint">The heading above is the big centered title. When this block opens your home page, Google reads it as the page's main heading (h1), so say what you do and where, e.g. "Family law help in [Orlando]". Put a word in [square brackets] to make it slanted and in the accent color.</p>
+    <% } else if (b.type === 'teamrow') { %>
+      <% const trOwn = teamRow.parse(b.body); %>
+      <textarea name="block_body" class="tr-body" hidden><%= b.body || '' %></textarea>
+      <p class="hint">The heading above is the big line over the cards, e.g. "Meet the people behind [the work]". Put a word in [square brackets] to make it slanted. Leave a box empty and it doesn't show.</p>
       <label>Small line over the heading (optional)</label>
-      <input type="text" class="dk-label" maxlength="60" value="<%= dkOwn.label %>" placeholder="e.g. Open 7 days a week">
-      <label>Words under the heading (each line is a paragraph, up to 2)</label>
-      <textarea class="dk-text" rows="3" maxlength="800" placeholder="A sentence or two that says who you help and why they should pick you"><%= dkOwn.text.join('\n') %></textarea>
-      <label>Second button (optional; the Button boxes below are the first, filled button)</label>
-      <div class="upload-row">
-        <input type="text" class="dk-b2t" maxlength="40" value="<%= dkOwn.button2 ? dkOwn.button2.text : '' %>" placeholder="Words, e.g. See prices">
-        <input type="text" class="dk-b2u" maxlength="500" value="<%= dkOwn.button2 ? dkOwn.button2.url : '' %>" placeholder="Link, e.g. #services or tel:4075550100">
-      </div>
+      <input type="text" class="tr-label" maxlength="60" value="<%= trOwn.label %>" placeholder="e.g. Our team">
+      <label>Words under the heading (optional; each line is a paragraph, up to 2)</label>
+      <textarea class="tr-text" rows="2" maxlength="800" placeholder="A sentence about the people who look after your customers"><%= trOwn.text.join('\n') %></textarea>
     <% } else if (b.type === 'cardstack') { %>
       <% const csOwn = cardStack.parse(b.body); %>
       <textarea name="block_body" class="cs-body" hidden><%= b.body || '' %></textarea>
@@ -536,6 +531,14 @@
       <input type="text" class="pc-label" maxlength="60" value="<%= pcOwn.label %>" placeholder="e.g. Pricing">
       <label>Words under the heading (each line is a paragraph, up to 2)</label>
       <textarea class="pc-text" rows="2" maxlength="800" placeholder="A sentence or two, e.g. Pick the plan that fits. No hidden fees."><%= pcOwn.text.join('\n') %></textarea>
+    <% } else if (b.type === 'archteam') { %>
+      <% const atOwn = archTeam.parse(b.body); %>
+      <textarea name="block_body" class="at-body" hidden><%= b.body || '' %></textarea>
+      <p class="hint">The heading above is the big line over the photos, e.g. "The people behind the work". Put a word in [square brackets] to make it slanted.</p>
+      <label>Small line over the heading (optional)</label>
+      <input type="text" class="at-label" maxlength="60" value="<%= atOwn.label %>" placeholder="e.g. Our team">
+      <label>Words under the heading (optional; each line is a paragraph, up to 2)</label>
+      <textarea class="at-text" rows="2" maxlength="800" placeholder="A sentence about your team"><%= atOwn.text.join('\n') %></textarea>
     <% } else if (b.type === 'framedphoto') { %>
       <% const fpOwn = framedPhoto.parse(b.body); %>
       <textarea name="block_body" class="fp-body" hidden><%= b.body || '' %></textarea>
@@ -1024,34 +1027,41 @@
       </select>
       <label style="font-weight: 400;"><input type="checkbox" class="vr-bars"<%= vrOwn2.bars ? ' checked' : '' %>> Show the little sound-wave marks over the words</label>
       <p class="hint">Each row takes a short video (.mp4 or .webm, up to 60 MB; it plays silently on a loop, and visitors can turn the sound on or pause it) or a photo. Landscape clips (about 16:10) fit the window best. Fill in "What the video or photo shows" so Google and screen readers know what is in each window. With no rows, your services fill them. On phones each window sits above its words. The Button boxes below add one button under the rows (optional).</p>
-    <% } else if (b.type === 'skyhero') { %>
-      <% const dkOwn2 = skyHero.parse(b.body); %>
-      <label>Photo across the whole block (or a short .mp4 / .webm video; empty = a dusk city skyline picture)</label>
-      <div class="upload-row">
-        <input type="url" name="block_image" value="<%= b.imageUrl || '' %>" placeholder="Photo or .mp4 / .webm video: https://... or upload">
-        <input type="file" accept="video/mp4,video/webm,image/*" class="file-input" hidden>
-        <button type="button" class="btn-secondary upload-btn">Upload</button>
-        <button type="button" class="btn-secondary pick-btn">Choose photo</button>
+    <% } else if (b.type === 'teamrow') { %>
+      <% const trOwn2 = teamRow.parse(b.body); %>
+      <input type="hidden" name="block_image" value="">
+      <label>People (as many as you like, up to <%= teamRow.MAX_PEOPLE %>; the row scrolls sideways)</label>
+      <div class="tr-people">
+        <% (trOwn2.people.length ? trOwn2.people : [{}, {}, {}, {}]).forEach((r, n) => { %>
+        <fieldset class="tr-person" style="border: 1px solid #d6d9de; border-radius: 10px; padding: .6rem .8rem .8rem; margin: 0 0 .8rem;">
+          <legend style="font-size: .85rem; font-weight: 600; padding: 0 .3rem;">Person <span class="tr-num"><%= n + 1 %></span></legend>
+          <div class="upload-row">
+            <input type="url" class="tr-url" value="<%= r.src || '' %>" placeholder="Portrait photo: https://... or upload (tall photos fit best)">
+            <input type="file" accept="image/*" class="file-input" hidden>
+            <button type="button" class="btn-secondary upload-btn">Upload</button>
+            <button type="button" class="btn-secondary pick-btn">Choose photo</button>
+          </div>
+          <div class="upload-row">
+            <input type="text" class="tr-name" maxlength="60" value="<%= r.name || '' %>" placeholder="Name, e.g. Maria Lopez">
+            <input type="text" class="tr-role" maxlength="80" value="<%= r.role || '' %>" placeholder="Job title, e.g. Head groomer">
+          </div>
+          <input type="text" class="tr-alt" maxlength="140" value="<%= r.alt || '' %>" placeholder="What the photo shows, for Google (empty = the name and job title)">
+          <button type="button" class="btn-secondary tr-up" title="Move this person up (earlier in the row)">&uarr;</button>
+          <button type="button" class="btn-secondary tr-down" title="Move this person down (later in the row)">&darr;</button>
+          <button type="button" class="btn-secondary tr-remove">Remove person</button>
+        </fieldset>
+        <% }) %>
       </div>
-      <label>What the photo shows, for Google and screen readers</label>
-      <input type="text" class="dk-alt" maxlength="140" value="<%= dkOwn2.alt %>" placeholder="e.g. Our office building downtown at dusk">
-      <label>Which part of the photo stays in view</label>
-      <select class="dk-focus">
-        <% skyHero.FOCUS.forEach(o => { %><option value="<%= o[0] %>" <%= dkOwn2.focus === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      <button type="button" class="btn-secondary" data-tradd data-max="<%= teamRow.MAX_PEOPLE %>">+ Add person</button>
+      <label>Colors</label>
+      <select class="tr-look">
+        <% teamRow.LOOKS.forEach(o => { %><option value="<%= o[0] %>" <%= trOwn2.look === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
       </select>
-      <label>Dark veil over the photo</label>
-      <select class="dk-shade">
-        <% skyHero.SHADES.forEach(o => { %><option value="<%= o[0] %>" <%= dkOwn2.shade === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      <label>Letters</label>
+      <select class="tr-font">
+        <% teamRow.FONTS.forEach(o => { %><option value="<%= o[0] %>" <%= trOwn2.font === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
       </select>
-      <label style="font-weight: 400;"><input type="checkbox" class="dk-own-btn"<%= dkOwn2.btn ? ' checked' : '' %>> My own button color (unticked = your brand color)</label>
-      <input type="color" class="dk-btn" value="<%= dkOwn2.btn || '#005032' %>">
-      <label style="font-weight: 400;"><input type="checkbox" class="dk-own-accent"<%= dkOwn2.accent ? ' checked' : '' %>> My own color for the small line and the [slanted] word (unticked = warm gold)</label>
-      <input type="color" class="dk-accent" value="<%= dkOwn2.accent || '#e2c496' %>">
-      <label>Menu</label>
-      <select name="block_side">
-        <% skyHero.MENUS.forEach(o => { %><option value="<%= o[0] %>" <%= skyHero.cleanSide(b.side) === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
-      </select>
-      <p class="hint">Wide landscape photos (at least 1920 pixels across) look best; the middle of the photo sits behind the words. Even the "Light" veil keeps the words readable on a bright photo. With the menu on and this block first on a Blocks home page, it fills the screen and your usual menu bar slides in once visitors scroll past it. A video plays silently on a loop with a pause button, and stands still for visitors who turn motion off.</p>
+      <p class="hint">Use real photos of your team; portrait photos (taller than wide, about 4:5) fit the cards best, and faces stay near the top. With no people added, four [Name] cards show until you fill them in. Visitors scroll the row with a finger or trackpad, the arrow keys, or the round buttons beside the heading. The Button boxes below add one button under the heading (optional). Picking a background under Colors and background replaces the teal or brand band.</p>
     <% } else if (b.type === 'cardstack') { %>
       <% const csOwn2 = cardStack.parse(b.body); %>
       <input type="hidden" name="block_image" value="">
@@ -1174,6 +1184,50 @@
         <% gradPrice.PANELS.forEach(o => { %><option value="<%= o[0] %>" <%= pcOwn2.panel === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
       </select>
       <p class="hint">Pick each card's gradient from the menu or press Browse to see them all, including the 284-gradient library. "Automatic" cards take gradients made from your brand colors. A card needs at least a name, a price or a line of what is included to show. Its words pick white or dark, whichever reads best on its gradient. A card without its own button uses the Button boxes below (leave both empty for no button).</p>
+    <% } else if (b.type === 'archteam') { %>
+      <% const atOwn2 = archTeam.parse(b.body); %>
+      <input type="hidden" name="block_image" value="">
+      <label>People (as many as you like, up to <%= archTeam.MAX_PEOPLE %>; they fill the rows from left to right)</label>
+      <div class="at-people">
+        <% (atOwn2.people.length ? atOwn2.people : [{}, {}, {}, {}]).forEach((r, n) => { %>
+        <fieldset class="at-person" style="border: 1px solid #d6d9de; border-radius: 10px; padding: .6rem .8rem .8rem; margin: 0 0 .8rem;">
+          <legend style="font-size: .85rem; font-weight: 600; padding: 0 .3rem;">Person <span class="at-num"><%= n + 1 %></span></legend>
+          <div class="upload-row">
+            <input type="url" class="at-photo" value="<%= r.photo || '' %>" placeholder="Headshot: https://... or upload (a square photo fits best)">
+            <input type="file" accept="image/*" class="file-input" hidden>
+            <button type="button" class="btn-secondary upload-btn">Upload</button>
+            <button type="button" class="btn-secondary pick-btn">Choose photo</button>
+          </div>
+          <div class="upload-row">
+            <input type="text" class="at-name" maxlength="60" value="<%= r.name || '' %>" placeholder="Name, e.g. Jordan Lee">
+            <input type="text" class="at-role" maxlength="80" value="<%= r.role || '' %>" placeholder="Job title, e.g. Head of operations">
+          </div>
+          <input type="text" class="at-link" maxlength="500" value="<%= r.link || '' %>" placeholder="LinkedIn or other profile link (optional), e.g. https://www.linkedin.com/in/...">
+          <input type="text" class="at-alt" maxlength="140" value="<%= r.alt || '' %>" placeholder="What the photo shows, for Google (empty = the name and job title)">
+          <button type="button" class="btn-secondary at-up" title="Move this person up">&uarr;</button>
+          <button type="button" class="btn-secondary at-down" title="Move this person down">&darr;</button>
+          <button type="button" class="btn-secondary at-remove">Remove person</button>
+        </fieldset>
+        <% }) %>
+      </div>
+      <button type="button" class="btn-secondary" data-atadd data-max="<%= archTeam.MAX_PEOPLE %>">+ Add person</button>
+      <label>People across on wide screens</label>
+      <select class="at-cols">
+        <% archTeam.COLS.forEach(o => { %><option value="<%= o[0] %>" <%= atOwn2.cols === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <label>Photo frame</label>
+      <select class="at-shape">
+        <% archTeam.SHAPES.forEach(o => { %><option value="<%= o[0] %>" <%= atOwn2.shape === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <label>Job title style</label>
+      <select class="at-roles">
+        <% archTeam.ROLES.forEach(o => { %><option value="<%= o[0] %>" <%= atOwn2.roles === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <div class="upload-row" style="align-items: center;">
+        <label style="font-weight: 400; margin: 0;"><input type="checkbox" class="at-band-on"<%= atOwn2.band !== 'off' ? ' checked' : '' %>> Soft color band behind the photos, starting halfway down the first row:</label>
+        <input type="color" class="at-band" value="<%= atOwn2.band !== 'off' ? atOwn2.band : archTeam.DEFAULT_BAND %>" title="Band color">
+      </div>
+      <p class="hint">Each person needs at least a photo, a name or a job title to show. Use real names and titles only. With nobody filled in, the page shows [Name] and [Job title] cards to replace before launch. Square headshots with the face near the middle fit the arch best. A LinkedIn link shows the LinkedIn mark; an email (mailto:) or any other link shows a small mail or arrow mark. Names and titles on the band turn dark or white, whichever reads best on its color. Phones show two people across, tablets three. The Button boxes below add one button under the team (optional).</p>
     <% } else if (b.type === 'framedphoto') { %>
       <label>Photo (leave empty to use your About photo, or another of your site's photos)</label>
       <div class="upload-row">
@@ -1364,7 +1418,7 @@
       </select>
       <% } %>
     <% } %>
-    <div class="upload-row blk-btnrow">
+    <div class="upload-row blk-btnrow"<%- b.type === 'bookcall' ? ' style="display: none;"' : '' %>>
       <input type="text" name="block_buttonText" maxlength="40" value="<%= b.buttonText || '' %>" placeholder="Button text (optional)">
       <input type="url" name="block_buttonUrl" value="<%= b.buttonUrl || '' %>" placeholder="Button link, e.g. /site/name/contact">
     </div>
@@ -1674,8 +1728,9 @@
 <template id="tpl-block-shapeform"><% renderBlock({ type: 'shapeform' }); %></template>
 <template id="tpl-block-framedphoto"><% renderBlock({ type: 'framedphoto' }); %></template>
 <template id="tpl-block-cardstack"><% renderBlock({ type: 'cardstack' }); %></template>
-<template id="tpl-block-skyhero"><% renderBlock({ type: 'skyhero' }); %></template>
+<template id="tpl-block-phonehand"><% renderBlock({ type: 'phonehand' }); %></template>
 <template id="tpl-block-videorows"><% renderBlock({ type: 'videorows' }); %></template>
+<template id="tpl-block-teamrow"><% renderBlock({ type: 'teamrow' }); %></template>
 <template id="tpl-block-gradprice"><% renderBlock({ type: 'gradprice' }); %></template>
 <template id="tpl-block-bentovp"><% renderBlock({ type: 'bentovp' }); %></template>
 <template id="tpl-block-gallerywall"><% renderBlock({ type: 'gallerywall' }); %></template>
@@ -1733,6 +1788,7 @@
     });
     if (window.sgFilmUi) window.sgFilmUi(row);
     if (window.sgDecoFill) window.sgDecoFill(row);   // Decorative card: its boxes from the saved body
+    if (window.sgBcFill && row.querySelector('.bc-body')) window.sgBcFill(row, item.block.body);   // Book a call: its boxes from the saved body
     const wallSide = row.querySelector('.wall-side');
     if (wallSide) { const parts = wallSide.value.split(':'); Array.prototype.forEach.call(row.querySelectorAll('.wall-opts select'), function (x, n) { if (parts[n]) x.value = parts[n]; }); }
     const gpSide = row.querySelector('.gp-side');   // Gradient pattern: its pattern, look, motion and version
@@ -1827,6 +1883,20 @@
         ['url', 'title', 'tag', 'heading', 'words'].forEach(function (k, j) { f.querySelector('.vr-' + k).value = r[j] || ''; });
         f.querySelector('.vr-pill').value = r[5] || ''; f.querySelector('.vr-alt').value = r[6] || '';
         f.querySelector('.vr-num').textContent = n + 1;
+      });
+    }
+    const trBody = row.querySelector('.tr-body');
+    if (trBody) {   // Team cards that scroll: the words, then one box per person
+      const tv = { label: '', text: [], look: 'teal', font: 'serif', people: [] };
+      String(item.block.body || '').split('\n').forEach(function (l) { const m = /^(label|text|look|font|person):\s?(.*)$/.exec(l.trim()); if (!m) return; if (m[1] === 'text') tv.text.push(m[2]); else if (m[1] === 'person') tv.people.push(m[2].split('|').map(function (x) { return x.trim(); })); else tv[m[1]] = m[2].trim(); });
+      row.querySelector('.tr-label').value = tv.label; row.querySelector('.tr-text').value = tv.text.join('\n');
+      row.querySelector('.tr-look').value = tv.look || 'teal'; row.querySelector('.tr-font').value = tv.font || 'serif';
+      const list = row.querySelector('.tr-people'), first = list.querySelector('.tr-person');
+      while (list.children.length < tv.people.length) list.appendChild(first.cloneNode(true));
+      Array.prototype.forEach.call(list.querySelectorAll('.tr-person'), function (f, n) {
+        const r = tv.people[n] || [];
+        ['url', 'name', 'role', 'alt'].forEach(function (k, j) { f.querySelector('.tr-' + k).value = r[j] || ''; });
+        f.querySelector('.tr-num').textContent = n + 1;
       });
     }
     const pcBody = row.querySelector('.pc-body');

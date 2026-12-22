@@ -213,4 +213,4 @@ const PRESETS = [
   }
 ];
 
-module.exports = { TYPES, TYPE_IDS, HAS_OPTIONS, MAX_FIELDS, MAX_STEPS, PRESETS, normalize, fromBody, stepsOf, validate, answersText, parseAnswers };
+module.exports = { TYPES, TYPE_IDS, HAS_OPTIONS, MAX_FIELDS, MAX_STEPS, PRESETS, normalize, cleanOptions, fromBody, stepsOf, validate, answersText, parseAnswers };

@@ -75,7 +75,7 @@ function claimHref(site, basePath) {
   const items = ((site && site.sections && site.sections.blocks) || {}).items || [];
   const home = items.filter(b => (b.page || 'home') === 'home');
   if (home.some(b => b.type === 'quotehero')) return '#quote';
-  if (home.some(b => b.type === 'shapeform')) return '#form';
+  if (home.some(b => b.type === 'shapeform' || b.type === 'bookcall')) return '#form';
   return (basePath || '') + '/contact';
 }
 // The town's own page, when the Trust section has one with words for it
