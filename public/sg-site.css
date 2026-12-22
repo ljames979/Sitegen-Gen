@@ -2328,6 +2328,75 @@ a.sg-so-count:hover .sg-so-ring { transform: scale(1.06); }
   .blk-cardstack .sg-mh-links { background: var(--cs-bg); }
 }
 
+/* Phone in a hand over a photo (phonehand.js): centered words and buttons on a deep color, then a full-bleed photo with
+   a drawn hand holding a phone rising out of its middle (the phone's top stands above the photo). Mobile first. */
+.blk-phonehand { position: relative; overflow: hidden; isolation: isolate; padding: clamp(.8rem, 2.5svh, 1.6rem) 0 0; color: var(--ph-ink, #fff); background: var(--ph-bg, #092b24); }
+.blk-phonehand .sg-ph-bar { z-index: 10; margin-bottom: clamp(1.6rem, 6svh, 3.6rem); }
+.blk-phonehand .sg-mh-name, .blk-phonehand .sg-mh-links a { color: var(--ph-ink, #fff); }
+.blk-phonehand .sg-mh-links a:hover { color: var(--ph-ink, #fff); opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+.blk-phonehand .sg-mh-call { background: var(--ph-accent); color: var(--ph-on); border-radius: 999px; }
+.blk-phonehand .sg-mh-burger span { background: var(--ph-ink, #fff); }
+.blk-phonehand:not(.sg-ph-hasmenu) { padding-top: clamp(3rem, 9vw, 6rem); }
+.sg-ph-words { position: relative; z-index: 2; text-align: center; max-width: 52rem; }
+.sg-ph-label { display: inline-block; margin: 0 0 1.1rem; padding: .35rem .9rem; border-radius: 999px; font-size: .8rem; font-weight: 600; letter-spacing: .04em; color: var(--ph-ink, #fff); background: color-mix(in srgb, var(--ph-ink, #fff) 10%, transparent); border: 1px solid color-mix(in srgb, var(--ph-ink, #fff) 18%, transparent); }
+.blk .sg-ph-h { margin: 0 auto; max-width: 14ch; font-family: var(--heading-font, inherit); font-size: clamp(2.4rem, 7.4vw, 5.4rem); line-height: 1.02; font-weight: 600; letter-spacing: -.03em; color: var(--ph-ink, #fff); text-wrap: balance; }
+.blk .sg-ph-h .sg-hl { font-style: italic; font-weight: 400; color: inherit; background: none; }
+.sg-ph-text { margin: 1.1rem auto 0; max-width: 34rem; font-size: clamp(1rem, 1.4vw, 1.2rem); line-height: 1.55; color: var(--ph-muted); text-wrap: pretty; }
+.sg-ph-text + .sg-ph-text { margin-top: .6rem; }
+.sg-ph-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: clamp(1.4rem, 3vw, 2rem); }
+.sg-ph-btn, .sg-ph-btn2 { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .8rem 1.6rem; border-radius: 999px; font-weight: 600; font-size: 1rem; text-decoration: none; transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease; }
+.sg-ph-btn { background: var(--ph-accent); color: var(--ph-on); box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--ph-accent) 80%, #000); }
+.sg-ph-btn:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--ph-accent) 88%, var(--ph-ink, #fff)); }
+.sg-ph-btn2 { color: var(--ph-ink, #fff); border: 1.5px solid color-mix(in srgb, var(--ph-ink, #fff) 45%, transparent); }
+.sg-ph-btn2:hover { background: color-mix(in srgb, var(--ph-ink, #fff) 10%, transparent); }
+.blk-phonehand a:focus-visible, .blk-phonehand button:focus-visible { outline: 3px solid var(--ph-ink, #fff); outline-offset: 3px; box-shadow: 0 0 0 6px var(--ph-bg); }
+/* the scene: full width; the photo starts part-way down so the phone stands above its top edge */
+.sg-ph-scene { position: relative; z-index: 1; margin-top: clamp(2rem, 6vw, 3.6rem); height: clamp(440px, 118vw, 560px); }
+.sg-ph-photo { position: absolute; left: 0; right: 0; bottom: 0; top: 36%; overflow: hidden; background: linear-gradient(180deg, var(--ph-empty), color-mix(in srgb, var(--ph-empty) 70%, #000)); }
+.sg-ph-photo img, .sg-ph-photo video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sg-ph-hand { position: absolute; left: 50%; bottom: 0; height: 100%; aspect-ratio: 2 / 3; transform: translateX(-50%); container-type: inline-size; animation: sg-ph-rise 1.1s cubic-bezier(.2, .8, .2, 1) both; }
+.sg-ph-hand > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sg-ph-back { z-index: 1; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .35)); }
+.sg-ph-front { z-index: 3; pointer-events: none; }
+.sg-ph-ownhand img, .sg-ph-ownhand video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .35)); }
+/* the phone: 176 x 372 in the hand's 400 x 600 drawing */
+.sg-ph-phone { position: absolute; z-index: 2; left: 28%; top: 4%; width: 44%; height: 62%; box-sizing: border-box; padding: 1.6cqw; border-radius: 7.5cqw; background: linear-gradient(135deg, #2a302e, #0b0f0e 40%, #1b201e); box-shadow: inset 0 0 0 .4cqw rgba(255, 255, 255, .12), 0 30px 60px -20px rgba(0, 0, 0, .6); }
+.sg-ph-screen { position: relative; height: 100%; overflow: hidden; border-radius: 6cqw; background: #f6f7f6; color: #121614; font-size: 3.1cqw; line-height: 1.25; display: flex; flex-direction: column; gap: 2.6cqw; padding: 2.6cqw 3.2cqw; box-sizing: border-box; text-align: left; }
+.sg-ph-ownscreen { padding: 0; }
+.sg-ph-ownscreen img, .sg-ph-ownscreen video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.sg-ph-island { position: absolute; top: 2.2cqw; left: 50%; width: 15cqw; height: 4.2cqw; transform: translateX(-50%); border-radius: 99px; background: #0b0f0e; }
+.sg-ph-status { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 2.7cqw; padding: .3cqw 1.4cqw 0; }
+.sg-ph-status svg { width: 7cqw; height: auto; }
+.sg-ph-app { display: flex; align-items: center; gap: 2cqw; margin-top: 1.4cqw; font-weight: 700; font-size: 3.4cqw; min-width: 0; }
+.sg-ph-logo { flex: none; width: 7.4cqw; height: 7.4cqw; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: var(--ph-accent); color: var(--ph-on); font-size: 3.4cqw; }
+.sg-ph-logo img { width: 100%; height: 100%; object-fit: cover; }
+.sg-ph-appname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-ph-card { display: flex; flex-direction: column; gap: 1.2cqw; padding: 3.6cqw; border-radius: 3.6cqw; background: var(--ph-accent); color: var(--ph-on); min-height: 18cqw; justify-content: flex-end; }
+.sg-ph-small { font-size: 2.7cqw; opacity: .85; }
+.sg-ph-big { font-size: 4.3cqw; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.sg-ph-bar1, .sg-ph-bar2 { display: block; height: 2.4cqw; border-radius: 99px; background: currentColor; opacity: .35; width: 40%; }
+.sg-ph-bar2 { height: 4.4cqw; width: 70%; opacity: .6; }
+.sg-ph-rows { list-style: none; margin: 0; padding: 1cqw 3cqw; border-radius: 3.6cqw; background: #fff; box-shadow: 0 .6cqw 2.4cqw rgba(0, 0, 0, .06); }
+.sg-ph-rows li { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; padding: 2.4cqw 0; font-size: 2.9cqw; }
+.sg-ph-rows li + li { border-top: 1px solid #e7e9e8; }
+.sg-ph-rows li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-ph-rows li b { flex: none; font-weight: 700; }
+.sg-ph-skel li span, .sg-ph-skel li b { display: block; height: 2.2cqw; border-radius: 99px; background: #dfe3e1; }
+.sg-ph-skel li span { width: 55%; }
+.sg-ph-skel li b { width: 18%; }
+@keyframes sg-ph-rise { from { opacity: 0; transform: translate(-50%, 9%); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .sg-ph-hand { animation: none; } .sg-ph-btn, .sg-ph-btn2 { transition: none; } }
+body[data-motion="none"] .sg-ph-hand { animation: none; }
+@media (min-width: 700px) {
+  .sg-ph-scene { height: clamp(520px, 56vw, 820px); }
+  .sg-ph-photo { top: 30%; }
+}
+@media (max-width: 760px) {
+  /* phones: the block's menu folds behind its menu button (the same as the Photo mosaic hero's) */
+  .blk-phonehand .sg-mh-links { background: var(--ph-bg); }
+  .blk-phonehand .sg-mh-links a { color: var(--ph-ink, #fff); }
+}
+
 /* Video windows (videorows.js): rows that take turns, the owner's video or photo in an app-style window (three dots
    and a title in its top bar) on a colored "desktop" edge, and beside it a sound-wave mark, a shiny name pill and a
    short heading with a few lines of words. Phones: each window over its words. */

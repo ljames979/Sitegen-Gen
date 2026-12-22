@@ -7089,6 +7089,41 @@ test('rotating card stack: first on a Blocks home page it carries the menu and t
   assert.match(editor, /data-csadd/); assert.match(editor, /textarea\.cs-body/, 'the editor writes the block back');
 });
 
+test('phone in a hand hero: first on a Blocks home page it carries the menu and the h1; photo, drawn phone screen with the owner words; editor fields', async () => {
+  const c = makeClient();
+  const { siteId, editPath } = await basicSite(c, 'phonehand@example.com', 'Paws Spa', {});
+  const body = ['label: Now booking online', 'text: Book a groom from your phone.', 'button2: See prices | #services', 'alt: Happy dog on a green sofa',
+    'card: Your next visit | Sat 10:00 AM', 'row: Bath and brush | $45', 'skin: 2', 'btn: #1863db'].join('\n');
+  const f = { name: 'Paws Spa', hero_headline: 'Hi', contact_phone: '(407) 555-0100', theme_homeLayout: 'mix', theme_mix: JSON.stringify([{ k: 'blk', v: 'bphone01' }, { k: 'blk', v: 'bphone02' }]),
+    block_id: ['bphone01', 'bphone02'], block_type: ['phonehand', 'phonehand'], block_heading: ['Dog grooming in [Kissimmee]', 'Second one'], block_body: [body, 'screen: /uploads/app.png\nhand: /uploads/hand.png'],
+    block_image: ['/uploads/sofa.jpg', ''], block_side: ['menu', 'none'], block_buttonText: ['Book now', ''], block_buttonUrl: ['#contact', ''],
+    block_edge: ['none', 'none'], block_bg: ['none', 'none'], block_place: ['top', 'bottom'], block_page: ['home', 'home'] };
+  await c.post(editPath, f);
+  let html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.match(html, /<body class="[^"]*\bsg-mh-top\b/, 'its menu is the menu at the top');
+  assert.match(html, /<nav class="blk-inner sg-mh-bar sg-ph-bar" aria-label="Menu">/);
+  assert.match(html, /<h1 class="sg-ph-h">Dog grooming in <em class="sg-hl">Kissimmee<\/em><\/h1>/);
+  assert.match(html, /<h2 class="sg-ph-h">Second one<\/h2>/);
+  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, 'one h1 on the page');
+  assert.match(html, /--ph-bg: #092b24;[^"]*--ph-ink: #ffffff;[^"]*--ph-accent: #1863db; --ph-on: #ffffff;/);
+  assert.match(html, /<p class="sg-ph-label">Now booking online<\/p>/); assert.match(html, /<p class="sg-ph-text">Book a groom from your phone\.<\/p>/);
+  assert.match(html, /<a class="sg-ph-btn" href="#contact">Book now<\/a>/); assert.match(html, /<a class="sg-ph-btn2" href="#services">See prices<\/a>/);
+  assert.match(html, /<img src="\/uploads\/sofa\.jpg" alt="Happy dog on a green sofa" width="1920" height="1080" decoding="async" loading="eager" fetchpriority="high">/);
+  assert.match(html, /<span class="sg-ph-small">Your next visit<\/span><strong class="sg-ph-big">Sat 10:00 AM<\/strong>/);
+  assert.match(html, /<li><span>Bath and brush<\/span><b>\$45<\/b><\/li>/);
+  assert.match(html, /<span class="sg-ph-appname">Paws Spa<\/span>/);
+  assert.match(html, /<div class="sg-ph-hand sg-ph-ownhand">\s*<img src="\/uploads\/hand\.png"/, 'own hand photo replaces the drawing');
+  await c.post(editPath, { ...f, theme_mix: JSON.stringify([{ k: 'blk', v: 'bphone02' }, { k: 'blk', v: 'bphone01' }]) });
+  html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.doesNotMatch(html, /<body class="[^"]*\bsg-mh-top\b/, 'not first with a menu: the site menu bar stays');
+  assert.match(html, /<h2 class="sg-ph-h">Dog grooming/, 'lower down it is an h2');
+  const editor = await (await c.get(editPath)).text();
+  assert.match(editor, /data-newblock="phonehand"/); assert.match(editor, /<template id="tpl-block-phonehand">/);
+  assert.match(editor, /class="ph-cb"[^>]*value="Sat 10:00 AM"/); assert.match(editor, /class="ph-alt"[^>]*value="Happy dog on a green sofa"/);
+  assert.match(editor, /<option value="2" selected>Medium light<\/option>/);
+  assert.match(editor, /textarea\.ph-body/, 'the editor writes the block back');
+});
+
 test('video windows block: rows take turns, window with video or photo, pill, h3 per row, sound and pause buttons; editor fields', async () => {
   const c = makeClient();
   const { siteId, editPath } = await basicSite(c, 'videorows@example.com', 'Paws Spa', {});

@@ -1313,6 +1313,24 @@
           pcb.value = pcl.join('\n');
           return;
         }
+        var phb = row.querySelector('textarea.ph-body');   // Phone in a hand over a photo: words, second button, the phone screen, pictures, colors
+        if (phb) {
+          var ph1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var phl = [];
+          if (ph1(row.querySelector('.ph-label'))) phl.push('label: ' + ph1(row.querySelector('.ph-label')));
+          String(row.querySelector('.ph-text').value || '').split('\n').forEach(function (t) { t = ph1({ value: t }); if (t) phl.push('text: ' + t); });
+          if (ph1(row.querySelector('.ph-b2t')) && ph1(row.querySelector('.ph-b2u'))) phl.push('button2: ' + ph1(row.querySelector('.ph-b2t')) + ' | ' + ph1(row.querySelector('.ph-b2u')));
+          if (ph1(row.querySelector('.ph-alt'))) phl.push('alt: ' + ph1(row.querySelector('.ph-alt')));
+          if (ph1(row.querySelector('.ph-screen'))) phl.push('screen: ' + ph1(row.querySelector('.ph-screen')));
+          if (ph1(row.querySelector('.ph-cs')) || ph1(row.querySelector('.ph-cb'))) phl.push('card: ' + ph1(row.querySelector('.ph-cs')) + ' | ' + ph1(row.querySelector('.ph-cb')));
+          Array.prototype.forEach.call(row.querySelectorAll('.ph-row'), function (r) { var t = ph1(r.querySelector('.ph-rt')); if (t) phl.push('row: ' + t + ' | ' + ph1(r.querySelector('.ph-rv'))); });
+          if (ph1(row.querySelector('.ph-hand'))) phl.push('hand: ' + ph1(row.querySelector('.ph-hand')));
+          if (row.querySelector('.ph-skin').value !== '3') phl.push('skin: ' + row.querySelector('.ph-skin').value);
+          if (row.querySelector('.ph-own-bg').checked) phl.push('bg: ' + row.querySelector('.ph-bg').value);
+          if (row.querySelector('.ph-own-btn').checked) phl.push('btn: ' + row.querySelector('.ph-btn').value);
+          phb.value = phl.join('\n');
+          return;
+        }
         var csb = row.querySelector('textarea.cs-body');   // Rotating card stack: words, second button, points, pace, color, then one line per card
         if (csb) {
           var cs1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
