@@ -1093,3 +1093,42 @@
   });
   document.addEventListener('visibilitychange', function () { reels.forEach(function (r) { r.sync(); }); });
 })();
+
+// Team cards that scroll (teamrow.js): the round back / next buttons move the row by about one screen of cards and
+// turn faint at each end; they hide when every card already fits. The row itself scrolls by touch, trackpad and
+// keyboard (focus it, then the arrow keys). No smooth glide for visitors who turn motion off or a no-motion site.
+(function () {
+  var blocks = document.querySelectorAll('[data-sg-tr]');
+  if (!blocks.length) return;
+  var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (document.body && document.body.getAttribute('data-motion') === 'none');
+  Array.prototype.forEach.call(blocks, function (blk) {
+    var track = blk.querySelector('.sg-tr-track'), btns = blk.querySelectorAll('[data-tr-go]');
+    if (!track || !btns.length) return;
+    var step = function () {
+      var card = track.querySelector('.sg-tr-card'), gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      var w = card ? card.getBoundingClientRect().width + gap : track.clientWidth * 0.8;
+      return Math.max(w, Math.floor(track.clientWidth / w) * w);
+    };
+    var sync = function () {
+      var max = track.scrollWidth - track.clientWidth - 2;
+      Array.prototype.forEach.call(btns, function (b) {
+        b.hidden = max <= 0;
+        var end = +b.getAttribute('data-tr-go') < 0 ? track.scrollLeft <= 2 : track.scrollLeft >= max;
+        b.setAttribute('aria-disabled', end ? 'true' : 'false');
+      });
+    };
+    Array.prototype.forEach.call(btns, function (b) {
+      b.addEventListener('click', function () {
+        if (b.getAttribute('aria-disabled') === 'true') return;
+        track.scrollBy({ left: +b.getAttribute('data-tr-go') * step(), behavior: still ? 'auto' : 'smooth' });
+      });
+    });
+    var t = 0;
+    var onRowScroll = function () { if (!t) t = requestAnimationFrame(function () { t = 0; sync(); }); };   // the row's own sideways scroll, not the page's
+    track.addEventListener('scroll', onRowScroll, { passive: true });
+    window.addEventListener('resize', sync);
+    if ('ResizeObserver' in window) new ResizeObserver(sync).observe(track);
+    track.addEventListener('load', sync, true);
+    sync();
+  });
+})();
