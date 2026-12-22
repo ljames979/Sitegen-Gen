@@ -22,7 +22,7 @@
     <div class="block-bar">
       <input type="hidden" name="block_type" value="<%= b.type %>">
       <input type="hidden" name="block_id" value="<%= b.id || '' %>">
-      <strong class="block-kind"><%= ({ steps: 'Numbered steps', features: 'Feature cards', cta: 'Closing call-to-action band', chips: 'Area / location chips', strip: 'Side-scrolling photo strip', split: 'Heading + text (split)', pricing: 'Pricing / packages', team: 'Team / staff', stats: 'Numbers (count up)', video: 'Video', tabs: 'Tabs', accordion: 'Open-and-close list (accordion)', wall: 'Brand wall (moving cards)', cascade: 'Card cascade (cards deal into a stack)', photoBanner: 'Photo banner (rounded photo, words on a fade)', beforeAfter: 'Before / after sliders', collage: 'Word carousel collage', trail: 'Photo trail', wave: 'Photo wave', bigwords: 'Big words with a photo', story: 'Scroll story', path: 'Path travel', zoomword: 'Zoom through the word', morph: 'Shape morph', nodes: 'Connected photo cards', shapes: 'Rolling words with photo shapes', stack: 'Stacked cards (turn as you scroll)', herocard: 'Hero card (big title, picture or reel, bar along the bottom)', aboutphone: 'About with phone (photo in soft shapes, words and phone)', thirds: 'Photo, words and a big letter (three columns)', mosaic: 'Photo mosaic hero (big title, six stepped photos)', crossband: 'Card over a color band (photo, checklist, colored card)', advice: 'Photo with round-photo points', photoblend: 'Photo that blends in', patterns: 'Gradient pattern (checks, retro, facets, confetti, arrows, boards, panes)', overlapcard: 'Photo over a text card (patterned shape, white card, dark button)', phototabs: 'Photo picks the words (up to 4 photos, each with its own card and color)', reviewcard: 'Reviews on a card (big photo, up to 3 reviews, your colors)', twinphotos: 'Two photos and links (big colored heading, two square photos, links on a tall panel)', ringcard: 'Words and photo with rings (white words panel, big photo, striped circle and ring)', shapeform: 'Contact form with shapes (your form on a card over a photo, colored shapes)', framedphoto: 'Photo in frames with a card (wide photo, color blocks, white card)', roundphoto: 'Round photo with a color card (round photo, rings and dots, color card)', gradprice: 'Gradient pricing cards (as many cards as you need, each in a gradient you pick)', cardstack: 'Rotating card stack (menu, big words, photo or video cards that turn)', archteam: 'Team in arch photos (arch-framed headshots, names, job titles, LinkedIn links)', videorows: 'Video windows that take turns (video or photo in a window, pill and words beside it)', photopairs: 'Photo and words pairs (label, heading, photos each beside a words tile)', offsetphoto: 'Photo on two color blocks (label, big heading, words, button; every color your own)' })[b.type] || (aboutBlocks.SPECS[b.type] ? aboutBlocks.GROUP_NAMES[aboutBlocks.SPECS[b.type].group] + ': ' + aboutBlocks.SPECS[b.type].name : 'Photo + text') %></strong>
+      <strong class="block-kind"><%= ({ steps: 'Numbered steps', features: 'Feature cards', cta: 'Closing call-to-action band', chips: 'Area / location chips', strip: 'Side-scrolling photo strip', split: 'Heading + text (split)', pricing: 'Pricing / packages', team: 'Team / staff', stats: 'Numbers (count up)', video: 'Video', tabs: 'Tabs', accordion: 'Open-and-close list (accordion)', wall: 'Brand wall (moving cards)', cascade: 'Card cascade (cards deal into a stack)', photoBanner: 'Photo banner (rounded photo, words on a fade)', beforeAfter: 'Before / after sliders', collage: 'Word carousel collage', trail: 'Photo trail', wave: 'Photo wave', bigwords: 'Big words with a photo', story: 'Scroll story', path: 'Path travel', zoomword: 'Zoom through the word', morph: 'Shape morph', nodes: 'Connected photo cards', shapes: 'Rolling words with photo shapes', stack: 'Stacked cards (turn as you scroll)', herocard: 'Hero card (big title, picture or reel, bar along the bottom)', aboutphone: 'About with phone (photo in soft shapes, words and phone)', thirds: 'Photo, words and a big letter (three columns)', mosaic: 'Photo mosaic hero (big title, six stepped photos)', crossband: 'Card over a color band (photo, checklist, colored card)', advice: 'Photo with round-photo points', photoblend: 'Photo that blends in', patterns: 'Gradient pattern (checks, retro, facets, confetti, arrows, boards, panes)', overlapcard: 'Photo over a text card (patterned shape, white card, dark button)', phototabs: 'Photo picks the words (up to 4 photos, each with its own card and color)', reviewcard: 'Reviews on a card (big photo, up to 3 reviews, your colors)', twinphotos: 'Two photos and links (big colored heading, two square photos, links on a tall panel)', ringcard: 'Words and photo with rings (white words panel, big photo, striped circle and ring)', shapeform: 'Contact form with shapes (your form on a card over a photo, colored shapes)', framedphoto: 'Photo in frames with a card (wide photo, color blocks, white card)', roundphoto: 'Round photo with a color card (round photo, rings and dots, color card)', gradprice: 'Gradient pricing cards (as many cards as you need, each in a gradient you pick)', bentovp: 'Bento grid of numbers, logos and photos (dark mode; add or remove tiles)', cardstack: 'Rotating card stack (menu, big words, photo or video cards that turn)', videorows: 'Video windows that take turns (video or photo in a window, pill and words beside it)', photopairs: 'Photo and words pairs (label, heading, photos each beside a words tile)', offsetphoto: 'Photo on two color blocks (label, big heading, words, button; every color your own)' })[b.type] || (aboutBlocks.SPECS[b.type] ? aboutBlocks.GROUP_NAMES[aboutBlocks.SPECS[b.type].group] + ': ' + aboutBlocks.SPECS[b.type].name : 'Photo + text') %></strong>
       <span class="block-actions">
         <button type="button" class="btn-secondary" data-block="up" title="Move up">&uarr;</button>
         <button type="button" class="btn-secondary" data-block="down" title="Move down">&darr;</button>
@@ -507,6 +507,14 @@
       </div>
       <label>Short points along the bottom (one per line, up to 4; optional)</label>
       <textarea class="cs-points" rows="3" maxlength="300" placeholder="e.g. Same-day service&#10;Licensed and insured"><%= csOwn.points.join('\n') %></textarea>
+    <% } else if (b.type === 'bentovp') { %>
+      <% const btOwn = valueBento.parse(b.body); %>
+      <textarea name="block_body" class="bt-body" hidden><%= b.body || '' %></textarea>
+      <p class="hint">The heading above is the big centered line over the tiles, e.g. "Fast, careful and fairly priced: you get all three". Put a word in [square brackets] to make it slanted. Leave a box empty and it doesn't show.</p>
+      <label>Small line over the heading (optional)</label>
+      <input type="text" class="bt-label" maxlength="60" value="<%= btOwn.label %>" placeholder="e.g. Customers">
+      <label>Words under the heading (optional; each line is a paragraph, up to 2)</label>
+      <textarea class="bt-text" rows="2" maxlength="800" placeholder="A sentence that leads into the tiles"><%= btOwn.text.join('\n') %></textarea>
     <% } else if (b.type === 'gradprice') { %>
       <% const pcOwn = gradPrice.parse(b.body); %>
       <textarea name="block_body" class="pc-body" hidden><%= b.body || '' %></textarea>
@@ -1052,6 +1060,44 @@
       <label style="font-weight: 400;"><input type="checkbox" class="cs-own-bg"<%= csOwn2.bg ? ' checked' : '' %>> My own background color (unticked = deep night blue with a glow in your brand color)</label>
       <input type="color" class="cs-bg" value="<%= csOwn2.bg || '#0c0a1d' %>">
       <p class="hint">Each card takes a photo or a short video (.mp4 or .webm, up to 60 MB; it plays silently on a loop when its card is in front). Landscape pictures (about 16:10) fit best. Fill in "What the picture shows" so Google and screen readers know what is on each card. With no cards, your site's own photos fill them. Visitors who turn motion off see the stack standing still, and everyone gets a pause button.</p>
+    <% } else if (b.type === 'bentovp') { %>
+      <% const btOwn2 = valueBento.parse(b.body); %>
+      <input type="hidden" name="block_image" value=""><input type="hidden" name="block_side" value="auto">
+      <label>Tiles (as many as you like, up to <%= valueBento.MAX_TILES %>; they fill the grid left to right, number tiles are twice as wide)</label>
+      <div class="bt-tiles">
+        <% (btOwn2.tiles.length ? btOwn2.tiles : [{ kind: 'logo' }, { kind: 'photo' }, { kind: 'stat' }]).forEach((t, n) => { %>
+        <fieldset class="bt-tile" data-kind="<%= t.kind %>" style="border: 1px solid #d6d9de; border-radius: 10px; padding: .6rem .8rem .8rem; margin: 0 0 .8rem;">
+          <legend style="font-size: .85rem; font-weight: 600; padding: 0 .3rem;">Tile <span class="bt-num"><%= n + 1 %></span></legend>
+          <div class="upload-row">
+            <select class="bt-kind" aria-label="What this tile shows"><% valueBento.KINDS.forEach(o => { %><option value="<%= o[0] %>" <%= t.kind === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %></select>
+            <select class="bt-color" aria-label="This tile's color" title="This tile's color (photos fill the tile)"><% valueBento.COLORS.forEach(o => { %><option value="<%= o[0] %>" <%= (t.color || '') === o[0] ? 'selected' : '' %>>Color: <%= o[1].toLowerCase() %></option><% }) %></select>
+          </div>
+          <div class="upload-row bt-pic">
+            <input type="url" class="bt-src" value="<%= t.src || '' %>" placeholder="Photo or logo picture: https://... or upload">
+            <input type="file" accept="image/*" class="file-input" hidden>
+            <button type="button" class="btn-secondary upload-btn">Upload</button>
+            <button type="button" class="btn-secondary pick-btn">Choose photo</button>
+          </div>
+          <input type="text" class="bt-top bt-stat-only" maxlength="80" value="<%= t.top || '' %>" placeholder="Small line on top, e.g. Repeat bookings up by">
+          <input type="text" class="bt-big bt-no-photo" maxlength="24" value="<%= t.big || '' %>" placeholder="<%= t.kind === 'logo' ? 'Customer name (shown when there is no logo picture)' : 'Big number, e.g. 40% (only your real numbers)' %>">
+          <input type="text" class="bt-title bt-stat-only" maxlength="120" value="<%= t.title || '' %>" placeholder="Title under the number, e.g. More clients come back every month">
+          <input type="text" class="bt-sub bt-no-photo" maxlength="200" value="<%= t.sub || '' %>" placeholder="<%= t.kind === 'logo' ? 'Small line under the logo, e.g. 3 shops in Orlando' : 'A line under the title (optional)' %>">
+          <div class="upload-row">
+            <input type="text" class="bt-alt" maxlength="140" value="<%= t.alt || '' %>" placeholder="What the picture shows, for Google (e.g. Groomer drying a poodle)">
+            <input type="text" class="bt-link" maxlength="500" value="<%= t.link || '' %>" placeholder="Link for the whole tile (optional), e.g. #reviews">
+          </div>
+          <button type="button" class="btn-secondary bt-up" title="Move this tile earlier">&uarr;</button>
+          <button type="button" class="btn-secondary bt-down" title="Move this tile later">&darr;</button>
+          <button type="button" class="btn-secondary bt-remove">Remove tile</button>
+        </fieldset>
+        <% }) %>
+      </div>
+      <button type="button" class="btn-secondary" data-btadd data-max="<%= valueBento.MAX_TILES %>">+ Add tile</button>
+      <label>Background</label>
+      <select class="bt-panel">
+        <% valueBento.PANELS.forEach(o => { %><option value="<%= o[0] %>" <%= btOwn2.panel === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <p class="hint">Three kinds of tile: a customer's logo (upload it, or type their name), a square photo, and a wide number tile. Use only real numbers and real customers you have permission to show. With no tiles, the block shows the layout with [square-bracket] stand-ins to replace before launch. "Automatic" number tiles take near-black, bright blue and mint in turn; each color keeps its words easy to read. Fill in "What the picture shows" for photos and logos so Google and screen readers know what is there. On phones the grid has 2 columns. The Button boxes below add one button under the tiles (optional).</p>
     <% } else if (b.type === 'gradprice') { %>
       <% const pcOwn2 = gradPrice.parse(b.body), _pcFlat = [['', 'Automatic (from your colors)']].concat(..._lzCardGroups.map(g => g[1])); %>
       <input type="hidden" name="block_image" value=""><input type="hidden" name="block_side" value="auto">
@@ -1641,7 +1687,7 @@
 <template id="tpl-block-cardstack"><% renderBlock({ type: 'cardstack' }); %></template>
 <template id="tpl-block-videorows"><% renderBlock({ type: 'videorows' }); %></template>
 <template id="tpl-block-gradprice"><% renderBlock({ type: 'gradprice' }); %></template>
-<template id="tpl-block-archteam"><% renderBlock({ type: 'archteam' }); %></template>
+<template id="tpl-block-bentovp"><% renderBlock({ type: 'bentovp' }); %></template>
 <template id="tpl-block-gallerywall"><% renderBlock({ type: 'gallerywall' }); %></template>
 <template id="tpl-block-roundphoto"><% renderBlock({ type: 'roundphoto' }); %></template>
 <template id="tpl-block-photopairs"><% renderBlock({ type: 'photopairs' }); %></template>
@@ -1826,6 +1872,21 @@
         ['title', 'sub', 'from', 'price', 'per', 'bt', 'bu', 'badge'].forEach(function (k, i) { f.querySelector('.pc-' + k).value = p[i + 1] || ''; });
         f.querySelector('.pc-feats').value = c.f.join('\n');
         f.querySelector('.pc-num').textContent = n + 1;
+      });
+    }
+    const btBody = row.querySelector('.bt-body');
+    if (btBody) {   // Bento grid: the words, then one box per tile
+      const bv = { label: '', text: [], panel: 'dark', tiles: [] };
+      String(item.block.body || '').split('\n').forEach(function (l) { const m = /^(label|text|panel|tile):\s?(.*)$/.exec(l.trim()); if (!m) return; if (m[1] === 'text') bv.text.push(m[2]); else if (m[1] === 'tile') bv.tiles.push(m[2].split('|').map(function (x) { return x.trim(); })); else bv[m[1]] = m[2].trim(); });
+      row.querySelector('.bt-label').value = bv.label; row.querySelector('.bt-text').value = bv.text.join('\n');
+      row.querySelector('.bt-panel').value = bv.panel || 'dark';
+      const list = row.querySelector('.bt-tiles'), first = list.querySelector('.bt-tile');
+      while (list.children.length < bv.tiles.length) list.appendChild(first.cloneNode(true));
+      Array.prototype.forEach.call(list.querySelectorAll('.bt-tile'), function (f, n) {
+        const t = bv.tiles[n] || ['stat'];
+        ['kind', 'color', 'src', 'top', 'big', 'title', 'sub', 'alt', 'link'].forEach(function (k, j) { f.querySelector('.bt-' + k).value = t[j] || (k === 'kind' ? 'stat' : ''); });
+        f.dataset.kind = f.querySelector('.bt-kind').value;
+        f.querySelector('.bt-num').textContent = n + 1;
       });
     }
     const csBody = row.querySelector('.cs-body');

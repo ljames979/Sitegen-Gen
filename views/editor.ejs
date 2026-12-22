@@ -4,6 +4,7 @@
   <title>Edit <%= site.name %> — SiteGen</title>
   <%- include('partials-head') %>
   <style>
+    .bt-tile[data-kind="stat"] .bt-pic, .bt-tile[data-kind="stat"] .bt-alt, .bt-tile:not([data-kind="stat"]) .bt-stat-only, .bt-tile[data-kind="photo"] .bt-no-photo { display: none; }
     .editor-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 0; height: calc(100vh - 65px); }
     .editor-panel { overflow-y: auto; padding: 24px; }
     .preview-panel { border-left: 1px solid var(--border); background: #fff; display: flex; flex-direction: column; }
@@ -1265,22 +1266,18 @@
           vrb.value = vrl.join('\n');
           return;
         }
-        var atb = row.querySelector('textarea.at-body');   // Team in arch photos: words, looks, then one line per person
-        if (atb) {
-          var at1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
-          var atl = [];
-          if (at1(row.querySelector('.at-label'))) atl.push('label: ' + at1(row.querySelector('.at-label')));
-          String(row.querySelector('.at-text').value || '').split('\n').forEach(function (t) { t = at1({ value: t }); if (t) atl.push('text: ' + t); });
-          var atBand = row.querySelector('.at-band-on').checked ? row.querySelector('.at-band').value.toLowerCase() : 'off';
-          if (atBand !== '#f7f7f8') atl.push('band: ' + atBand);
-          if (row.querySelector('.at-cols').value !== '4') atl.push('cols: ' + row.querySelector('.at-cols').value);
-          if (row.querySelector('.at-shape').value !== 'arch') atl.push('shape: ' + row.querySelector('.at-shape').value);
-          if (row.querySelector('.at-roles').value !== 'mono') atl.push('roles: ' + row.querySelector('.at-roles').value);
-          Array.prototype.forEach.call(row.querySelectorAll('.at-person'), function (f) {
-            var p = ['photo', 'name', 'role', 'link', 'alt'].map(function (k) { return at1(f.querySelector('.at-' + k)); });
-            if (p[0] || p[1] || p[2]) atl.push('person: ' + p.join(' | '));
+        var btb = row.querySelector('textarea.bt-body');   // Bento grid: words, the panel, then one line per tile
+        if (btb) {
+          var bt1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var btl = [];
+          if (bt1(row.querySelector('.bt-label'))) btl.push('label: ' + bt1(row.querySelector('.bt-label')));
+          String(row.querySelector('.bt-text').value || '').split('\n').forEach(function (t) { t = bt1({ value: t }); if (t) btl.push('text: ' + t); });
+          if (row.querySelector('.bt-panel').value !== 'dark') btl.push('panel: ' + row.querySelector('.bt-panel').value);
+          Array.prototype.forEach.call(row.querySelectorAll('.bt-tile'), function (f) {
+            var p = ['kind', 'color', 'src', 'top', 'big', 'title', 'sub', 'alt', 'link'].map(function (k) { return bt1(f.querySelector('.bt-' + k)); });
+            if (p.slice(2).some(Boolean)) btl.push('tile: ' + p.join(' | '));
           });
-          atb.value = atl.join('\n');
+          btb.value = btl.join('\n');
           return;
         }
         var pcb = row.querySelector('textarea.pc-body');   // Gradient pricing cards: words, how the gradients are drawn, the panel, then each card and its list
@@ -1496,6 +1493,13 @@
       var n = +e.target.value;
       e.target.closest('.block-row').querySelectorAll('.sk-card').forEach(function (c, i) { c.hidden = i >= n; });
     });
+    document.addEventListener('change', function (e) {   // Bento grid: show only the boxes this kind of tile uses
+      if (!e.target.matches || !e.target.matches('select.bt-kind')) return;
+      var f = e.target.closest('.bt-tile'), k = e.target.value;
+      f.dataset.kind = k;
+      f.querySelector('.bt-big').placeholder = k === 'logo' ? 'Customer name (shown when there is no logo picture)' : 'Big number, e.g. 40% (only your real numbers)';
+      f.querySelector('.bt-sub').placeholder = k === 'logo' ? 'Small line under the logo, e.g. 3 shops in Orlando' : 'A line under the title (optional)';
+    });
     document.addEventListener('click', function (e) {
       var atAdd = e.target.closest('[data-atadd]');   // Team in arch photos: a new empty person at the end; move or remove one
       var atBtn = e.target.closest('.at-up, .at-down, .at-remove');
@@ -1537,6 +1541,27 @@
         else if (vrBtn.classList.contains('vr-up') && vrRow.previousElementSibling) vrList.insertBefore(vrRow, vrRow.previousElementSibling);
         else if (vrBtn.classList.contains('vr-down') && vrRow.nextElementSibling) vrList.insertBefore(vrRow.nextElementSibling, vrRow);
         vrNum(); syncStrips(); scheduleAutosave();
+        return;
+      }
+      var btAdd = e.target.closest('[data-btadd]');   // Bento grid: a new empty tile at the end; move or remove a tile
+      var btBtn = e.target.closest('.bt-up, .bt-down, .bt-remove');
+      if (btAdd || btBtn) {
+        var btList = btAdd ? btAdd.previousElementSibling : btBtn.closest('.bt-tiles');
+        var btNum = function () { Array.prototype.forEach.call(btList.querySelectorAll('.bt-tile'), function (f, n) { f.querySelector('.bt-num').textContent = n + 1; }); };
+        var btClear = function (f) { f.querySelectorAll('input, textarea').forEach(function (i) { if (i.type !== 'file') i.value = ''; }); f.querySelector('.bt-color').value = ''; };
+        if (btAdd) {
+          if (btList.children.length >= +(btAdd.dataset.max || 24)) return;
+          var btNew = btList.lastElementChild.cloneNode(true);
+          btClear(btNew);
+          btList.appendChild(btNew); btNum();
+          btNew.querySelector('.bt-kind').focus();
+          return;
+        }
+        var btRow = btBtn.closest('.bt-tile');
+        if (btBtn.classList.contains('bt-remove')) { if (btList.children.length > 1) btRow.remove(); else btClear(btRow); }
+        else if (btBtn.classList.contains('bt-up') && btRow.previousElementSibling) btList.insertBefore(btRow, btRow.previousElementSibling);
+        else if (btBtn.classList.contains('bt-down') && btRow.nextElementSibling) btList.insertBefore(btRow.nextElementSibling, btRow);
+        btNum(); syncStrips(); scheduleAutosave();
         return;
       }
       var pcAdd = e.target.closest('[data-pcadd]');   // Gradient pricing cards: a new empty card at the end, moving and removing cards
