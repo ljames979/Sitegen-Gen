@@ -2028,6 +2028,16 @@
         f.querySelector('.cs-num').textContent = n + 1;
       });
     }
+    const dkBody = row.querySelector('.dk-body');
+    if (dkBody) {   // Centered words over a full photo: the words, second button, veil, button color, photo spot, description
+      const sv = { label: '', text: [], button2: '', shade: 'medium', btn: '', accent: '', focus: 'center', alt: '' };
+      String(item.block.body || '').split('\n').forEach(function (l) { const m = /^(label|text|button2|shade|btn|accent|focus|alt):\s?(.*)$/.exec(l.trim()); if (!m) return; if (m[1] === 'text') sv.text.push(m[2]); else sv[m[1]] = m[2].trim(); });
+      row.querySelector('.dk-label').value = sv.label; row.querySelector('.dk-text').value = sv.text.join('\n');
+      const b2 = sv.button2.split('|'); row.querySelector('.dk-b2t').value = (b2[0] || '').trim(); row.querySelector('.dk-b2u').value = (b2[1] || '').trim();
+      row.querySelector('.dk-shade').value = sv.shade || 'medium'; row.querySelector('.dk-focus').value = sv.focus || 'center'; row.querySelector('.dk-alt').value = sv.alt;
+      row.querySelector('.dk-own-btn').checked = !!sv.btn; if (sv.btn) row.querySelector('.dk-btn').value = sv.btn;
+      row.querySelector('.dk-own-accent').checked = !!sv.accent; if (sv.accent) row.querySelector('.dk-accent').value = sv.accent;
+    }
     const gwBody = row.querySelector('.gw-body');
     if (gwBody) {
       const gv = { label: '', text: [], poster: '', fit: '' };

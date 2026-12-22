@@ -1058,6 +1058,53 @@
       <% if (cs.points.length) { %><ul class="blk-inner sg-cs-points" role="list"><% cs.points.forEach(p => { %><li><span class="sg-cs-dot" aria-hidden="true"></span><%= p %></li><% }) %></ul><% } %>
     </section>
   <% } %>
+  <% if (blk.type === 'landscape') { %>
+    <% const ls = landscapeHero.view(site, blk, typeof navPages !== 'undefined' ? navPages : [], typeof h1Blk !== 'undefined' && !!h1Blk && h1Blk === blk.id); %>
+    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-landscape blk-bg-<%= bg %><%= ec %> <%= ls.photo ? 'sg-ls-hasphoto' : 'sg-ls-drawn' %> <%= ls.dark ? 'sg-ls-dark' : 'sg-ls-light' %><%= ls.menu ? ' sg-ls-hasmenu' : '' %>" style="--ls-bg: <%= ls.bg %>; --ls-ink: <%= ls.ink %>; --edge: <%= ls.bg %>;"<%- ls.menu ? ' data-sg-mh-frame' : '' %><%- ls.hasVideo ? ' data-sg-ls' : '' %>>
+      <div class="sg-ls-scene" aria-hidden="true">
+        <% if (ls.photo && ls.photo.kind === 'video') { %><video class="sg-ls-photo" src="<%= ls.photo.src %>" muted loop playsinline autoplay preload="metadata"></video><% } else if (ls.photo) { %><img class="sg-ls-photo" src="<%= ls.photo.src %>" alt="" width="1920" height="1080" decoding="async" loading="eager"><% } else { %>
+        <svg class="sg-ls-mtn" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax slice" focusable="false">
+          <circle class="sg-ls-moon" cx="1210" cy="110" r="20"/>
+          <path class="sg-ls-r1" d="M0 360 L90 320 L170 338 L260 268 L330 296 L430 214 L500 252 L585 196 L660 240 L735 208 L820 262 L905 190 L990 236 L1080 178 L1160 230 L1250 206 L1340 262 L1440 236 V640 H0 Z"/>
+          <path class="sg-ls-snow" d="M430 214 L465 238 L478 230 L500 252 L478 244 L452 252 Z M585 196 L612 216 L628 210 L640 226 L614 226 L598 230 Z M905 190 L934 212 L948 206 L962 220 L936 222 L920 228 Z M1080 178 L1110 202 L1124 196 L1140 214 L1112 214 L1096 220 Z"/>
+          <path class="sg-ls-r2" d="M0 440 L120 372 L230 410 L340 344 L430 382 L540 326 L640 384 L760 330 L880 396 L990 350 L1110 404 L1220 360 L1330 410 L1440 380 V640 H0 Z"/>
+          <path class="sg-ls-r3" d="M0 540 L150 470 L290 512 L420 466 L560 520 L700 488 L840 530 L980 478 L1120 524 L1270 480 L1440 520 V640 H0 Z"/>
+        </svg><% } %>
+        <span class="sg-ls-shade"></span>
+      </div>
+      <% if (ls.menu) { %>
+      <nav class="blk-inner sg-mh-bar sg-ls-bar" aria-label="Menu">
+        <a class="sg-mh-name" href="<%= typeof basePath !== 'undefined' && basePath ? basePath : '/' %>"><% if (ls.menu.logo) { %><img src="<%= ls.menu.logo %>" alt="<%= ls.menu.name %> logo"><% } else { %><%= ls.menu.name %><% } %></a>
+        <% if (ls.menu.links.length) { %>
+        <button type="button" class="sg-mh-burger" aria-expanded="false" aria-label="Open the menu"><span></span><span></span><span></span></button>
+        <div class="sg-mh-links"><% ls.menu.links.forEach(l => { %><a href="<%= l.href %>"><%= l.label %></a><% }) %></div>
+        <% } %>
+        <div class="sg-mh-end"><% if (ls.menu.call) { %><a class="sg-mh-call" href="<%= ls.menu.call.href %>"><%= ls.menu.call.label %></a><% } %></div>
+      </nav>
+      <% } %>
+      <div class="blk-inner sg-ls">
+        <div class="sg-ls-words" data-reveal>
+          <% if (ls.label) { %><p class="sg-ls-label"><%= ls.label %></p><% } %>
+          <% if (blk.heading) { %><<%= ls.tag %> class="sg-ls-h"><%- ls.headingHtml %></<%= ls.tag %>><% } %>
+          <% ls.text.forEach(t => { %><p class="sg-ls-text"><%= t %></p><% }) %>
+          <% if (ls.button || ls.button2) { %><div class="sg-ls-btns">
+            <% if (ls.button) { %><a class="btn sg-ls-btn" href="<%= ls.button.url %>"<%- /^https?:/i.test(ls.button.url) ? ' target="_blank" rel="noopener"' : '' %>><%= ls.button.text %></a><% } %>
+            <% if (ls.button2) { %><a class="sg-ls-btn2" href="<%= ls.button2.url %>"<%- /^https?:/i.test(ls.button2.url) ? ' target="_blank" rel="noopener"' : '' %>><%= ls.button2.text %> <span aria-hidden="true">&rarr;</span></a><% } %>
+          </div><% } %>
+        </div>
+        <figure class="sg-ls-dev sg-ls-<%= ls.frame %>"<%- ls.screen ? '' : ' aria-hidden="true"' %>>
+          <div class="sg-ls-frame"><div class="sg-ls-screen">
+            <% if (ls.screen && ls.screen.kind === 'video') { %><video src="<%= ls.screen.src %>" muted loop playsinline autoplay preload="metadata" aria-label="<%= ls.alt %>"></video><% } else if (ls.screen) { %><img src="<%= ls.screen.src %>" alt="<%= ls.alt %>" width="1600" height="1000" decoding="async" loading="eager" fetchpriority="high"><% } else { %>
+            <div class="sg-ls-ui"><div class="sg-ls-ui-side"><i></i><i></i><i></i><i></i><i></i></div><div class="sg-ls-ui-main"><div class="sg-ls-ui-top"><i></i><i></i><i></i></div><div class="sg-ls-ui-cards"><i></i><i></i><i></i></div><svg class="sg-ls-ui-chart" viewBox="0 0 300 100" preserveAspectRatio="none" focusable="false"><path class="sg-ls-ui-area" d="M0 78 L30 70 L60 74 L90 52 L120 58 L150 40 L180 46 L210 28 L240 34 L270 18 L300 24 V100 H0 Z"/><polyline class="sg-ls-ui-l1" points="0,78 30,70 60,74 90,52 120,58 150,40 180,46 210,28 240,34 270,18 300,24"/><polyline class="sg-ls-ui-l2" points="0,88 30,84 60,86 90,76 120,80 150,70 180,74 210,62 240,66 270,56 300,60"/></svg></div></div>
+            <% } %>
+          </div></div>
+          <% if (ls.frame === 'laptop') { %><div class="sg-ls-base"></div><% } %>
+          <% if (!ls.photo) { %><svg class="sg-ls-rock" viewBox="0 0 600 110" preserveAspectRatio="none" focusable="false" aria-hidden="true"><path class="sg-ls-rock-a" d="M40 110 L70 40 L150 14 L300 4 L450 12 L540 34 L575 110 Z"/><path class="sg-ls-rock-b" d="M70 40 L150 14 L300 4 L450 12 L540 34 L420 30 L300 26 L170 32 Z"/><path class="sg-ls-rock-c" d="M330 110 L380 58 L470 46 L540 34 L575 110 Z"/></svg><% } else { %><span class="sg-ls-ground" aria-hidden="true"></span><% } %>
+        </figure>
+      </div>
+      <% if (ls.hasVideo) { %><button type="button" class="sg-ls-pause" aria-label="Pause the video" aria-pressed="false"><svg class="sg-ls-i-pause" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="sg-ls-i-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button><% } %>
+    </section>
+  <% } %>
   <% if (blk.type === 'videorows') { %>
     <% const vr = videoRows.view(site, blk, _mbSvc); %>
     <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-videorows blk-bg-<%= bg %><%= ec %>">
@@ -1187,6 +1234,35 @@
         </ul>
         <% if (bt.button) { %><p class="sg-bt-cta"><a class="btn sg-bt-btn" href="<%= bt.button.url %>"><%= bt.button.text %></a></p><% } %>
       </div>
+    </section>
+  <% } %>
+  <% if (blk.type === 'skyhero') { %>
+    <% const dk = skyHero.view(site, blk, typeof navPages !== 'undefined' ? navPages : [], typeof h1Blk !== 'undefined' && !!h1Blk && h1Blk === blk.id); %>
+    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-skyhero blk-bg-<%= bg %><%= ec %> sg-dk-<%= dk.focus %><%= dk.menu ? ' sg-dk-hasmenu' : '' %>" style="--dk-veil: <%= dk.colors.veil %>; --dk-a: <%= dk.colors.alpha %>; --dk-btn: <%= dk.colors.btn %>; --dk-btn-ink: <%= dk.colors.btnInk %>; --dk-accent: <%= dk.colors.accent %>; --dk-label: <%= dk.colors.label %>; --edge: <%= dk.colors.veil %>;"<%- dk.menu ? ' data-sg-mh-frame' : '' %>>
+      <div class="sg-dk-media"<%- dk.media.kind === 'video' ? ' data-sg-dk-reel' : '' %>>
+        <% if (dk.media.kind === 'video') { %><video src="<%= dk.media.src %>#t=0.1" muted loop playsinline autoplay preload="metadata" aria-label="<%= dk.media.label %>"></video><% } else { %><img src="<%= dk.media.src %>"<%- dk.media.srcset ? ' srcset="' + dk.media.srcset + '" sizes="100vw"' : '' %> alt="<%= dk.media.alt %>" width="<%= dk.size.w %>" height="<%= dk.size.h %>" decoding="async"<%- dk.first ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"' %>><% } %>
+        <span class="sg-dk-veil" aria-hidden="true"></span>
+      </div>
+      <% if (dk.menu) { %>
+      <nav class="blk-inner sg-mh-bar sg-dk-bar" aria-label="Menu">
+        <a class="sg-mh-name" href="<%= typeof basePath !== 'undefined' && basePath ? basePath : '/' %>"><% if (dk.menu.logo) { %><img src="<%= dk.menu.logo %>" alt="<%= dk.menu.name %> logo"><% } else { %><%= dk.menu.name %><% } %></a>
+        <% if (dk.menu.links.length) { %>
+        <button type="button" class="sg-mh-burger" aria-expanded="false" aria-label="Open the menu"><span></span><span></span><span></span></button>
+        <div class="sg-mh-links"><% dk.menu.links.forEach(l => { %><a href="<%= l.href %>"><%= l.label %></a><% }) %></div>
+        <% } %>
+        <div class="sg-mh-end"><% if (dk.menu.call) { %><a class="sg-mh-call" href="<%= dk.menu.call.href %>"><%= dk.menu.call.label %></a><% } %></div>
+      </nav>
+      <% } %>
+      <div class="blk-inner sg-dk" data-reveal>
+        <% if (dk.label) { %><p class="sg-dk-label"><%= dk.label %></p><% } %>
+        <% if (blk.heading) { %><<%= dk.tag %> class="sg-dk-h"><%- dk.headingHtml %></<%= dk.tag %>><% } %>
+        <% dk.text.forEach(t => { %><p class="sg-dk-text"><%= t %></p><% }) %>
+        <% if (dk.button || dk.button2) { %><div class="sg-dk-btns">
+          <% if (dk.button) { %><a class="btn sg-dk-btn" href="<%= dk.button.url %>"<%- /^https?:/i.test(dk.button.url) ? ' target="_blank" rel="noopener"' : '' %>><%= dk.button.text %></a><% } %>
+          <% if (dk.button2) { %><a class="sg-dk-btn2" href="<%= dk.button2.url %>"<%- /^https?:/i.test(dk.button2.url) ? ' target="_blank" rel="noopener"' : '' %>><%= dk.button2.text %></a><% } %>
+        </div><% } %>
+      </div>
+      <% if (dk.media.kind === 'video') { %><button type="button" class="sg-dk-pause" aria-label="Pause the video" aria-pressed="false"><svg class="sg-dk-i-pause" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="sg-dk-i-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button><% } %>
     </section>
   <% } %>
   <% if (blk.type === 'roundphoto') { %>

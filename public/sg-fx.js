@@ -745,6 +745,28 @@
   });
 })();
 
+// Centered words over a full photo (skyhero.js): a video behind the words is a silent loop with a pause button; it rests
+// while off screen or in a hidden tab, and stays on its first frame for visitors who turn motion off or a no-motion site
+(function () {
+  var reels = document.querySelectorAll('[data-sg-dk-reel]');
+  if (!reels.length) return;
+  var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (document.body && document.body.getAttribute('data-motion') === 'none');
+  Array.prototype.forEach.call(reels, function (reel) {
+    var v = reel.querySelector('video'), sec = reel.closest('.blk-skyhero'), b = sec && sec.querySelector('.sg-dk-pause'), held = still, seen = true;
+    if (!v) return;
+    v.muted = true;
+    if (still) { v.removeAttribute('autoplay'); v.pause(); }
+    var sync = function () {
+      if (held || !seen || document.hidden) v.pause(); else { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      if (b) { b.setAttribute('aria-pressed', held ? 'true' : 'false'); b.setAttribute('aria-label', held ? 'Play the video' : 'Pause the video'); }
+    };
+    if (b) b.addEventListener('click', function () { held = !held; sync(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; sync(); }).observe(reel);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+  });
+})();
+
 // Rotating card stack (cardstack.js): every second (the owner's pace in data-speed) the front card slides away to the
 // left and drops to the back of the stack while the next one steps forward. Still for visitors who turn motion off or
 // a site set to no motion; a pause button stops it; it rests while off screen or in a hidden tab. Only the front
@@ -797,6 +819,28 @@
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; sync(); }).observe(stage);
     document.addEventListener('visibilitychange', sync);
     place(); sync();
+  });
+})();
+
+// Product on a landscape (landscapehero.js): a landscape video or a screen recording plays as a silent loop; the pause
+// button stops both; still for visitors who turn motion off or a no-motion site; rests while off screen or in a hidden tab.
+(function () {
+  var secs = document.querySelectorAll('[data-sg-ls]');
+  if (!secs.length) return;
+  var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (document.body && document.body.getAttribute('data-motion') === 'none');
+  Array.prototype.forEach.call(secs, function (sec) {
+    var vids = Array.prototype.slice.call(sec.querySelectorAll('video'));
+    var b = sec.querySelector('.sg-ls-pause');
+    var held = still, seen = true;
+    var sync = function () {
+      vids.forEach(function (v) { v.muted = true; if (!held && seen && !document.hidden) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); });
+      if (b) { b.setAttribute('aria-pressed', held ? 'true' : 'false'); b.setAttribute('aria-label', held ? 'Play the video' : 'Pause the video'); }
+    };
+    if (still) vids.forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
+    if (b) b.addEventListener('click', function () { held = !held; sync(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; sync(); }).observe(sec);
+    document.addEventListener('visibilitychange', sync);
+    sync();
   });
 })();
 
