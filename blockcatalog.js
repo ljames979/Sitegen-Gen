@@ -33,6 +33,7 @@ const LIST = [
   ['reviewcard', 'tops', 'A big photo on a colored panel over a wide card with up to 3 reviews, each with a small round photo; your own background and card colors'],
   ['twinphotos', 'tops', 'A big colored heading and words, two square photos side by side, and a short list of links on a tall pale panel'],
   ['ringcard', 'tops', 'A white words panel and a big photo side by side on a soft band, with a striped circle and a ring peeking out behind'],
+  ['bookcall', 'tops', 'Book a call: a big heading, benefit points and a row of client logos beside your own booking form on a white card (messages go to Leads)'],
   ['shapeform', 'tops', 'Your contact form on a rounded white card over a big photo on a colored panel, with a dot, a color block and stripes around them'],
   ['phonehand', 'tops', 'Big centered words and a button over a full-width photo, with a hand holding a phone that shows your own words or app screen rising out of it'],
   ['cardstack', 'tops', 'Your menu along the top, big words and buttons on the left, and a fanned stack of photo or video cards on the right; a new card comes to the front every second'],

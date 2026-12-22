@@ -1418,7 +1418,7 @@
       </select>
       <% } %>
     <% } %>
-    <div class="upload-row blk-btnrow">
+    <div class="upload-row blk-btnrow"<%- b.type === 'bookcall' ? ' style="display: none;"' : '' %>>
       <input type="text" name="block_buttonText" maxlength="40" value="<%= b.buttonText || '' %>" placeholder="Button text (optional)">
       <input type="url" name="block_buttonUrl" value="<%= b.buttonUrl || '' %>" placeholder="Button link, e.g. /site/name/contact">
     </div>
@@ -1788,6 +1788,7 @@
     });
     if (window.sgFilmUi) window.sgFilmUi(row);
     if (window.sgDecoFill) window.sgDecoFill(row);   // Decorative card: its boxes from the saved body
+    if (window.sgBcFill && row.querySelector('.bc-body')) window.sgBcFill(row, item.block.body);   // Book a call: its boxes from the saved body
     const wallSide = row.querySelector('.wall-side');
     if (wallSide) { const parts = wallSide.value.split(':'); Array.prototype.forEach.call(row.querySelectorAll('.wall-opts select'), function (x, n) { if (parts[n]) x.value = parts[n]; }); }
     const gpSide = row.querySelector('.gp-side');   // Gradient pattern: its pattern, look, motion and version

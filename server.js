@@ -825,6 +825,14 @@ function handleContactSubmission(req, res, row, basePath) {
       phone = ''; service = '';
       message = 'Please add me to the email list.';
       if (!email) return redirectTo('contact_error');
+    } else if (b.sg_bc) {
+      // a "Book a call" block's own form (bookcall.js): its fields, checked against that block
+      const blk = ((siteData.sections.blocks || {}).items || []).find(x => x && x.type === 'bookcall' && x.id === str(b.sg_bc, 8));
+      if (!blk) return redirectTo('contact_error');
+      const result = bookCall.validate(blk, b, { services: siteData.sections.services.items.map(it => it.title), hasFile: false, isValidEmail });
+      if (!result.ok) return redirectTo('contact_error');
+      ({ name, email, phone, message, service } = result.values);
+      answers = result.answers;
     } else if (customForm.mode === 'custom') {
       const result = forms.validate(customForm, b, { services: siteData.sections.services.items.map(it => it.title), hasFile: !!req.file, isValidEmail });
       if (!result.ok) return redirectTo('contact_error');

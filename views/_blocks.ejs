@@ -1232,6 +1232,7 @@
       </div>
     </section>
   <% } %>
+  <% if (blk.type === 'bookcall') { %><%- bookCall.html(site, blk, { pv: _pv, bg, ec, basePath: typeof basePath !== 'undefined' ? basePath : '', staticExport: typeof staticExport !== 'undefined' && staticExport, netlifyForms: typeof netlifyForms !== 'undefined' && netlifyForms, services: _mbSvc || [], formId: !_sfFormId && (_sfFormId = true) }) %><% } %>
   <% if (blk.type === 'decocard') { %><%- decoCard.html(site, blk, { pv: _pv, bg, ec }) %><% } %>
   <% if (blk.type === 'ringcard') { %>
     <% const rg = ringCard.view(site, blk, _mbSvc); %>

@@ -1521,6 +1521,38 @@
       all(document);
     })();
     // Stacked cards: the card boxes shown follow "How many cards"
+    // Book a call: a small title's row gets a purple edge; and the boxes refilled from a saved body (a block from the library)
+    document.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('select.bc-ftype')) e.target.closest('.bc-fld').style.borderLeftColor = e.target.value === 'group' ? '#7c3aed' : '#d6d9de'; });
+    window.sgBcFill = function (row, body) {
+      var v = { label: '', text: [], point: [], trust: '', logo: [], rows: [], check: '', button: '', note: '', color: '', accent: '', bg: '', rings: '' };
+      String(body || '').split('\n').forEach(function (l) {
+        var m = /^(label|text|point|trust|logo|group|field|check|button|note|color|accent|bg|rings):\s?(.*)$/.exec(l.trim()); if (!m) return;
+        var p = m[2].split('|').map(function (x) { return x.trim(); });
+        if (m[1] === 'text' || m[1] === 'point' || m[1] === 'logo') v[m[1]].push(m[1] === 'text' ? m[2].trim() : p);
+        else if (m[1] === 'group') { if (p[0]) v.rows.push(['group', p[0]]); }
+        else if (m[1] === 'field') v.rows.push(p);
+        else v[m[1]] = m[2].trim();
+      });
+      var q = function (s) { return row.querySelector(s); };
+      q('.bc-label').value = v.label; q('.bc-text').value = v.text.join('\n'); q('.bc-trust').value = v.trust;
+      Array.prototype.forEach.call(row.querySelectorAll('.bc-point'), function (f, n) { var p = v.point[n] || []; if (p[0]) f.querySelector('.bc-icon').value = p[0]; f.querySelector('.bc-ptitle').value = p[1] || ''; f.querySelector('.bc-pwords').value = p.slice(2).join(' '); });
+      var fill = function (listSel, rowSel, items, put) {
+        var list = q(listSel), first = list.querySelector(rowSel);
+        while (list.children.length > Math.max(1, items.length)) list.lastElementChild.remove();
+        while (list.children.length < items.length) list.appendChild(first.cloneNode(true));
+        Array.prototype.forEach.call(list.querySelectorAll(rowSel), function (f, n) { put(f, items[n] || []); });
+      };
+      fill('.bc-logos', '.bc-logo', v.logo, function (f, p) { f.querySelector('.bc-lurl').value = p[0] || ''; f.querySelector('.bc-lname').value = p[1] || ''; });
+      if (v.rows.length) fill('.bc-fields', '.bc-fld', v.rows, function (f, p) {
+        f.querySelector('.bc-ftype').value = p[0] || 'text'; f.querySelector('.bc-flabel').value = p[1] || '';
+        f.querySelector('.bc-freq').checked = p[2] === '1'; f.querySelector('.bc-fopts').value = p[3] || ''; f.querySelector('.bc-fwidth').value = p[4] === 'full' ? 'full' : 'half';
+        f.style.borderLeftColor = p[0] === 'group' ? '#7c3aed' : '#d6d9de';
+      });
+      q('.bc-check').value = v.check; q('.bc-button').value = v.button;
+      var n = v.note.split('|'); q('.bc-note').value = (n[0] || '').trim(); q('.bc-nlt').value = (n[1] || '').trim(); q('.bc-nlu').value = (n[2] || '').trim();
+      ['color', 'accent', 'bg'].forEach(function (k) { q('.bc-own-' + k).checked = !!v[k]; if (v[k]) q('.bc-' + k).value = v[k]; });
+      q('.bc-rings').checked = v.rings !== 'off';
+    };
     document.addEventListener('change', function (e) {
       if (!e.target.classList || !e.target.classList.contains('sk-count')) return;
       var n = +e.target.value;
