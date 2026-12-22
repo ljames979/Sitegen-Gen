@@ -66,10 +66,14 @@ const framedPhoto = require('./framedphoto');
 const galleryWall = require('./gallerywall');
 const cardStack = require('./cardstack');
 const phoneHand = require('./phonehand');
+const landscapeHero = require('./landscapehero');
+const skyHero = require('./skyhero');
 const videoRows = require('./videorows');
 const gradPrice = require('./gradprice');
-const teamRow = require('./teamrow');
 const valueBento = require('./valuebento');
+const teamRow = require('./teamrow');
+const archTeam = require('./archteam');
+const bookCall = require('./bookcall');
 const roundPhoto = require('./roundphoto');
 const photoPairs = require('./photopairs');
 const offsetPhoto = require('./offsetphoto');
@@ -222,10 +226,14 @@ app.locals.framedPhoto = framedPhoto;
 app.locals.galleryWall = galleryWall;
 app.locals.cardStack = cardStack;
 app.locals.phoneHand = phoneHand;
+app.locals.landscapeHero = landscapeHero;
+app.locals.skyHero = skyHero;
 app.locals.videoRows = videoRows;
 app.locals.gradPrice = gradPrice;
-app.locals.teamRow = teamRow;
 app.locals.valueBento = valueBento;
+app.locals.teamRow = teamRow;
+app.locals.archTeam = archTeam;
+app.locals.bookCall = bookCall;
 app.locals.roundPhoto = roundPhoto;
 app.locals.photoPairs = photoPairs;
 app.locals.offsetPhoto = offsetPhoto;
@@ -1216,7 +1224,7 @@ function parseThemeFromBody(b) {
 // editor, one entry per block; steps are one per line as "Title | text".
 // content blocks a site can have (hidden ones count too); was 20, which silently dropped new blocks (Leo, 2026-11-02)
 const MAX_BLOCKS = require('./blockcatalog').MAX_BLOCKS;
-const BLOCK_TYPES = ['photoText', 'steps', 'features', 'cta', 'chips', 'strip', 'split', 'pricing', 'team', 'stats', 'video', 'tabs', 'accordion', 'wall', 'cascade', 'photoBanner', 'beforeAfter', 'collage', 'trail', 'wave', 'bigwords', 'story', 'path', 'zoomword', 'morph', 'nodes', 'shapes', 'stack', 'herocard', 'aboutphone', 'thirds', 'mosaic', 'crossband', 'advice', 'photoblend', 'patterns', 'overlapcard', 'phototabs', 'reviewcard', 'twinphotos', 'ringcard', 'shapeform', 'framedphoto', 'gallerywall', 'cardstack', 'skyhero', 'videorows', 'gradprice', 'bentovp', 'roundphoto', 'photopairs', 'offsetphoto', 'aboutstory', 'aboutme', 'aboutbig', 'aboutfacts', 'aboutcollage', 'aboutnote', 'aboutpanel', 'aboutsplit', 'aboutvision', 'socialshapes', 'socialphoto', 'socialcounts', 'socialonphoto', 'socialfeed', 'socialprofile', 'socialstrip', 'numcards', 'tipcards', 'decocard', 'apphero', 'spotcards', 'compare', 'quotehero', 'proofbar', 'glance', 'offers', 'jobs', 'guarantee', 'menutabs', 'pricelist', 'areamap', 'emailband', 'agcheck', 'agstats', 'agwords', 'agjourney', 'agservices', 'agfounder', 'agstudio', 'agseal', 'agquotes', 'agportal', 'agteam', 'agfaq', 'agcta'];
+const BLOCK_TYPES = ['photoText', 'steps', 'features', 'cta', 'chips', 'strip', 'split', 'pricing', 'team', 'stats', 'video', 'tabs', 'accordion', 'wall', 'cascade', 'photoBanner', 'beforeAfter', 'collage', 'trail', 'wave', 'bigwords', 'story', 'path', 'zoomword', 'morph', 'nodes', 'shapes', 'stack', 'herocard', 'aboutphone', 'thirds', 'mosaic', 'crossband', 'advice', 'photoblend', 'patterns', 'overlapcard', 'phototabs', 'reviewcard', 'twinphotos', 'ringcard', 'shapeform', 'framedphoto', 'gallerywall', 'cardstack', 'skyhero', 'landscape', 'phonehand', 'videorows', 'gradprice', 'bookcall', 'archteam', 'teamrow', 'bentovp', 'roundphoto', 'photopairs', 'offsetphoto', 'aboutstory', 'aboutme', 'aboutbig', 'aboutfacts', 'aboutcollage', 'aboutnote', 'aboutpanel', 'aboutteam', 'aboutvision', 'aboutsplit', 'socialshapes', 'socialphoto', 'socialcounts', 'socialonphoto', 'socialfeed', 'socialprofile', 'socialstrip', 'numcards', 'tipcards', 'decocard', 'apphero', 'spotcards', 'compare', 'quotehero', 'proofbar', 'glance', 'offers', 'jobs', 'guarantee', 'menutabs', 'pricelist', 'areamap', 'emailband', 'agcheck', 'agstats', 'agwords', 'agjourney', 'agservices', 'agfounder', 'agstudio', 'agseal', 'agquotes', 'agportal', 'agteam', 'agfaq', 'agcta'];
 const BLOCK_PAGES = ['home', 'about', 'services', 'testimonials', 'whyChoose', 'gallery', 'faq', 'blog', 'hours', 'contact'];
 function parseBlocksFromBody(b) {
   const cap = (v, n) => str(v, n);
@@ -1287,14 +1295,22 @@ function parseBlocksFromBody(b) {
         ? cardStack.cleanBody(str(col('block_body')[i], 30000))
         : type === 'phonehand'
         ? phoneHand.cleanBody(str(col('block_body')[i], 4000))
+        : type === 'landscape'
+        ? landscapeHero.cleanBody(str(col('block_body')[i], 6000))
+        : type === 'skyhero'
+        ? skyHero.cleanBody(str(col('block_body')[i], 3000))
         : type === 'videorows'
         ? videoRows.cleanBody(str(col('block_body')[i], 20000))
         : type === 'gradprice'
         ? gradPrice.cleanBody(str(col('block_body')[i], 30000))
-        : type === 'teamrow'
-        ? teamRow.cleanBody(str(col('block_body')[i], 20000))
         : type === 'bentovp'
         ? valueBento.cleanBody(str(col('block_body')[i], 20000))
+        : type === 'teamrow'
+        ? teamRow.cleanBody(str(col('block_body')[i], 20000))
+        : type === 'archteam'
+        ? archTeam.cleanBody(str(col('block_body')[i], 30000))
+        : type === 'bookcall'
+        ? bookCall.cleanBody(str(col('block_body')[i], 12000))
         : type === 'roundphoto'
         ? roundPhoto.cleanBody(str(col('block_body')[i], 4000))
         : type === 'photopairs'
@@ -1309,7 +1325,7 @@ function parseBlocksFromBody(b) {
       imageUrl: isSafeUrl(col('block_image')[i]) ? cap(col('block_image')[i], 500) : '',
       buttonText: cap(col('block_buttonText')[i], 40),
       buttonUrl: isSafeUrl(col('block_buttonUrl')[i]) ? cap(col('block_buttonUrl')[i], 500) : '',
-      side: type === 'wave' ? motionBlocks.cleanShape(col('block_side')[i]) : type === 'wall' ? brandWall.cleanSide(col('block_side')[i]) : type === 'cascade' ? cardCascade.cleanSide(col('block_side')[i]) : type === 'photoBanner' ? photoBanner.cleanSide(col('block_side')[i]) : type === 'video' ? videoMask.clean(col('block_side')[i]) : type === 'nodes' ? nodeCards.cleanSide(col('block_side')[i]) : type === 'shapes' ? shapeBlock.cleanSide(col('block_side')[i]) : type === 'stack' ? stackCards.cleanSide(col('block_side')[i]) : type === 'herocard' ? heroCard.cleanSide(col('block_side')[i]) : type === 'aboutphone' ? aboutBlob.cleanSide(col('block_side')[i]) : type === 'thirds' ? thirdsBlock.cleanSide(col('block_side')[i]) : type === 'mosaic' ? mosaicHero.cleanSide(col('block_side')[i]) : type === 'advice' ? adviceBlock.cleanSide(col('block_side')[i]) : type === 'photoblend' ? photoBlend.cleanSide(col('block_side')[i]) : type === 'patterns' ? patternBlock.cleanSide(col('block_side')[i]) : type === 'overlapcard' ? overlapCard.cleanSide(col('block_side')[i]) : type === 'phototabs' ? photoTabs.cleanSide(col('block_side')[i]) : type === 'reviewcard' ? reviewCard.cleanSide(col('block_side')[i]) : type === 'twinphotos' ? twinPhotos.cleanSide(col('block_side')[i]) : type === 'ringcard' ? ringCard.cleanSide(col('block_side')[i]) : type === 'shapeform' ? shapeForm.cleanSide(col('block_side')[i]) : type === 'framedphoto' ? framedPhoto.cleanSide(col('block_side')[i]) : type === 'gallerywall' ? galleryWall.cleanSide(col('block_side')[i]) : type === 'cardstack' ? cardStack.cleanSide(col('block_side')[i]) : type === 'phonehand' ? phoneHand.cleanSide(col('block_side')[i]) : type === 'videorows' ? videoRows.cleanSide(col('block_side')[i]) : type === 'roundphoto' ? roundPhoto.cleanSide(col('block_side')[i]) : type === 'photopairs' ? photoPairs.cleanSide(col('block_side')[i]) : type === 'offsetphoto' ? offsetPhoto.cleanSide(col('block_side')[i]) : aboutBlocks.SPECS[type] ? aboutBlocks.cleanSide(type, col('block_side')[i]) : pick(col('block_side')[i], type === 'steps' ? ['auto', 'timeline', 'stack'] : type === 'collage' ? ['auto', 'banner'] : ['auto', 'left', 'right'], 'auto'),
+      side: type === 'wave' ? motionBlocks.cleanShape(col('block_side')[i]) : type === 'wall' ? brandWall.cleanSide(col('block_side')[i]) : type === 'cascade' ? cardCascade.cleanSide(col('block_side')[i]) : type === 'photoBanner' ? photoBanner.cleanSide(col('block_side')[i]) : type === 'video' ? videoMask.clean(col('block_side')[i]) : type === 'nodes' ? nodeCards.cleanSide(col('block_side')[i]) : type === 'shapes' ? shapeBlock.cleanSide(col('block_side')[i]) : type === 'stack' ? stackCards.cleanSide(col('block_side')[i]) : type === 'herocard' ? heroCard.cleanSide(col('block_side')[i]) : type === 'aboutphone' ? aboutBlob.cleanSide(col('block_side')[i]) : type === 'thirds' ? thirdsBlock.cleanSide(col('block_side')[i]) : type === 'mosaic' ? mosaicHero.cleanSide(col('block_side')[i]) : type === 'advice' ? adviceBlock.cleanSide(col('block_side')[i]) : type === 'photoblend' ? photoBlend.cleanSide(col('block_side')[i]) : type === 'patterns' ? patternBlock.cleanSide(col('block_side')[i]) : type === 'overlapcard' ? overlapCard.cleanSide(col('block_side')[i]) : type === 'phototabs' ? photoTabs.cleanSide(col('block_side')[i]) : type === 'reviewcard' ? reviewCard.cleanSide(col('block_side')[i]) : type === 'twinphotos' ? twinPhotos.cleanSide(col('block_side')[i]) : type === 'ringcard' ? ringCard.cleanSide(col('block_side')[i]) : type === 'shapeform' ? shapeForm.cleanSide(col('block_side')[i]) : type === 'framedphoto' ? framedPhoto.cleanSide(col('block_side')[i]) : type === 'gallerywall' ? galleryWall.cleanSide(col('block_side')[i]) : type === 'cardstack' ? cardStack.cleanSide(col('block_side')[i]) : type === 'phonehand' ? phoneHand.cleanSide(col('block_side')[i]) : type === 'landscape' ? landscapeHero.cleanSide(col('block_side')[i]) : type === 'skyhero' ? skyHero.cleanSide(col('block_side')[i]) : type === 'videorows' ? videoRows.cleanSide(col('block_side')[i]) : type === 'roundphoto' ? roundPhoto.cleanSide(col('block_side')[i]) : type === 'photopairs' ? photoPairs.cleanSide(col('block_side')[i]) : type === 'offsetphoto' ? offsetPhoto.cleanSide(col('block_side')[i]) : aboutBlocks.SPECS[type] ? aboutBlocks.cleanSide(type, col('block_side')[i]) : pick(col('block_side')[i], type === 'steps' ? ['auto', 'timeline', 'stack'] : type === 'collage' ? ['auto', 'banner'] : ['auto', 'left', 'right'], 'auto'),
       bg: gradients.cleanBlockBg(col('block_bg')[i]),
       bgmix: gradients.cleanBlockMix(col('block_bgmix')[i]),
       bgink: gradients.textures.cleanInk(col('block_bgink')[i]),
@@ -1324,7 +1340,7 @@ function parseBlocksFromBody(b) {
       imgfx: imgFx.clean(col('block_imgfx')[i]),
       height: heightFx.clean(col('block_height')[i])
     };
-    if (saved || blk.heading || blk.body || blk.imageUrl || type === 'wall' || type === 'cascade' || ['collage', 'trail', 'wave', 'path', 'nodes', 'stack', 'herocard', 'aboutphone', 'thirds', 'mosaic', 'crossband', 'advice', 'photoblend', 'patterns', 'overlapcard', 'phototabs', 'reviewcard', 'twinphotos', 'ringcard', 'shapeform', 'framedphoto', 'gallerywall', 'cardstack', 'videorows', 'gradprice', 'teamrow', 'bentovp', 'roundphoto', 'photopairs', 'offsetphoto', 'decocard'].includes(type) || !!aboutBlocks.SPECS[type]) { ids.add(id); out.push(blk); }   // a wall, cascade, collage, trail, wave, photo cards or stacked cards shows the site's own content even when empty
+    if (saved || blk.heading || blk.body || blk.imageUrl || type === 'wall' || type === 'cascade' || ['collage', 'trail', 'wave', 'path', 'nodes', 'stack', 'herocard', 'aboutphone', 'thirds', 'mosaic', 'crossband', 'advice', 'photoblend', 'patterns', 'overlapcard', 'phototabs', 'reviewcard', 'twinphotos', 'ringcard', 'shapeform', 'framedphoto', 'gallerywall', 'cardstack', 'skyhero', 'landscape', 'phonehand', 'videorows', 'gradprice', 'bookcall', 'archteam', 'teamrow', 'bentovp', 'roundphoto', 'photopairs', 'offsetphoto', 'decocard'].includes(type) || !!aboutBlocks.SPECS[type]) { ids.add(id); out.push(blk); }   // a wall, cascade, collage, trail, wave, photo cards or stacked cards shows the site's own content even when empty
   });
   return out.slice(0, MAX_BLOCKS);
 }

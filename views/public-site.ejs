@@ -203,10 +203,10 @@
      const _blkAll = ((site.sections.blocks && site.sections.blocks.items) || []).filter(b => !(b.id && ((site.layout && site.layout.hidden) || []).includes('blk:' + b.id)));
      const _blkFirst = !mixHome ? null : mixHome.items.length ? (mixHome.items[0].blk ? _blkAll.find(b => b.id === mixHome.items[0].blk) : null)
        : _blkAll.find(b => (b.place || 'bottom') === 'top' && (b.page || 'home') === 'home');
-     const mhTop = !!(_blkFirst && ['mosaic', 'cardstack', 'phonehand'].includes(_blkFirst.type) && _blkFirst.side === 'menu');
-     // a rotating card stack or a phone-in-hand hero that opens a Blocks home page carries the page's h1 (cardstack.js,
-     // phonehand.js); lower down it is an h2
-     const _h1Blk = _blkFirst && ['cardstack', 'phonehand'].includes(_blkFirst.type) ? _blkFirst.id : ''; %>
+     const mhTop = !!(_blkFirst && ['mosaic', 'cardstack', 'phonehand', 'landscape', 'skyhero'].includes(_blkFirst.type) && _blkFirst.side === 'menu');
+     // a hero that opens a Blocks home page (rotating card stack, phone in a hand, product on a landscape, centered words
+     // over a photo) carries the page's h1 (cardstack.js, phonehand.js, landscapehero.js, skyhero.js); lower down it is an h2
+     const _h1Blk = _blkFirst && ['cardstack', 'phonehand', 'landscape', 'skyhero'].includes(_blkFirst.type) ? _blkFirst.id : ''; %>
   <% // sections ticked under "Add a section" (the blueprint layout places them itself) and the owner's own sections
      const _mixFams = mixHome ? mixHome.items.map(it => it.lib && it.lib.family).filter(Boolean) : [];
      // a Word carousel collage content block uses the section library's stylesheet and script (collageblock.js)

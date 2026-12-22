@@ -1295,6 +1295,51 @@
           btb.value = btl.join('\n');
           return;
         }
+        var atb = row.querySelector('textarea.at-body');   // Team in arch photos: words, looks, then one line per person
+        if (atb) {
+          var at1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var atl = [];
+          if (at1(row.querySelector('.at-label'))) atl.push('label: ' + at1(row.querySelector('.at-label')));
+          String(row.querySelector('.at-text').value || '').split('\n').forEach(function (t) { t = at1({ value: t }); if (t) atl.push('text: ' + t); });
+          var atBand = row.querySelector('.at-band-on').checked ? row.querySelector('.at-band').value.toLowerCase() : 'off';
+          if (atBand !== '#f7f7f8') atl.push('band: ' + atBand);
+          if (row.querySelector('.at-cols').value !== '4') atl.push('cols: ' + row.querySelector('.at-cols').value);
+          if (row.querySelector('.at-shape').value !== 'arch') atl.push('shape: ' + row.querySelector('.at-shape').value);
+          if (row.querySelector('.at-roles').value !== 'mono') atl.push('roles: ' + row.querySelector('.at-roles').value);
+          Array.prototype.forEach.call(row.querySelectorAll('.at-person'), function (f) {
+            var p = ['photo', 'name', 'role', 'link', 'alt'].map(function (k) { return at1(f.querySelector('.at-' + k)); });
+            if (p[0] || p[1] || p[2]) atl.push('person: ' + p.join(' | '));
+          });
+          atb.value = atl.join('\n');
+          return;
+        }
+        var bcb = row.querySelector('textarea.bc-body');   // Book a call: words, reasons, logos, then the form (small titles and fields), the button and colors
+        if (bcb) {
+          var bc1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var bcl = [];
+          if (bc1(row.querySelector('.bc-label'))) bcl.push('label: ' + bc1(row.querySelector('.bc-label')));
+          String(row.querySelector('.bc-text').value || '').split('\n').forEach(function (t) { t = bc1({ value: t }); if (t) bcl.push('text: ' + t); });
+          Array.prototype.forEach.call(row.querySelectorAll('.bc-point'), function (f) {
+            var t = bc1(f.querySelector('.bc-ptitle')), w = bc1(f.querySelector('.bc-pwords'));
+            if (t || w) bcl.push('point: ' + f.querySelector('.bc-icon').value + ' | ' + t + ' | ' + w);
+          });
+          if (bc1(row.querySelector('.bc-trust'))) bcl.push('trust: ' + bc1(row.querySelector('.bc-trust')));
+          Array.prototype.forEach.call(row.querySelectorAll('.bc-logo'), function (f) { var u = bc1(f.querySelector('.bc-lurl')); if (u) bcl.push('logo: ' + u + ' | ' + bc1(f.querySelector('.bc-lname'))); });
+          var bcAny = false;
+          Array.prototype.forEach.call(row.querySelectorAll('.bc-fld'), function (f) {
+            var ty = f.querySelector('.bc-ftype').value, lb = bc1(f.querySelector('.bc-flabel'));
+            if (ty === 'group') { bcl.push('group: ' + lb); bcAny = true; return; }
+            bcl.push('field: ' + ty + ' | ' + lb + ' | ' + (f.querySelector('.bc-freq').checked ? '1' : '') + ' | ' + bc1(f.querySelector('.bc-fopts')) + ' | ' + f.querySelector('.bc-fwidth').value);
+            bcAny = true;
+          });
+          if (!bcAny) bcl.push('group: ');   // every field removed: an empty form, not the starter one
+          ['check', 'button'].forEach(function (k) { if (bc1(row.querySelector('.bc-' + k))) bcl.push(k + ': ' + bc1(row.querySelector('.bc-' + k))); });
+          if (bc1(row.querySelector('.bc-note'))) bcl.push('note: ' + bc1(row.querySelector('.bc-note')) + ' | ' + bc1(row.querySelector('.bc-nlt')) + ' | ' + bc1(row.querySelector('.bc-nlu')));
+          ['color', 'accent', 'bg'].forEach(function (k) { if (row.querySelector('.bc-own-' + k).checked) bcl.push(k + ': ' + row.querySelector('.bc-' + k).value); });
+          if (!row.querySelector('.bc-rings').checked) bcl.push('rings: off');
+          bcb.value = bcl.join('\n');
+          return;
+        }
         var pcb = row.querySelector('textarea.pc-body');   // Gradient pricing cards: words, how the gradients are drawn, the panel, then each card and its list
         if (pcb) {
           var pc1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
@@ -1329,6 +1374,36 @@
           if (row.querySelector('.ph-own-bg').checked) phl.push('bg: ' + row.querySelector('.ph-bg').value);
           if (row.querySelector('.ph-own-btn').checked) phl.push('btn: ' + row.querySelector('.ph-btn').value);
           phb.value = phl.join('\n');
+          return;
+        }
+        var lsb = row.querySelector('textarea.ls-body');   // Product on a landscape: words, second button, the two pictures, device, alt, color
+        if (lsb) {
+          var ls1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var lsl = [];
+          if (ls1(row.querySelector('.ls-label'))) lsl.push('label: ' + ls1(row.querySelector('.ls-label')));
+          String(row.querySelector('.ls-text').value || '').split('\n').forEach(function (t) { t = ls1({ value: t }); if (t) lsl.push('text: ' + t); });
+          if (ls1(row.querySelector('.ls-b2t')) && ls1(row.querySelector('.ls-b2u'))) lsl.push('button2: ' + ls1(row.querySelector('.ls-b2t')) + ' | ' + ls1(row.querySelector('.ls-b2u')));
+          if (ls1(row.querySelector('.ls-photo'))) lsl.push('photo: ' + ls1(row.querySelector('.ls-photo')));
+          if (ls1(row.querySelector('.ls-screen'))) lsl.push('screen: ' + ls1(row.querySelector('.ls-screen')));
+          if (row.querySelector('.ls-device').value !== 'laptop') lsl.push('device: ' + row.querySelector('.ls-device').value);
+          if (ls1(row.querySelector('.ls-alt'))) lsl.push('alt: ' + ls1(row.querySelector('.ls-alt')));
+          if (row.querySelector('.ls-own-bg').checked) lsl.push('bg: ' + row.querySelector('.ls-bg').value);
+          lsb.value = lsl.join('\n');
+          return;
+        }
+        var dkb = row.querySelector('textarea.dk-body');   // Centered words over a full photo: words, second button, veil, button and accent colors, photo spot, description
+        if (dkb) {
+          var dk1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var dkl = [];
+          if (dk1(row.querySelector('.dk-label'))) dkl.push('label: ' + dk1(row.querySelector('.dk-label')));
+          String(row.querySelector('.dk-text').value || '').split('\n').forEach(function (t) { t = dk1({ value: t }); if (t) dkl.push('text: ' + t); });
+          if (dk1(row.querySelector('.dk-b2t')) && dk1(row.querySelector('.dk-b2u'))) dkl.push('button2: ' + dk1(row.querySelector('.dk-b2t')) + ' | ' + dk1(row.querySelector('.dk-b2u')));
+          if (row.querySelector('.dk-shade').value !== 'medium') dkl.push('shade: ' + row.querySelector('.dk-shade').value);
+          if (row.querySelector('.dk-own-btn').checked) dkl.push('btn: ' + row.querySelector('.dk-btn').value);
+          if (row.querySelector('.dk-own-accent').checked) dkl.push('accent: ' + row.querySelector('.dk-accent').value);
+          if (row.querySelector('.dk-focus').value !== 'center') dkl.push('focus: ' + row.querySelector('.dk-focus').value);
+          if (dk1(row.querySelector('.dk-alt'))) dkl.push('alt: ' + dk1(row.querySelector('.dk-alt')));
+          dkb.value = dkl.join('\n');
           return;
         }
         var csb = row.querySelector('textarea.cs-body');   // Rotating card stack: words, second button, points, pace, color, then one line per card
@@ -1566,6 +1641,27 @@
       f.querySelector('.bt-sub').placeholder = k === 'logo' ? 'Small line under the logo, e.g. 3 shops in Orlando' : 'A line under the title (optional)';
     });
     document.addEventListener('click', function (e) {
+      var atAdd = e.target.closest('[data-atadd]');   // Team in arch photos: a new empty person at the end; move or remove one
+      var atBtn = e.target.closest('.at-up, .at-down, .at-remove');
+      if (atAdd || atBtn) {
+        var atList = atAdd ? atAdd.previousElementSibling : atBtn.closest('.at-people');
+        var atNum = function () { Array.prototype.forEach.call(atList.querySelectorAll('.at-person'), function (f, n) { f.querySelector('.at-num').textContent = n + 1; }); };
+        var atClear = function (f) { f.querySelectorAll('input').forEach(function (i) { if (i.type !== 'file') i.value = ''; }); f.querySelectorAll('.photo-edit-btn, .sg-thumb').forEach(function (x) { x.remove(); }); };
+        if (atAdd) {
+          if (atList.children.length >= +(atAdd.dataset.max || 40)) return;
+          var atNew = atList.lastElementChild.cloneNode(true);
+          atClear(atNew);
+          atList.appendChild(atNew); atNum();
+          atNew.querySelector('.at-name').focus();
+          return;
+        }
+        var atRow = atBtn.closest('.at-person');
+        if (atBtn.classList.contains('at-remove')) { if (atList.children.length > 1) atRow.remove(); else atClear(atRow); }
+        else if (atBtn.classList.contains('at-up') && atRow.previousElementSibling) atList.insertBefore(atRow, atRow.previousElementSibling);
+        else if (atBtn.classList.contains('at-down') && atRow.nextElementSibling) atList.insertBefore(atRow.nextElementSibling, atRow);
+        atNum(); syncStrips(); scheduleAutosave();
+        return;
+      }
       var trAdd = e.target.closest('[data-tradd]');   // Team cards that scroll: a new empty person at the end; move or remove a person
       var trBtn = e.target.closest('.tr-up, .tr-down, .tr-remove');
       if (trAdd || trBtn) {
@@ -1606,6 +1702,31 @@
         else if (vrBtn.classList.contains('vr-up') && vrRow.previousElementSibling) vrList.insertBefore(vrRow, vrRow.previousElementSibling);
         else if (vrBtn.classList.contains('vr-down') && vrRow.nextElementSibling) vrList.insertBefore(vrRow.nextElementSibling, vrRow);
         vrNum(); syncStrips(); scheduleAutosave();
+        return;
+      }
+      var bcAdd = e.target.closest('[data-bcadd]');   // Book a call: a new logo, field or small title; moving and removing them
+      var bcBtn = e.target.closest('.bc-up, .bc-down, .bc-remove');
+      if (bcAdd || bcBtn) {
+        var bcBlock = (bcAdd || bcBtn).closest('.block-row');
+        var bcIsLogo = bcAdd ? bcAdd.dataset.bcadd === 'logo' : !!bcBtn.closest('.bc-logo');
+        var bcList = bcBlock.querySelector(bcIsLogo ? '.bc-logos' : '.bc-fields');
+        var bcRowSel = bcIsLogo ? '.bc-logo' : '.bc-fld';
+        var bcClear = function (f) { f.querySelectorAll('input').forEach(function (i) { if (i.type === 'checkbox') i.checked = false; else if (i.type !== 'file') i.value = ''; }); };
+        var bcMark = function (f) { f.style.borderLeftColor = f.querySelector('.bc-ftype').value === 'group' ? '#7c3aed' : '#d6d9de'; };
+        if (bcAdd) {
+          if (bcList.children.length >= +(bcAdd.dataset.max || 20)) return;
+          var bcNew = bcList.querySelector(bcRowSel).cloneNode(true);
+          bcClear(bcNew);
+          if (!bcIsLogo) { bcNew.querySelector('.bc-ftype').value = bcAdd.dataset.bcadd === 'group' ? 'group' : 'text'; bcNew.querySelector('.bc-fwidth').value = 'half'; bcMark(bcNew); }
+          bcList.appendChild(bcNew);
+          (bcNew.querySelector(bcIsLogo ? '.bc-lurl' : '.bc-flabel')).focus();
+        } else {
+          var bcRow = bcBtn.closest(bcRowSel);
+          if (bcBtn.classList.contains('bc-remove')) { if (bcList.children.length > 1) bcRow.remove(); else bcClear(bcRow); }
+          else if (bcBtn.classList.contains('bc-up') && bcRow.previousElementSibling) bcList.insertBefore(bcRow, bcRow.previousElementSibling);
+          else if (bcBtn.classList.contains('bc-down') && bcRow.nextElementSibling) bcList.insertBefore(bcRow.nextElementSibling, bcRow);
+        }
+        syncStrips(); scheduleAutosave();
         return;
       }
       var btAdd = e.target.closest('[data-btadd]');   // Bento grid: a new empty tile at the end; move or remove a tile
