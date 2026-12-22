@@ -644,6 +644,18 @@
       <% } else if (at === 'aboutpanel') { %>
         <% abPic(ab.main, 'sg-ab-wide') %>
         <div class="sg-ab-card" data-reveal><% abWords('htb') %></div>
+      <% } else if (at === 'aboutvision') { %>
+        <div class="sg-av-head"><% abWords('h') %></div>
+        <div class="sg-av-words<%= ab.more.length ? '' : ' sg-av-one' %>" data-reveal>
+          <% if (ab.text.length) { %><div class="sg-av-col"><% ab.text.forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %></div><% } %>
+          <% if (ab.more.length) { %><div class="sg-av-col"><% ab.more.forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %></div><% } %>
+          <% abWords('b') %>
+        </div>
+        <% if (ab.portrait.length || ab.name || ab.role) { %><figure class="sg-av-who" data-reveal>
+          <% if (ab.portrait.length) { abPic(ab.portrait[0], 'sg-av-face'); } %>
+          <% if (ab.name || ab.role) { %><figcaption><% if (ab.name) { %><strong><%= ab.name %></strong><% } %><% if (ab.role) { %><span><%= ab.role %></span><% } %></figcaption><% } %>
+        </figure><% } %>
+        <% abPic(ab.main, 'sg-av-wide') %>
       <% } else if (at === 'aboutsplit') { %>
         <% abPic(ab.main, 'sg-ab-half') %>
         <div class="sg-ab-color" data-reveal>
