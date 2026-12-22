@@ -1236,6 +1236,35 @@
       </div>
     </section>
   <% } %>
+  <% if (blk.type === 'skyhero') { %>
+    <% const dk = skyHero.view(site, blk, typeof navPages !== 'undefined' ? navPages : [], typeof h1Blk !== 'undefined' && !!h1Blk && h1Blk === blk.id); %>
+    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-skyhero blk-bg-<%= bg %><%= ec %> sg-dk-<%= dk.focus %><%= dk.menu ? ' sg-dk-hasmenu' : '' %>" style="--dk-veil: <%= dk.colors.veil %>; --dk-a: <%= dk.colors.alpha %>; --dk-btn: <%= dk.colors.btn %>; --dk-btn-ink: <%= dk.colors.btnInk %>; --dk-accent: <%= dk.colors.accent %>; --dk-label: <%= dk.colors.label %>; --edge: <%= dk.colors.veil %>;"<%- dk.menu ? ' data-sg-mh-frame' : '' %>>
+      <div class="sg-dk-media"<%- dk.media.kind === 'video' ? ' data-sg-dk-reel' : '' %>>
+        <% if (dk.media.kind === 'video') { %><video src="<%= dk.media.src %>#t=0.1" muted loop playsinline autoplay preload="metadata" aria-label="<%= dk.media.label %>"></video><% } else { %><img src="<%= dk.media.src %>"<%- dk.media.srcset ? ' srcset="' + dk.media.srcset + '" sizes="100vw"' : '' %> alt="<%= dk.media.alt %>" width="<%= dk.size.w %>" height="<%= dk.size.h %>" decoding="async"<%- dk.first ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"' %>><% } %>
+        <span class="sg-dk-veil" aria-hidden="true"></span>
+      </div>
+      <% if (dk.menu) { %>
+      <nav class="blk-inner sg-mh-bar sg-dk-bar" aria-label="Menu">
+        <a class="sg-mh-name" href="<%= typeof basePath !== 'undefined' && basePath ? basePath : '/' %>"><% if (dk.menu.logo) { %><img src="<%= dk.menu.logo %>" alt="<%= dk.menu.name %> logo"><% } else { %><%= dk.menu.name %><% } %></a>
+        <% if (dk.menu.links.length) { %>
+        <button type="button" class="sg-mh-burger" aria-expanded="false" aria-label="Open the menu"><span></span><span></span><span></span></button>
+        <div class="sg-mh-links"><% dk.menu.links.forEach(l => { %><a href="<%= l.href %>"><%= l.label %></a><% }) %></div>
+        <% } %>
+        <div class="sg-mh-end"><% if (dk.menu.call) { %><a class="sg-mh-call" href="<%= dk.menu.call.href %>"><%= dk.menu.call.label %></a><% } %></div>
+      </nav>
+      <% } %>
+      <div class="blk-inner sg-dk" data-reveal>
+        <% if (dk.label) { %><p class="sg-dk-label"><%= dk.label %></p><% } %>
+        <% if (blk.heading) { %><<%= dk.tag %> class="sg-dk-h"><%- dk.headingHtml %></<%= dk.tag %>><% } %>
+        <% dk.text.forEach(t => { %><p class="sg-dk-text"><%= t %></p><% }) %>
+        <% if (dk.button || dk.button2) { %><div class="sg-dk-btns">
+          <% if (dk.button) { %><a class="btn sg-dk-btn" href="<%= dk.button.url %>"<%- /^https?:/i.test(dk.button.url) ? ' target="_blank" rel="noopener"' : '' %>><%= dk.button.text %></a><% } %>
+          <% if (dk.button2) { %><a class="sg-dk-btn2" href="<%= dk.button2.url %>"<%- /^https?:/i.test(dk.button2.url) ? ' target="_blank" rel="noopener"' : '' %>><%= dk.button2.text %></a><% } %>
+        </div><% } %>
+      </div>
+      <% if (dk.media.kind === 'video') { %><button type="button" class="sg-dk-pause" aria-label="Pause the video" aria-pressed="false"><svg class="sg-dk-i-pause" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="sg-dk-i-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button><% } %>
+    </section>
+  <% } %>
   <% if (blk.type === 'roundphoto') { %>
     <% const rp = roundPhoto.view(site, blk, _mbSvc); %>
     <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-roundphoto blk-bg-<%= bg %><%= ec %><%= rp.bg ? ' sg-rp-ownbg' : '' %>" style="--rp-c: <%= rp.color %>; --rp-on: <%= rp.on %>;<%= rp.bg ? ' --rp-bg: ' + rp.bg + '; --edge: ' + rp.bg + ';' : '' %>">
