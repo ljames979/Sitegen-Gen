@@ -1,0 +1,27 @@
+<%# Team story block (teamstory.js, Leo 2026-12-20). Locals: ab (aboutBlocks.view), at (type), blk, site. %>
+<% if (at === 'aboutteam') {
+     const mark = (ab.mark && ab.mark[0] && ab.mark[0].photo) || (site.theme && site.theme.logoUrl) || '';
+     const chips = (ab.chip || []).filter(c => c.words);
+     const photo = ab.main && ab.main.photo; %>
+  <div class="sg-tm" style="--tm-ink: <%= teamStory.ink(ab) %>">
+    <% if (blk.heading || ab.sub) { %><header class="sg-tm-head" data-reveal>
+      <% if (blk.heading) { %><h2 class="sg-tm-h"><%- ab.headingHtml %></h2><% } %>
+      <% if (ab.sub) { %><p class="sg-tm-sub"><%= ab.sub %></p><% } %>
+    </header><% } %>
+    <div class="sg-tm-split">
+      <div class="sg-tm-words" data-reveal>
+        <% if (ab.logo && mark) { %><div class="sg-tm-mark" aria-hidden="true"><span class="sg-tm-mark-back"></span><span class="sg-tm-mark-tile"><img src="<%= mark %>" alt="" loading="lazy" decoding="async"></span></div><% } %>
+        <% ab.text.forEach(t => { %><p class="sg-tm-p"><%= t %></p><% }) %>
+        <% if (ab.button) { %><p class="sg-tm-cta"><a class="sg-tm-btn" href="<%= ab.button.url %>"><%= ab.button.text %></a></p><% } %>
+      </div>
+      <figure class="sg-tm-photo<%= photo ? '' : ' sg-tm-nophoto' %>">
+        <% if (photo) { %><img src="<%= photo %>" alt="<%= ab.alt %>" loading="lazy" decoding="async"><% } else { %><figcaption class="sg-tm-ph">Team photo</figcaption><% } %>
+        <% if (chips.length) { %><ul class="sg-tm-chips"><% chips.forEach(c => { %><li><%= c.words %></li><% }) %></ul><% } %>
+      </figure>
+    </div>
+    <% if (ab.why || ab.whytext.length) { %><div class="sg-tm-why" data-reveal>
+      <% if (ab.why) { %><h3 class="sg-tm-why-h"><%= ab.why %></h3><% } %>
+      <div class="sg-tm-why-p"><% ab.whytext.forEach(t => { %><p><%= t %></p><% }) %></div>
+    </div><% } %>
+  </div>
+<% } %>

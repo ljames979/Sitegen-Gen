@@ -644,6 +644,28 @@
       <% } else if (at === 'aboutpanel') { %>
         <% abPic(ab.main, 'sg-ab-wide') %>
         <div class="sg-ab-card" data-reveal><% abWords('htb') %></div>
+      <% } else if (at === 'aboutvision') { %>
+        <div class="sg-av-head"><% abWords('h') %></div>
+        <div class="sg-av-words<%= ab.more.length ? '' : ' sg-av-one' %>" data-reveal>
+          <% if (ab.text.length) { %><div class="sg-av-col"><% ab.text.forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %></div><% } %>
+          <% if (ab.more.length) { %><div class="sg-av-col"><% ab.more.forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %></div><% } %>
+          <% abWords('b') %>
+        </div>
+        <% if (ab.portrait.length || ab.name || ab.role) { %><figure class="sg-av-who" data-reveal>
+          <% if (ab.portrait.length) { abPic(ab.portrait[0], 'sg-av-face'); } %>
+          <% if (ab.name || ab.role) { %><figcaption><% if (ab.name) { %><strong><%= ab.name %></strong><% } %><% if (ab.role) { %><span><%= ab.role %></span><% } %></figcaption><% } %>
+        </figure><% } %>
+        <% abPic(ab.main, 'sg-av-wide') %>
+      <% } else if (at === 'aboutsplit') { %>
+        <% abPic(ab.main, 'sg-ab-half') %>
+        <div class="sg-ab-color" data-reveal>
+          <div class="sg-ab-top"><% abWords('h') %></div>
+          <% if (ab.shapes) { %><div class="sg-ab-doodle" aria-hidden="true"><% if (ab.drawing) { %><img src="<%= ab.drawing %>" alt="" loading="lazy" decoding="async"><% } else { %><svg viewBox="0 0 200 200" focusable="false"><g stroke="var(--ab-line)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path fill="var(--ab-fill)" d="M100 14 L116 44 L148 28 L146 64 L182 70 L160 98 L186 124 L152 134 L160 170 L126 160 L110 192 L92 164 L60 184 L58 148 L22 142 L42 112 L16 86 L50 74 L44 38 L78 50 Z"/><path fill="none" d="M100 66 C92 52 66 56 68 80 C70 100 100 120 100 132 C100 120 130 100 132 80 C134 56 108 52 100 66 Z"/><path fill="none" d="M70 140 q10 8 20 0 q10 -8 20 0 q10 8 20 0"/></g><g fill="var(--ab-line)"><circle cx="30" cy="30" r="5"/><circle cx="176" cy="178" r="6"/></g><path fill="var(--ab-fill)" stroke="var(--ab-line)" stroke-width="4" stroke-linejoin="round" d="M178 20 l5 11 l11 5 l-11 5 l-5 11 l-5 -11 l-11 -5 l11 -5 z"/></svg><% } %></div><% } %>
+          <div class="sg-ab-rest">
+            <% abWords('t') %>
+            <% if (ab.button) { %><p class="sg-ab-cta"><a class="sg-ab-btn" href="<%= ab.button.url %>"><span><%= ab.button.text %></span><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p><% } %>
+          </div>
+        </div>
       <% } else if (at === 'socialshapes') { %>
         <div class="sg-so-band" aria-hidden="true"><% if (ab.shapes) { %><span class="sg-so-s sg-so-s1"></span><span class="sg-so-s sg-so-s2"></span><span class="sg-so-s sg-so-s3"></span><span class="sg-so-s sg-so-s4"></span><% } %></div>
         <div class="sg-so-card" data-reveal><% abWords('ht') %><% abIcons() %><% abWords('b') %></div>
@@ -696,6 +718,8 @@
           <% ab.item.forEach(r => { %><div class="sg-tc-card"><% if (r.title) { %><h3 class="sg-tc-t"><%= r.title %></h3><% } %><% if (r.words) { %><p><%= r.words %></p><% } %><% if (r.link) { %><a class="sg-tc-more" href="<%= r.link %>"><%= ab.more || 'More' %></a><% } %></div><% }) %>
         </div><% } %>
         <% if (ab.button) { %><div class="sg-tc-head"><% abWords('b') %></div><% } %>
+      <% } else if (aboutBlocks.SPECS[at].story) { %>
+        <%- include('_story-blocks', { ab, at, blk, site }) %>
       <% } else if (aboutBlocks.SPECS[at].agency) { %>
         <%- include('_agency-blocks', { ab, at, blk, site, basePath: typeof basePath !== 'undefined' ? basePath : '' }) %>
       <% } else if (at === 'apphero') { %>
@@ -1118,6 +1142,35 @@
       </div>
     </section>
   <% } %>
+  <% if (blk.type === 'teamrow') { %>
+    <% const tr = teamRow.view(site, blk); %>
+    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-teamrow blk-bg-<%= bg %> sg-tr sg-tr-<%= tr.look %> sg-tr-f-<%= tr.font %><%= ec %>"<%- tr.bandStyle ? ' style="' + tr.bandStyle + '"' : '' %> data-sg-tr>
+      <div class="blk-inner sg-tr-head">
+        <div class="sg-tr-say" data-reveal>
+          <% if (tr.label) { %><p class="sg-tr-label"><%= tr.label %></p><% } %>
+          <% if (blk.heading) { %><h2 class="sg-tr-h"><%- tr.headingHtml %></h2><% } %>
+          <% tr.text.forEach(t => { %><p class="sg-tr-intro"><%= t %></p><% }) %>
+          <% if (tr.button) { %><p class="sg-tr-cta"><a class="sg-tr-btnlink" href="<%= tr.button.url %>"><%= tr.button.text %></a></p><% } %>
+        </div>
+        <% if (tr.count > 1) { %><div class="sg-tr-nav">
+          <button type="button" class="sg-tr-go" data-tr-go="-1" aria-label="Show the previous people"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="sg-tr-go" data-tr-go="1" aria-label="Show the next people"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div><% } %>
+      </div>
+      <ul class="sg-tr-track" role="list" tabindex="0" aria-label="<%= blk.heading ? String(blk.heading).replace(/[\[\]]/g, '') : 'Our team' %> (scrolls sideways)">
+        <% tr.people.forEach((p, i) => { %>
+        <li class="sg-tr-card">
+          <figure class="sg-tr-ph sg-tr-t-<%= p.tint %>">
+            <% if (p.src) { %><img src="<%= p.src %>" alt="<%= p.altText %>" width="600" height="750" loading="lazy" decoding="async">
+            <% } else { %><span class="sg-tr-initial" aria-hidden="true"><%= p.initial %></span><% } %>
+          </figure>
+          <% if (p.name) { %><h3 class="sg-tr-name"><%= p.name %></h3><% } %>
+          <% if (p.role) { %><p class="sg-tr-role"><%= p.role %></p><% } %>
+        </li>
+        <% }) %>
+      </ul>
+    </section>
+  <% } %>
   <% if (blk.type === 'gradprice') { %>
     <% const pc = gradPrice.view(site, blk); %>
     <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-gradprice blk-bg-<%= bg %><%= ec %>">
@@ -1145,6 +1198,41 @@
           </article>
           <% }) %>
         </div>
+      </div>
+    </section>
+  <% } %>
+  <% if (blk.type === 'bentovp') { %>
+    <% const bt = valueBento.view(site, blk, _mbSvc); %>
+    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-bentovp blk-bg-<%= bg %><%= ec %>">
+      <div class="blk-inner sg-bt sg-bt-panel-<%= bt.panel %>">
+        <% if (bt.label || blk.heading || bt.text.length) { %><div class="sg-bt-head" data-reveal>
+          <% if (bt.label) { %><p class="sg-bt-label"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="6" cy="5.2" r="2.6" fill="currentColor"/><path d="M1.2 13.6c.4-2.7 2.3-4.3 4.8-4.3s4.4 1.6 4.8 4.3z" fill="currentColor"/><circle cx="11.4" cy="5.8" r="2" fill="currentColor" opacity=".7"/><path d="M11.2 9.4c2 .1 3.3 1.5 3.6 3.6h-3.1c-.2-1.4-.8-2.6-1.7-3.4.4-.1.8-.2 1.2-.2z" fill="currentColor" opacity=".7"/></svg><%= bt.label %></p><% } %>
+          <% if (blk.heading) { %><h2 class="sg-bt-h"><%- bt.headingHtml %></h2><% } %>
+          <% bt.text.forEach(t => { %><p class="sg-bt-text"><%= t %></p><% }) %>
+        </div><% } %>
+        <ul class="sg-bt-grid" role="list">
+          <% bt.tiles.forEach(t => { %>
+          <li class="sg-bt-tile sg-bt-<%= t.kind %><%= t.link ? ' sg-bt-has-link' : '' %>" style="--bt-bg: <%= t.bg %>; --bt-ink: <%= t.ink %>; --bt-big: <%= t.bigInk %>; --bt-muted: <%= t.muted %>;" data-color="<%= t.color %>" data-reveal>
+            <% if (t.kind === 'photo') { %>
+              <% if (t.src) { %><img src="<%= t.src %>" alt="<%= t.altText %>" loading="lazy" decoding="async"><% } else { %><span class="sg-bt-ph"><%= t.alt || '[Photo]' %></span><% } %>
+            <% } else if (t.kind === 'logo') { %>
+              <span class="sg-bt-mark"><% if (t.src) { %><img src="<%= t.src %>" alt="<%= t.altText %>" loading="lazy" decoding="async"><% } else { %><span class="sg-bt-name"><%= t.big %></span><% } %></span>
+              <% if (t.sub) { %><span class="sg-bt-cap"><%= t.sub %></span><% } %>
+            <% } else { %>
+              <div class="sg-bt-stop">
+                <% if (t.top) { %><p class="sg-bt-top"><%= t.top %></p><% } %>
+                <% if (t.big) { %><p class="sg-bt-big"><%= t.big %></p><% } %>
+              </div>
+              <div class="sg-bt-sbot">
+                <% if (t.title) { %><h3 class="sg-bt-title"><%= t.title %></h3><% } %>
+                <% if (t.sub) { %><p class="sg-bt-sub"><%= t.sub %></p><% } %>
+              </div>
+            <% } %>
+            <% if (t.link) { %><a class="sg-bt-link" href="<%= t.link %>"<%- /^https?:/i.test(t.link) ? ' target="_blank" rel="noopener"' : '' %>><span class="sg-bt-sr"><%= t.kind === 'stat' ? (t.title || t.big || 'More') : t.altText %></span></a><% } %>
+          </li>
+          <% }) %>
+        </ul>
+        <% if (bt.button) { %><p class="sg-bt-cta"><a class="btn sg-bt-btn" href="<%= bt.button.url %>"><%= bt.button.text %></a></p><% } %>
       </div>
     </section>
   <% } %>
@@ -1191,6 +1279,7 @@
       </div>
     </section>
   <% } %>
+  <% if (blk.type === 'bookcall') { %><%- bookCall.html(site, blk, { pv: _pv, bg, ec, basePath: typeof basePath !== 'undefined' ? basePath : '', staticExport: typeof staticExport !== 'undefined' && staticExport, netlifyForms: typeof netlifyForms !== 'undefined' && netlifyForms, services: _mbSvc || [], formId: !_sfFormId && (_sfFormId = true) }) %><% } %>
   <% if (blk.type === 'decocard') { %><%- decoCard.html(site, blk, { pv: _pv, bg, ec }) %><% } %>
   <% if (blk.type === 'ringcard') { %>
     <% const rg = ringCard.view(site, blk, _mbSvc); %>
