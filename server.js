@@ -229,6 +229,7 @@ app.locals.photoPairs = photoPairs;
 app.locals.offsetPhoto = offsetPhoto;
 app.locals.aboutBlocks = aboutBlocks;
 app.locals.agencyBlocks = require('./agencyblocks');
+app.locals.teamStory = require('./teamstory');
 app.locals.firstScreen = require('./firstscreen');
 app.locals.salesBlocks = require('./salesblocks');
 app.locals.localBlocks = require('./localblocks');
