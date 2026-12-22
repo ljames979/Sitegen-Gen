@@ -131,6 +131,28 @@ const SPECS = {
       { k: 'shapes', kind: 'toggle', label: 'Show the color frame offset behind the photo' }
     ]
   },
+  // Our vision (Leo, 2026-12-20, with a screenshot of a warm neutral "Our Vision" section: the heading alone at the top
+  // left, two columns of words on the right, a small portrait with a name and role low on the left and a big photo
+  // of the place under the words). Our own version of the layout; no code, pictures or words from it.
+  aboutvision: {
+    name: 'Our vision with photos',
+    desc: 'A calm warm-gray About section: the heading on one side, two columns of your words on the other, a small portrait with a name and role and a big photo of your place',
+    pic: 'T 3 4 14; t 32 4 12; t 32 7 12; t 32 10 10; t 46 4 12; t 46 7 11; p 3 21 9 12; t 3 35 8; t 3 37 6; p 32 15 26 21',
+    photoLabel: 'Big photo of your place or your work (wide photos look best; empty = your About photo)',
+    sides: LR('Heading and portrait on the left, words and the big photo on the right', 'Heading and portrait on the right, words and the big photo on the left'),
+    hint: 'Type the heading above, short, e.g. Our vision. The words fill two columns side by side. On phones everything stacks: heading, words, the big photo, then the portrait.',
+    fields: [
+      { k: 'label', kind: 'line', max: 60, ph: 'Small line over the heading (optional), e.g. About us' },
+      { k: 'text', kind: 'paras', max: 3, ph: 'First column: what you believe and why you started.', label: 'Words, first column (one paragraph per line)' },
+      { k: 'more', kind: 'paras', max: 3, ph: 'Second column: where you are going and what it means for your customers.', label: 'Words, second column (optional)' },
+      { k: 'portrait', kind: 'rows', max: 1, label: 'Small portrait', cols: [{ k: 'photo', photo: true, ph: 'Portrait of the owner: https://... or upload (optional)' }] },
+      { k: 'name', kind: 'line', max: 80, ph: 'Name under the portrait, e.g. Maria Lopez' },
+      { k: 'role', kind: 'line', max: 80, ph: 'Role, e.g. Founder and owner' },
+      { k: 'color', kind: 'color', def: '#a79989', label: 'Own color for the thin lines and the empty photo frames (unticked = warm taupe)' },
+      { k: 'ink', kind: 'color', def: '#050607', label: 'Own color for the words (unticked = near black)' },
+      { k: 'bg', kind: 'color', def: '#e1e0dc', label: 'Own background color for the block (unticked = warm stone gray)' }
+    ]
+  },
   aboutpanel: {
     name: 'Words on a full photo',
     desc: 'A wide photo across the block with a solid panel of your words on one side: label, heading, words and a button',
