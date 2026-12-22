@@ -644,6 +644,28 @@
       <% } else if (at === 'aboutpanel') { %>
         <% abPic(ab.main, 'sg-ab-wide') %>
         <div class="sg-ab-card" data-reveal><% abWords('htb') %></div>
+      <% } else if (at === 'aboutvision') { %>
+        <div class="sg-av-head"><% abWords('h') %></div>
+        <div class="sg-av-words<%= ab.more.length ? '' : ' sg-av-one' %>" data-reveal>
+          <% if (ab.text.length) { %><div class="sg-av-col"><% ab.text.forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %></div><% } %>
+          <% if (ab.more.length) { %><div class="sg-av-col"><% ab.more.forEach(t => { %><p class="sg-ab-p"><%= t %></p><% }) %></div><% } %>
+          <% abWords('b') %>
+        </div>
+        <% if (ab.portrait.length || ab.name || ab.role) { %><figure class="sg-av-who" data-reveal>
+          <% if (ab.portrait.length) { abPic(ab.portrait[0], 'sg-av-face'); } %>
+          <% if (ab.name || ab.role) { %><figcaption><% if (ab.name) { %><strong><%= ab.name %></strong><% } %><% if (ab.role) { %><span><%= ab.role %></span><% } %></figcaption><% } %>
+        </figure><% } %>
+        <% abPic(ab.main, 'sg-av-wide') %>
+      <% } else if (at === 'aboutsplit') { %>
+        <% abPic(ab.main, 'sg-ab-half') %>
+        <div class="sg-ab-color" data-reveal>
+          <div class="sg-ab-top"><% abWords('h') %></div>
+          <% if (ab.shapes) { %><div class="sg-ab-doodle" aria-hidden="true"><% if (ab.drawing) { %><img src="<%= ab.drawing %>" alt="" loading="lazy" decoding="async"><% } else { %><svg viewBox="0 0 200 200" focusable="false"><g stroke="var(--ab-line)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path fill="var(--ab-fill)" d="M100 14 L116 44 L148 28 L146 64 L182 70 L160 98 L186 124 L152 134 L160 170 L126 160 L110 192 L92 164 L60 184 L58 148 L22 142 L42 112 L16 86 L50 74 L44 38 L78 50 Z"/><path fill="none" d="M100 66 C92 52 66 56 68 80 C70 100 100 120 100 132 C100 120 130 100 132 80 C134 56 108 52 100 66 Z"/><path fill="none" d="M70 140 q10 8 20 0 q10 -8 20 0 q10 8 20 0"/></g><g fill="var(--ab-line)"><circle cx="30" cy="30" r="5"/><circle cx="176" cy="178" r="6"/></g><path fill="var(--ab-fill)" stroke="var(--ab-line)" stroke-width="4" stroke-linejoin="round" d="M178 20 l5 11 l11 5 l-11 5 l-5 11 l-5 -11 l-11 -5 l11 -5 z"/></svg><% } %></div><% } %>
+          <div class="sg-ab-rest">
+            <% abWords('t') %>
+            <% if (ab.button) { %><p class="sg-ab-cta"><a class="sg-ab-btn" href="<%= ab.button.url %>"><span><%= ab.button.text %></span><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p><% } %>
+          </div>
+        </div>
       <% } else if (at === 'socialshapes') { %>
         <div class="sg-so-band" aria-hidden="true"><% if (ab.shapes) { %><span class="sg-so-s sg-so-s1"></span><span class="sg-so-s sg-so-s2"></span><span class="sg-so-s sg-so-s3"></span><span class="sg-so-s sg-so-s4"></span><% } %></div>
         <div class="sg-so-card" data-reveal><% abWords('ht') %><% abIcons() %><% abWords('b') %></div>
@@ -1101,74 +1123,38 @@
       </div>
     </section>
   <% } %>
-  <% if (blk.type === 'phonehand') { %>
-    <% const ph = phoneHand.view(site, blk, _mbSvc, typeof navPages !== 'undefined' ? navPages : [], typeof h1Blk !== 'undefined' && !!h1Blk && h1Blk === blk.id); const _phId = 'ph' + String(blk.id || blk._i || 0).replace(/[^a-z0-9]/gi, ''); %>
-    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-phonehand blk-bg-<%= bg %><%= ec %><%= ph.menu ? ' sg-ph-hasmenu' : '' %>" style="--ph-bg: <%= ph.bg %>; --edge: <%= ph.bg %>; --ph-ink: <%= ph.ink %>; --ph-muted: <%= ph.muted %>; --ph-accent: <%= ph.accent %>; --ph-on: <%= ph.accentInk %>; --ph-skin: <%= ph.skin %>; --ph-skin2: <%= ph.skinShade %>; --ph-sleeve: <%= ph.sleeve %>; --ph-empty: <%= ph.empty %>;"<%- ph.menu ? ' data-sg-mh-frame' : '' %>>
-      <% if (ph.menu) { %>
-      <nav class="blk-inner sg-mh-bar sg-ph-bar" aria-label="Menu">
-        <a class="sg-mh-name" href="<%= typeof basePath !== 'undefined' && basePath ? basePath : '/' %>"><% if (ph.menu.logo) { %><img src="<%= ph.menu.logo %>" alt="<%= ph.menu.name %> logo"><% } else { %><%= ph.menu.name %><% } %></a>
-        <% if (ph.menu.links.length) { %>
-        <button type="button" class="sg-mh-burger" aria-expanded="false" aria-label="Open the menu"><span></span><span></span><span></span></button>
-        <div class="sg-mh-links"><% ph.menu.links.forEach(l => { %><a href="<%= l.href %>"><%= l.label %></a><% }) %></div>
-        <% } %>
-        <div class="sg-mh-end"><% if (ph.menu.call) { %><a class="sg-mh-call" href="<%= ph.menu.call.href %>"><%= ph.menu.call.label %></a><% } %></div>
-      </nav>
-      <% } %>
-      <div class="blk-inner sg-ph-words">
-        <% if (ph.label) { %><p class="sg-ph-label"><%= ph.label %></p><% } %>
-        <% if (blk.heading) { %><<%= ph.tag %> class="sg-ph-h"><%- ph.headingHtml %></<%= ph.tag %>><% } %>
-        <% ph.text.forEach(t => { %><p class="sg-ph-text"><%= t %></p><% }) %>
-        <% if (ph.button || ph.button2) { %><div class="sg-ph-btns">
-          <% if (ph.button) { %><a class="sg-ph-btn" href="<%= ph.button.url %>"<%- /^https?:/i.test(ph.button.url) ? ' target="_blank" rel="noopener"' : '' %>><%= ph.button.text %></a><% } %>
-          <% if (ph.button2) { %><a class="sg-ph-btn2" href="<%= ph.button2.url %>"<%- /^https?:/i.test(ph.button2.url) ? ' target="_blank" rel="noopener"' : '' %>><%= ph.button2.text %></a><% } %>
+  <% if (blk.type === 'bentovp') { %>
+    <% const bt = valueBento.view(site, blk, _mbSvc); %>
+    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-bentovp blk-bg-<%= bg %><%= ec %>">
+      <div class="blk-inner sg-bt sg-bt-panel-<%= bt.panel %>">
+        <% if (bt.label || blk.heading || bt.text.length) { %><div class="sg-bt-head" data-reveal>
+          <% if (bt.label) { %><p class="sg-bt-label"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="6" cy="5.2" r="2.6" fill="currentColor"/><path d="M1.2 13.6c.4-2.7 2.3-4.3 4.8-4.3s4.4 1.6 4.8 4.3z" fill="currentColor"/><circle cx="11.4" cy="5.8" r="2" fill="currentColor" opacity=".7"/><path d="M11.2 9.4c2 .1 3.3 1.5 3.6 3.6h-3.1c-.2-1.4-.8-2.6-1.7-3.4.4-.1.8-.2 1.2-.2z" fill="currentColor" opacity=".7"/></svg><%= bt.label %></p><% } %>
+          <% if (blk.heading) { %><h2 class="sg-bt-h"><%- bt.headingHtml %></h2><% } %>
+          <% bt.text.forEach(t => { %><p class="sg-bt-text"><%= t %></p><% }) %>
         </div><% } %>
-      </div>
-      <div class="sg-ph-scene">
-        <div class="sg-ph-photo<%= ph.photo ? '' : ' sg-ph-nophoto' %>">
-          <% if (ph.photo && ph.photo.kind === 'video') { %><video src="<%= ph.photo.src %>" muted loop playsinline autoplay preload="metadata" aria-label="<%= ph.photoAlt %>"></video><% } else if (ph.photo) { %><img src="<%= ph.photo.src %>" alt="<%= ph.photoAlt %>" width="1920" height="1080" decoding="async" loading="eager" fetchpriority="high"><% } %>
-        </div>
-        <% if (ph.hand) { %>
-        <div class="sg-ph-hand sg-ph-ownhand">
-          <% if (ph.hand.kind === 'video') { %><video src="<%= ph.hand.src %>" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video><% } else { %><img src="<%= ph.hand.src %>" alt="" width="800" height="1200" decoding="async" loading="eager"><% } %>
-        </div>
-        <% } else { %>
-        <div class="sg-ph-hand">
-          <svg class="sg-ph-back" viewBox="0 0 400 600" aria-hidden="true" focusable="false">
-            <defs><linearGradient id="<%= _phId %>s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color: var(--ph-skin2)"/><stop offset=".45" style="stop-color: var(--ph-skin)"/><stop offset="1" style="stop-color: var(--ph-skin2)"/></linearGradient></defs>
-            <g style="fill: url(#<%= _phId %>s)">
-              <rect x="240" y="266" width="70" height="44" rx="22" style="stroke: var(--ph-skin2)" stroke-width="1.5"/>
-              <rect x="240" y="222" width="80" height="48" rx="24" style="stroke: var(--ph-skin2)" stroke-width="1.5"/>
-              <rect x="240" y="178" width="84" height="48" rx="24" style="stroke: var(--ph-skin2)" stroke-width="1.5"/>
-              <rect x="240" y="134" width="78" height="48" rx="24" style="stroke: var(--ph-skin2)" stroke-width="1.5"/>
-              <path d="M128 600 C126 548 106 492 100 434 C96 388 102 350 114 322 L292 300 C306 340 312 392 306 442 C300 502 290 550 296 600 Z"/>
-            </g>
-            <path d="M120 560 Q210 576 300 558 L302 600 L122 600 Z" style="fill: var(--ph-sleeve)"/>
-          </svg>
-          <div class="sg-ph-phone">
-            <div class="sg-ph-screen<%= ph.screen ? ' sg-ph-ownscreen' : '' %>">
-              <% if (ph.screen && ph.screen.kind === 'video') { %><video src="<%= ph.screen.src %>" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video><% } else if (ph.screen) { %><img src="<%= ph.screen.src %>" alt="" width="600" height="1300" decoding="async" loading="eager"><% } else { %>
-              <div class="sg-ph-status" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 34 12" width="34" height="12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="20" y="2" width="12" height="8" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="21.6" y="3.6" width="8" height="4.8" rx="1.2"/></svg></div>
-              <div class="sg-ph-app">
-                <span class="sg-ph-logo"><% if (ph.logo) { %><img src="<%= ph.logo %>" alt=""><% } else { %><%= ph.initial %><% } %></span>
-                <span class="sg-ph-appname"><%= ph.appName %></span>
+        <ul class="sg-bt-grid" role="list">
+          <% bt.tiles.forEach(t => { %>
+          <li class="sg-bt-tile sg-bt-<%= t.kind %><%= t.link ? ' sg-bt-has-link' : '' %>" style="--bt-bg: <%= t.bg %>; --bt-ink: <%= t.ink %>; --bt-big: <%= t.bigInk %>; --bt-muted: <%= t.muted %>;" data-color="<%= t.color %>" data-reveal>
+            <% if (t.kind === 'photo') { %>
+              <% if (t.src) { %><img src="<%= t.src %>" alt="<%= t.altText %>" loading="lazy" decoding="async"><% } else { %><span class="sg-bt-ph"><%= t.alt || '[Photo]' %></span><% } %>
+            <% } else if (t.kind === 'logo') { %>
+              <span class="sg-bt-mark"><% if (t.src) { %><img src="<%= t.src %>" alt="<%= t.altText %>" loading="lazy" decoding="async"><% } else { %><span class="sg-bt-name"><%= t.big %></span><% } %></span>
+              <% if (t.sub) { %><span class="sg-bt-cap"><%= t.sub %></span><% } %>
+            <% } else { %>
+              <div class="sg-bt-stop">
+                <% if (t.top) { %><p class="sg-bt-top"><%= t.top %></p><% } %>
+                <% if (t.big) { %><p class="sg-bt-big"><%= t.big %></p><% } %>
               </div>
-              <div class="sg-ph-card">
-                <% if (ph.card) { %><% if (ph.card.small) { %><span class="sg-ph-small"><%= ph.card.small %></span><% } %><% if (ph.card.big) { %><strong class="sg-ph-big"><%= ph.card.big %></strong><% } %><% } else { %><span class="sg-ph-bar1" aria-hidden="true"></span><span class="sg-ph-bar2" aria-hidden="true"></span><% } %>
+              <div class="sg-bt-sbot">
+                <% if (t.title) { %><h3 class="sg-bt-title"><%= t.title %></h3><% } %>
+                <% if (t.sub) { %><p class="sg-bt-sub"><%= t.sub %></p><% } %>
               </div>
-              <% if (ph.rows.length) { %><ul class="sg-ph-rows" role="list"><% ph.rows.forEach(r => { %><li><span><%= r.text %></span><% if (r.value) { %><b><%= r.value %></b><% } %></li><% }) %></ul><% } else { %><ul class="sg-ph-rows sg-ph-skel" aria-hidden="true"><li><span></span><b></b></li><li><span></span><b></b></li><li><span></span><b></b></li></ul><% } %>
-              <% } %>
-              <span class="sg-ph-island" aria-hidden="true"></span>
-            </div>
-          </div>
-          <svg class="sg-ph-front" viewBox="0 0 400 600" aria-hidden="true" focusable="false">
-            <g transform="translate(0 44)">
-              <path style="fill: url(#<%= _phId %>s)" d="M100 446 C96 404 100 368 114 342 C124 324 140 308 156 302 C170 297 181 306 177 320 C173 332 159 340 149 350 C135 364 129 394 129 436 Z"/>
-              <path d="M114 342 C124 324 140 308 156 302" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-linecap="round"/>
-              <ellipse cx="165" cy="309" rx="9" ry="5.5" transform="rotate(-28 165 309)" fill="rgba(255,255,255,.28)"/>
-            </g>
-          </svg>
-        </div>
-        <% } %>
+            <% } %>
+            <% if (t.link) { %><a class="sg-bt-link" href="<%= t.link %>"<%- /^https?:/i.test(t.link) ? ' target="_blank" rel="noopener"' : '' %>><span class="sg-bt-sr"><%= t.kind === 'stat' ? (t.title || t.big || 'More') : t.altText %></span></a><% } %>
+          </li>
+          <% }) %>
+        </ul>
+        <% if (bt.button) { %><p class="sg-bt-cta"><a class="btn sg-bt-btn" href="<%= bt.button.url %>"><%= bt.button.text %></a></p><% } %>
       </div>
     </section>
   <% } %>
