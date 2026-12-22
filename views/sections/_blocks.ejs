@@ -22,7 +22,7 @@
     <div class="block-bar">
       <input type="hidden" name="block_type" value="<%= b.type %>">
       <input type="hidden" name="block_id" value="<%= b.id || '' %>">
-      <strong class="block-kind"><%= ({ steps: 'Numbered steps', features: 'Feature cards', cta: 'Closing call-to-action band', chips: 'Area / location chips', strip: 'Side-scrolling photo strip', split: 'Heading + text (split)', pricing: 'Pricing / packages', team: 'Team / staff', stats: 'Numbers (count up)', video: 'Video', tabs: 'Tabs', accordion: 'Open-and-close list (accordion)', wall: 'Brand wall (moving cards)', cascade: 'Card cascade (cards deal into a stack)', photoBanner: 'Photo banner (rounded photo, words on a fade)', beforeAfter: 'Before / after sliders', collage: 'Word carousel collage', trail: 'Photo trail', wave: 'Photo wave', bigwords: 'Big words with a photo', story: 'Scroll story', path: 'Path travel', zoomword: 'Zoom through the word', morph: 'Shape morph', nodes: 'Connected photo cards', shapes: 'Rolling words with photo shapes', stack: 'Stacked cards (turn as you scroll)', herocard: 'Hero card (big title, picture or reel, bar along the bottom)', aboutphone: 'About with phone (photo in soft shapes, words and phone)', thirds: 'Photo, words and a big letter (three columns)', mosaic: 'Photo mosaic hero (big title, six stepped photos)', crossband: 'Card over a color band (photo, checklist, colored card)', advice: 'Photo with round-photo points', photoblend: 'Photo that blends in', patterns: 'Gradient pattern (checks, retro, facets, confetti, arrows, boards, panes)', overlapcard: 'Photo over a text card (patterned shape, white card, dark button)', phototabs: 'Photo picks the words (up to 4 photos, each with its own card and color)', reviewcard: 'Reviews on a card (big photo, up to 3 reviews, your colors)', twinphotos: 'Two photos and links (big colored heading, two square photos, links on a tall panel)', ringcard: 'Words and photo with rings (white words panel, big photo, striped circle and ring)', shapeform: 'Contact form with shapes (your form on a card over a photo, colored shapes)', framedphoto: 'Photo in frames with a card (wide photo, color blocks, white card)', roundphoto: 'Round photo with a color card (round photo, rings and dots, color card)', gradprice: 'Gradient pricing cards (as many cards as you need, each in a gradient you pick)', bentovp: 'Bento grid of numbers, logos and photos (dark mode; add or remove tiles)', cardstack: 'Rotating card stack (menu, big words, photo or video cards that turn)', videorows: 'Video windows that take turns (video or photo in a window, pill and words beside it)', photopairs: 'Photo and words pairs (label, heading, photos each beside a words tile)', offsetphoto: 'Photo on two color blocks (label, big heading, words, button; every color your own)' })[b.type] || (aboutBlocks.SPECS[b.type] ? aboutBlocks.GROUP_NAMES[aboutBlocks.SPECS[b.type].group] + ': ' + aboutBlocks.SPECS[b.type].name : 'Photo + text') %></strong>
+      <strong class="block-kind"><%= ({ steps: 'Numbered steps', features: 'Feature cards', cta: 'Closing call-to-action band', chips: 'Area / location chips', strip: 'Side-scrolling photo strip', split: 'Heading + text (split)', pricing: 'Pricing / packages', team: 'Team / staff', stats: 'Numbers (count up)', video: 'Video', tabs: 'Tabs', accordion: 'Open-and-close list (accordion)', wall: 'Brand wall (moving cards)', cascade: 'Card cascade (cards deal into a stack)', photoBanner: 'Photo banner (rounded photo, words on a fade)', beforeAfter: 'Before / after sliders', collage: 'Word carousel collage', trail: 'Photo trail', wave: 'Photo wave', bigwords: 'Big words with a photo', story: 'Scroll story', path: 'Path travel', zoomword: 'Zoom through the word', morph: 'Shape morph', nodes: 'Connected photo cards', shapes: 'Rolling words with photo shapes', stack: 'Stacked cards (turn as you scroll)', herocard: 'Hero card (big title, picture or reel, bar along the bottom)', aboutphone: 'About with phone (photo in soft shapes, words and phone)', thirds: 'Photo, words and a big letter (three columns)', mosaic: 'Photo mosaic hero (big title, six stepped photos)', crossband: 'Card over a color band (photo, checklist, colored card)', advice: 'Photo with round-photo points', photoblend: 'Photo that blends in', patterns: 'Gradient pattern (checks, retro, facets, confetti, arrows, boards, panes)', overlapcard: 'Photo over a text card (patterned shape, white card, dark button)', phototabs: 'Photo picks the words (up to 4 photos, each with its own card and color)', reviewcard: 'Reviews on a card (big photo, up to 3 reviews, your colors)', twinphotos: 'Two photos and links (big colored heading, two square photos, links on a tall panel)', ringcard: 'Words and photo with rings (white words panel, big photo, striped circle and ring)', shapeform: 'Contact form with shapes (your form on a card over a photo, colored shapes)', framedphoto: 'Photo in frames with a card (wide photo, color blocks, white card)', roundphoto: 'Round photo with a color card (round photo, rings and dots, color card)', gradprice: 'Gradient pricing cards (as many cards as you need, each in a gradient you pick)', bentovp: 'Bento grid of numbers, logos and photos (dark mode; add or remove tiles)', cardstack: 'Rotating card stack (menu, big words, photo or video cards that turn)', videorows: 'Video windows that take turns (video or photo in a window, pill and words beside it)', teamrow: 'Team cards that scroll (portrait, name and job title on each card)', photopairs: 'Photo and words pairs (label, heading, photos each beside a words tile)', offsetphoto: 'Photo on two color blocks (label, big heading, words, button; every color your own)' })[b.type] || (aboutBlocks.SPECS[b.type] ? aboutBlocks.GROUP_NAMES[aboutBlocks.SPECS[b.type].group] + ': ' + aboutBlocks.SPECS[b.type].name : 'Photo + text') %></strong>
       <span class="block-actions">
         <button type="button" class="btn-secondary" data-block="up" title="Move up">&uarr;</button>
         <button type="button" class="btn-secondary" data-block="down" title="Move down">&darr;</button>
@@ -492,6 +492,14 @@
       <input type="text" class="vr-label" maxlength="60" value="<%= vrOwn.label %>" placeholder="e.g. How it works">
       <label>Words under the heading (optional; each line is a paragraph, up to 2)</label>
       <textarea class="vr-text" rows="2" maxlength="800" placeholder="A sentence that leads into the rows"><%= vrOwn.text.join('\n') %></textarea>
+    <% } else if (b.type === 'teamrow') { %>
+      <% const trOwn = teamRow.parse(b.body); %>
+      <textarea name="block_body" class="tr-body" hidden><%= b.body || '' %></textarea>
+      <p class="hint">The heading above is the big line over the cards, e.g. "Meet the people behind [the work]". Put a word in [square brackets] to make it slanted. Leave a box empty and it doesn't show.</p>
+      <label>Small line over the heading (optional)</label>
+      <input type="text" class="tr-label" maxlength="60" value="<%= trOwn.label %>" placeholder="e.g. Our team">
+      <label>Words under the heading (optional; each line is a paragraph, up to 2)</label>
+      <textarea class="tr-text" rows="2" maxlength="800" placeholder="A sentence about the people who look after your customers"><%= trOwn.text.join('\n') %></textarea>
     <% } else if (b.type === 'cardstack') { %>
       <% const csOwn = cardStack.parse(b.body); %>
       <textarea name="block_body" class="cs-body" hidden><%= b.body || '' %></textarea>
@@ -1019,6 +1027,41 @@
       </select>
       <label style="font-weight: 400;"><input type="checkbox" class="vr-bars"<%= vrOwn2.bars ? ' checked' : '' %>> Show the little sound-wave marks over the words</label>
       <p class="hint">Each row takes a short video (.mp4 or .webm, up to 60 MB; it plays silently on a loop, and visitors can turn the sound on or pause it) or a photo. Landscape clips (about 16:10) fit the window best. Fill in "What the video or photo shows" so Google and screen readers know what is in each window. With no rows, your services fill them. On phones each window sits above its words. The Button boxes below add one button under the rows (optional).</p>
+    <% } else if (b.type === 'teamrow') { %>
+      <% const trOwn2 = teamRow.parse(b.body); %>
+      <input type="hidden" name="block_image" value="">
+      <label>People (as many as you like, up to <%= teamRow.MAX_PEOPLE %>; the row scrolls sideways)</label>
+      <div class="tr-people">
+        <% (trOwn2.people.length ? trOwn2.people : [{}, {}, {}, {}]).forEach((r, n) => { %>
+        <fieldset class="tr-person" style="border: 1px solid #d6d9de; border-radius: 10px; padding: .6rem .8rem .8rem; margin: 0 0 .8rem;">
+          <legend style="font-size: .85rem; font-weight: 600; padding: 0 .3rem;">Person <span class="tr-num"><%= n + 1 %></span></legend>
+          <div class="upload-row">
+            <input type="url" class="tr-url" value="<%= r.src || '' %>" placeholder="Portrait photo: https://... or upload (tall photos fit best)">
+            <input type="file" accept="image/*" class="file-input" hidden>
+            <button type="button" class="btn-secondary upload-btn">Upload</button>
+            <button type="button" class="btn-secondary pick-btn">Choose photo</button>
+          </div>
+          <div class="upload-row">
+            <input type="text" class="tr-name" maxlength="60" value="<%= r.name || '' %>" placeholder="Name, e.g. Maria Lopez">
+            <input type="text" class="tr-role" maxlength="80" value="<%= r.role || '' %>" placeholder="Job title, e.g. Head groomer">
+          </div>
+          <input type="text" class="tr-alt" maxlength="140" value="<%= r.alt || '' %>" placeholder="What the photo shows, for Google (empty = the name and job title)">
+          <button type="button" class="btn-secondary tr-up" title="Move this person up (earlier in the row)">&uarr;</button>
+          <button type="button" class="btn-secondary tr-down" title="Move this person down (later in the row)">&darr;</button>
+          <button type="button" class="btn-secondary tr-remove">Remove person</button>
+        </fieldset>
+        <% }) %>
+      </div>
+      <button type="button" class="btn-secondary" data-tradd data-max="<%= teamRow.MAX_PEOPLE %>">+ Add person</button>
+      <label>Colors</label>
+      <select class="tr-look">
+        <% teamRow.LOOKS.forEach(o => { %><option value="<%= o[0] %>" <%= trOwn2.look === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <label>Letters</label>
+      <select class="tr-font">
+        <% teamRow.FONTS.forEach(o => { %><option value="<%= o[0] %>" <%= trOwn2.font === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <p class="hint">Use real photos of your team; portrait photos (taller than wide, about 4:5) fit the cards best, and faces stay near the top. With no people added, four [Name] cards show until you fill them in. Visitors scroll the row with a finger or trackpad, the arrow keys, or the round buttons beside the heading. The Button boxes below add one button under the heading (optional). Picking a background under Colors and background replaces the teal or brand band.</p>
     <% } else if (b.type === 'cardstack') { %>
       <% const csOwn2 = cardStack.parse(b.body); %>
       <input type="hidden" name="block_image" value="">
@@ -1685,7 +1728,9 @@
 <template id="tpl-block-shapeform"><% renderBlock({ type: 'shapeform' }); %></template>
 <template id="tpl-block-framedphoto"><% renderBlock({ type: 'framedphoto' }); %></template>
 <template id="tpl-block-cardstack"><% renderBlock({ type: 'cardstack' }); %></template>
+<template id="tpl-block-phonehand"><% renderBlock({ type: 'phonehand' }); %></template>
 <template id="tpl-block-videorows"><% renderBlock({ type: 'videorows' }); %></template>
+<template id="tpl-block-teamrow"><% renderBlock({ type: 'teamrow' }); %></template>
 <template id="tpl-block-gradprice"><% renderBlock({ type: 'gradprice' }); %></template>
 <template id="tpl-block-bentovp"><% renderBlock({ type: 'bentovp' }); %></template>
 <template id="tpl-block-gallerywall"><% renderBlock({ type: 'gallerywall' }); %></template>
@@ -1839,19 +1884,18 @@
         f.querySelector('.vr-num').textContent = n + 1;
       });
     }
-    const atBody = row.querySelector('.at-body');
-    if (atBody) {   // Team in arch photos: the words and looks, then one box per person
-      const av = { label: '', text: [], band: '#f7f7f8', cols: '4', shape: 'arch', roles: 'mono', people: [] };
-      String(item.block.body || '').split('\n').forEach(function (l) { const m = /^(label|text|band|cols|shape|roles|person):\s?(.*)$/.exec(l.trim()); if (!m) return; if (m[1] === 'text') av.text.push(m[2]); else if (m[1] === 'person') av.people.push(m[2].split('|').map(function (x) { return x.trim(); })); else av[m[1]] = m[2].trim(); });
-      row.querySelector('.at-label').value = av.label; row.querySelector('.at-text').value = av.text.join('\n');
-      row.querySelector('.at-cols').value = av.cols || '4'; row.querySelector('.at-shape').value = av.shape || 'arch'; row.querySelector('.at-roles').value = av.roles || 'mono';
-      row.querySelector('.at-band-on').checked = av.band !== 'off'; if (/^#[0-9a-f]{6}$/i.test(av.band)) row.querySelector('.at-band').value = av.band;
-      const list = row.querySelector('.at-people'), first = list.querySelector('.at-person');
-      while (list.children.length < av.people.length) list.appendChild(first.cloneNode(true));
-      Array.prototype.forEach.call(list.querySelectorAll('.at-person'), function (f, n) {
-        const r = av.people[n] || [];
-        ['photo', 'name', 'role', 'link', 'alt'].forEach(function (k, j) { f.querySelector('.at-' + k).value = r[j] || ''; });
-        f.querySelector('.at-num').textContent = n + 1;
+    const trBody = row.querySelector('.tr-body');
+    if (trBody) {   // Team cards that scroll: the words, then one box per person
+      const tv = { label: '', text: [], look: 'teal', font: 'serif', people: [] };
+      String(item.block.body || '').split('\n').forEach(function (l) { const m = /^(label|text|look|font|person):\s?(.*)$/.exec(l.trim()); if (!m) return; if (m[1] === 'text') tv.text.push(m[2]); else if (m[1] === 'person') tv.people.push(m[2].split('|').map(function (x) { return x.trim(); })); else tv[m[1]] = m[2].trim(); });
+      row.querySelector('.tr-label').value = tv.label; row.querySelector('.tr-text').value = tv.text.join('\n');
+      row.querySelector('.tr-look').value = tv.look || 'teal'; row.querySelector('.tr-font').value = tv.font || 'serif';
+      const list = row.querySelector('.tr-people'), first = list.querySelector('.tr-person');
+      while (list.children.length < tv.people.length) list.appendChild(first.cloneNode(true));
+      Array.prototype.forEach.call(list.querySelectorAll('.tr-person'), function (f, n) {
+        const r = tv.people[n] || [];
+        ['url', 'name', 'role', 'alt'].forEach(function (k, j) { f.querySelector('.tr-' + k).value = r[j] || ''; });
+        f.querySelector('.tr-num').textContent = n + 1;
       });
     }
     const pcBody = row.querySelector('.pc-body');
