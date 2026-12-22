@@ -21,6 +21,7 @@ const appBlocks = require('./appblocks');
 const firstScreen = require('./firstscreen');   // page top with a quote form, proof bar, at a glance (Leo, 2026-11-29)
 const localBlocks = require('./localblocks');   // menu with tabs, price list you can book, area map, email list band (Leo, 2026-11-30)
 const salesBlocks = require('./salesblocks');
+const teamStory = require('./teamstory');   // team story with a why row (Leo, 2026-12-20)
 const agencyBlocks = require('./agencyblocks');   // agency page blocks: website check top, numbers strip, scrolling words, journey, services, founder, studio, seal, quotes, app screen, team, FAQ, card CTA (Leo, 2026-12-05)   // offers, recent jobs, guarantee seal (Leo, 2026-11-29)   // app hero, photo cards grid, comparison table (Leo, 2026-11-17)
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -131,6 +132,28 @@ const SPECS = {
       { k: 'shapes', kind: 'toggle', label: 'Show the color frame offset behind the photo' }
     ]
   },
+  // Our vision (Leo, 2026-12-20, with a screenshot of a warm neutral "Our Vision" section: the heading alone at the top
+  // left, two columns of words on the right, a small portrait with a name and role low on the left and a big photo
+  // of the place under the words). Our own version of the layout; no code, pictures or words from it.
+  aboutvision: {
+    name: 'Our vision with photos',
+    desc: 'A calm warm-gray About section: the heading on one side, two columns of your words on the other, a small portrait with a name and role and a big photo of your place',
+    pic: 'T 3 4 14; t 32 4 12; t 32 7 12; t 32 10 10; t 46 4 12; t 46 7 11; p 3 21 9 12; t 3 35 8; t 3 37 6; p 32 15 26 21',
+    photoLabel: 'Big photo of your place or your work (wide photos look best; empty = your About photo)',
+    sides: LR('Heading and portrait on the left, words and the big photo on the right', 'Heading and portrait on the right, words and the big photo on the left'),
+    hint: 'Type the heading above, short, e.g. Our vision. The words fill two columns side by side. On phones everything stacks: heading, words, the big photo, then the portrait.',
+    fields: [
+      { k: 'label', kind: 'line', max: 60, ph: 'Small line over the heading (optional), e.g. About us' },
+      { k: 'text', kind: 'paras', max: 3, ph: 'First column: what you believe and why you started.', label: 'Words, first column (one paragraph per line)' },
+      { k: 'more', kind: 'paras', max: 3, ph: 'Second column: where you are going and what it means for your customers.', label: 'Words, second column (optional)' },
+      { k: 'portrait', kind: 'rows', max: 1, label: 'Small portrait', cols: [{ k: 'photo', photo: true, ph: 'Portrait of the owner: https://... or upload (optional)' }] },
+      { k: 'name', kind: 'line', max: 80, ph: 'Name under the portrait, e.g. Maria Lopez' },
+      { k: 'role', kind: 'line', max: 80, ph: 'Role, e.g. Founder and owner' },
+      { k: 'color', kind: 'color', def: '#a79989', label: 'Own color for the thin lines and the empty photo frames (unticked = warm taupe)' },
+      { k: 'ink', kind: 'color', def: '#050607', label: 'Own color for the words (unticked = near black)' },
+      { k: 'bg', kind: 'color', def: '#e1e0dc', label: 'Own background color for the block (unticked = warm stone gray)' }
+    ]
+  },
   aboutpanel: {
     name: 'Words on a full photo',
     desc: 'A wide photo across the block with a solid panel of your words on one side: label, heading, words and a button',
@@ -144,11 +167,35 @@ const SPECS = {
       { k: 'note', kind: 'line', max: 140, ph: 'Small line under the words (optional)' },
       { k: 'color', kind: 'color', def: '#1f3b4d', label: 'Own color for the panel (unticked = deep teal blue)' }
     ]
+  },
+  // Bold color story (Leo, 2026-12-20, from a screenshot of a snack brand's about section: our own version, no code,
+  // pictures or words from it). A photo and a bold color panel side by side, both rounded, on a thin frame of the
+  // block's background: very big heading at the top of the panel, a little drawing in its corner, the story and an
+  // outlined pill button with an arrow at the bottom. The panel's words take a dark shade of the drawing's line color
+  // that is easy to read on the panel (4.5:1 or more), so a bright yellow panel never gets white words that fade.
+  aboutsplit: {
+    name: 'Bold color story',
+    desc: 'A photo beside a bold color panel: a very big heading at the top, a little drawing in the corner, your story and a button at the bottom',
+    pic: 'p 1 2 28 36; n 31 2 28 36; W 34 6 17; W 34 11 13; o 54 7 4; W 34 25 18; W 34 28.5 16; W 34 32 11',
+    photoLabel: 'Photo beside the panel (people or your work up close look best; empty = your About photo)',
+    sides: LR('Photo on the left, color panel on the right', 'Photo on the right, color panel on the left'),
+    hint: 'Type the heading above: short and punchy reads best here, e.g. Fresh bread every [morning]. The panel\'s words turn dark or light to stay easy to read on your color. On phones the panel goes under the photo.',
+    fields: [
+      { k: 'label', kind: 'line', max: 60, ph: 'Small line over the heading (optional), e.g. Our story' },
+      { k: 'text', kind: 'paras', max: 3, ph: 'How you started, what you make and why people love it.' },
+      { k: 'note', kind: 'line', max: 140, ph: 'Small line under the words (optional)' },
+      { k: 'art', kind: 'rows', max: 1, nofill: true, label: 'Own drawing', cols: [{ k: 'photo', photo: true, ph: 'Your own drawing or sticker for the corner (a PNG with a see-through background; empty = our little starburst)' }] },
+      { k: 'shapes', kind: 'toggle', label: 'Show the drawing in the corner of the panel' },
+      { k: 'color', kind: 'color', def: '#ffac07', label: 'Own color for the panel (unticked = bold sunny orange)' },
+      { k: 'fill', kind: 'color', def: '#eadc98', label: 'Own fill color for the drawing (unticked = soft butter)' },
+      { k: 'line', kind: 'color', def: '#b66838', label: 'Own line color for the drawing; the panel\'s words use a darker shade of it (unticked = toasted brown)' },
+      { k: 'bg', kind: 'color', def: '#fefae7', label: 'Own background color for the frame around the photo and panel (unticked = the page color)' }
+    ]
   }
 };
 const ABOUT_TYPES = Object.keys(SPECS);
 ABOUT_TYPES.forEach(t => { SPECS[t].group = 'about'; });
-Object.assign(SPECS, socialBlocks.SPECS, petListBlocks.SPECS, appBlocks.SPECS, firstScreen.SPECS, salesBlocks.SPECS, localBlocks.SPECS, agencyBlocks.SPECS);
+Object.assign(SPECS, socialBlocks.SPECS, petListBlocks.SPECS, appBlocks.SPECS, firstScreen.SPECS, salesBlocks.SPECS, localBlocks.SPECS, agencyBlocks.SPECS, teamStory.SPECS);
 const TYPES = Object.keys(SPECS);
 const GROUP_NAMES = { about: 'About us', social: 'Social media', words: 'Words and lists', tops: 'Page tops', photos: 'Photos and video' };
 const LINK_OK = (v) => { const u = String(v || '').trim(); return (/^https:\/\/[^\s"'<>|]+$/.test(u) || /^~?\/[^\s"'<>|]*$/.test(u) || /^#[\w-]*$/.test(u)) && u.length <= 300 ? u : ''; };
@@ -224,6 +271,8 @@ function view(type, site, blk, services) {
     out.links = socialBlocks.links(site, own);
     if (out.count) out.count = out.count.filter(r => r.net).map(r => { const l = out.links.find(x => x.k === r.net); return { ...r, name: socialBlocks.NET[r.net].name, icon: socialBlocks.ICON(r.net), url: l ? l.url : '' }; });
   }
+  // Bold color story: the panel's words are the drawing's line color made dark (or light) enough to read on the panel
+  if (type === 'aboutsplit') { const words = contrast.ensureContrast(out.line, out.color, 4.5); vars.push(`--ab-words: ${words}`, `--ab-words-soft: ${contrast.ensureContrast(out.line, out.color, 3)}`); out.drawing = (out.art[0] || {}).photo || ''; }
   out.style = vars.join('; ') + (vars.length ? ';' : '');
   out.button = b.buttonText && b.buttonUrl ? { text: b.buttonText, url: b.buttonUrl } : null;
   return out;

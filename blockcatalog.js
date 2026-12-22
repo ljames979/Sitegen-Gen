@@ -35,6 +35,7 @@ const LIST = [
   ['ringcard', 'tops', 'A white words panel and a big photo side by side on a soft band, with a striped circle and a ring peeking out behind'],
   ['bookcall', 'tops', 'Book a call: a big heading, benefit points and a row of client logos beside your own booking form on a white card (messages go to Leads)'],
   ['shapeform', 'tops', 'Your contact form on a rounded white card over a big photo on a colored panel, with a dot, a color block and stripes around them'],
+  ['phonehand', 'tops', 'Big centered words and a button over a full-width photo, with a hand holding a phone that shows your own words or app screen rising out of it'],
   ['cardstack', 'tops', 'Your menu along the top, big words and buttons on the left, and a fanned stack of photo or video cards on the right; a new card comes to the front every second'],
   ['gallerywall', 'tops', 'A bright gallery room whose big center picture plays your video on a loop (or shows your photo), with your words on a wall'],
   ['framedphoto', 'tops', 'A wide photo between two blocks of color on a dark band, with a white card of your words over its lower corner'],
@@ -48,6 +49,9 @@ const LIST = [
   ['aboutcollage', 'about', aboutBlocks.SPECS.aboutcollage.desc],
   ['aboutnote', 'about', aboutBlocks.SPECS.aboutnote.desc],
   ['aboutpanel', 'about', aboutBlocks.SPECS.aboutpanel.desc],
+  ['aboutvision', 'about', aboutBlocks.SPECS.aboutvision.desc],
+  ['aboutsplit', 'about', aboutBlocks.SPECS.aboutsplit.desc],
+  ['aboutteam', 'about', aboutBlocks.SPECS.aboutteam.desc],
   ['socialshapes', 'social', aboutBlocks.SPECS.socialshapes.desc],
   ['socialphoto', 'social', aboutBlocks.SPECS.socialphoto.desc],
   ['socialcounts', 'social', aboutBlocks.SPECS.socialcounts.desc],
@@ -88,8 +92,10 @@ const LIST = [
   ['steps', 'words', 'How it works, as numbered steps'],
   ['features', 'words', 'A row of cards, each with a title and a line of text'],
   ['pricing', 'words', 'Packages or price cards side by side'],
+  ['bentovp', 'words', 'Why pick you, on a dark bento grid: wide tiles with a big number, your customers\' logos and square photos; add or remove tiles'],
   ['gradprice', 'words', 'Price cards in bold gradients you pick, each with a frosted panel for the price, what is included and a button; as many cards as you need'],
   ['team', 'words', 'Your people, with round photos and their roles'],
+  ['archteam', 'words', 'Your team in arch-framed photos on a soft band, with names, job titles and LinkedIn links; as many people as you need'],
   ['stats', 'words', 'Big numbers that count up as they come into view'],
   ['tabs', 'words', 'A few tabs; each one shows its own text'],
   ['accordion', 'words', 'Questions or topics that open and close'],
@@ -102,6 +108,7 @@ const LIST = [
   ['jobs', 'photos', aboutBlocks.SPECS.jobs.desc],
   ['beforeAfter', 'photos', 'Drag a slider across your before and after Gallery pairs'],
   ['video', 'photos', 'A YouTube or Vimeo video with a heading'],
+  ['teamrow', 'about', 'A big heading over a row of team cards that scrolls sideways: a portrait, a name and a job title on each; as many people as you need'],
   ['videorows', 'photos', 'Rows that take turns: your video or photo in an app-style window on one side, a shiny name pill, a heading and a few words on the other'],
   ['wall', 'moving', 'Rows of cards that drift sideways'],
   ['cascade', 'moving', 'Cards deal one by one into a stack'],
@@ -134,9 +141,11 @@ const PICS = {
   decocard: 'k 9 4 42 32; a 12 7 36 26; T 22 15 16; t 19 20 22; t 21 24 18; b 25 29 10',
   ringcard: 'a 0 0 60 40; o 7 9 6; o 52 32 5; k 6 8 24 24; T 9 13 16; T 9 17 12; t 9 23 18; t 9 26 16; b 9 30 9; n 30 8 24 24; p 30 8 24 24',
   shapeform: 'a 0 0 60 40; o 9 9 6; n 6 26 22 11; n 26 5 26 26; p 30 7 18 24; o 50 31 5; k 10 7 18 27; T 13 11 12; t 13 16 12; t 13 20 12; t 13 24 12; b 13 29 12',
-  bookcall: 'a 0 0 60 40; H 3 6 20; T 3 11 14; k 3 16 4 4; t 9 17 14; k 3 23 4 4; t 9 24 14; t 3 31 8; t 13 33 7; t 22 33 7; k 31 3 26 34; t 34 7 9; t 45 7 9; t 34 12 9; t 45 12 9; t 34 18 9; t 45 18 9; t 34 24 20; dk 34 31 20',
+  bentovp: 'rc 0 0 60 40 #010101; W 20 3 20; W 23 7 14; rc 8 12 10 8 #262626; p 19 12 10 8; rc 30 12 22 8 #262626; W 32 14 6; rc 8 21 21 8 #3896f6; W 10 23 9; rc 30 21 10 8 #262626; p 41 21 11 8; rc 8 30 10 8 #262626; p 19 30 10 8; rc 30 30 22 8 #a7f1b4; dk 32 32 6',
   gradprice: 'T 22 3 16; t 24 8 12; gr 6 12 23 27 0; gr 31 12 23 27 1; W 9 15 12; W 34 15 12; k 9 20 17 17; k 34 20 17 17; T 11 22 8; T 36 22 8; t 11 27 12; t 36 27 12; dk 11 32 8; dk 36 32 8',
+  phonehand: 'n 0 0 60 40; W 4 3 6; wb 48 2 8; W 18 8 24; W 22 12 16; t 24 16.5 12; wb 25 20 10; p 0 29 60 11; k 25 24 10 16',
   cardstack: 'n 0 0 60 40; W 4 3 6; t 16 3.4 22; wb 48 2 9; W 4 11 18; W 4 15 16; W 4 19 12; t 4 24 16; b 4 29 11; n 34 22 20 13 -8; p 40 17 18 13 -10; k 30 11 22 14 -12; p 30 11 22 14 -12',
+  teamrow: 'n 0 0 60 40; W 4 5 26; W 4 9 18; o 47 7 3; o 55 7 3; k 4 14 15 24; p 6 16 11 13; T 6 31 9; t 6 35 7; k 22 14 15 24; p 24 16 11 13; T 24 31 9; t 24 35 7; k 40 14 15 24; p 42 16 11 13; T 42 31 9; t 42 35 7; k 58 14 15 24; p 60 16 11 13',
   videorows: 'a 33 2 25 17; k 35 4 21 13; play 45.5 10.5; t 3 4 10; b 7 8 10; T 3 13 16; t 3 16 18; a 2 21 25 17; k 4 23 21 13; play 14.5 29.5; t 46 23 10; b 41 27 10; T 38 32 18; t 36 35 20',
   gallerywall: 'a 0 0 60 40; a 0 31 60 9; p 19 6 22 17; play 30 14.5; k 2 18 7 9; k 51 18 7 9; T 2 4 14; t 2 8.5 12; b 2 11.5 9',
   framedphoto: 'n 0 0 60 40; a 0 0 60 40; n 34 4 22 22; n 4 20 20 16; p 9 7 40 24; k 32 21 18 16; T 35 24 11; t 35 28 12; b 35 32 8',
@@ -150,6 +159,9 @@ const PICS = {
   aboutcollage: aboutBlocks.SPECS.aboutcollage.pic,
   aboutnote: aboutBlocks.SPECS.aboutnote.pic,
   aboutpanel: aboutBlocks.SPECS.aboutpanel.pic,
+  aboutvision: aboutBlocks.SPECS.aboutvision.pic,
+  aboutsplit: aboutBlocks.SPECS.aboutsplit.pic,
+  aboutteam: aboutBlocks.SPECS.aboutteam.pic,
   socialshapes: aboutBlocks.SPECS.socialshapes.pic,
   socialphoto: aboutBlocks.SPECS.socialphoto.pic,
   socialcounts: aboutBlocks.SPECS.socialcounts.pic,
@@ -225,6 +237,7 @@ function shape(kind, n, c) {
     case 'K': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="#fff" stroke="${c}" stroke-width="1.6"/>`;
     // a card in a gradient (the Gradient pricing cards block): 0 lime to blue, 1 navy to blue
     case 'gr': { const g = turn ? ['#0b2a5b', '#1e7bff', '#8bd17c'] : ['#a3e635', '#a3e635', '#2563eb']; return `<defs><linearGradient id="bgr${turn ? 1 : 0}" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset=".55" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></linearGradient></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="url(#bgr${turn ? 1 : 0})"/>`; }
+    case 'rc': return /^#[0-9a-f]{6}$/i.test(n[4] || '') ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${n[4]}"/>` : '';   // a rect in a set color (the Bento grid)
     case 'n': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}"/>`;
     case 'a': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}" fill-opacity=".14"/>`;
     case 't': return `<rect x="${x}" y="${y}" width="${w}" height="2.2" rx="1.1" fill="#94a3b8"/>`;
