@@ -1095,6 +1095,35 @@
       </div>
     </section>
   <% } %>
+  <% if (blk.type === 'teamrow') { %>
+    <% const tr = teamRow.view(site, blk); %>
+    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-teamrow blk-bg-<%= bg %> sg-tr sg-tr-<%= tr.look %> sg-tr-f-<%= tr.font %><%= ec %>"<%- tr.bandStyle ? ' style="' + tr.bandStyle + '"' : '' %> data-sg-tr>
+      <div class="blk-inner sg-tr-head">
+        <div class="sg-tr-say" data-reveal>
+          <% if (tr.label) { %><p class="sg-tr-label"><%= tr.label %></p><% } %>
+          <% if (blk.heading) { %><h2 class="sg-tr-h"><%- tr.headingHtml %></h2><% } %>
+          <% tr.text.forEach(t => { %><p class="sg-tr-intro"><%= t %></p><% }) %>
+          <% if (tr.button) { %><p class="sg-tr-cta"><a class="sg-tr-btnlink" href="<%= tr.button.url %>"><%= tr.button.text %></a></p><% } %>
+        </div>
+        <% if (tr.count > 1) { %><div class="sg-tr-nav">
+          <button type="button" class="sg-tr-go" data-tr-go="-1" aria-label="Show the previous people"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="sg-tr-go" data-tr-go="1" aria-label="Show the next people"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div><% } %>
+      </div>
+      <ul class="sg-tr-track" role="list" tabindex="0" aria-label="<%= blk.heading ? String(blk.heading).replace(/[\[\]]/g, '') : 'Our team' %> (scrolls sideways)">
+        <% tr.people.forEach((p, i) => { %>
+        <li class="sg-tr-card">
+          <figure class="sg-tr-ph sg-tr-t-<%= p.tint %>">
+            <% if (p.src) { %><img src="<%= p.src %>" alt="<%= p.altText %>" width="600" height="750" loading="lazy" decoding="async">
+            <% } else { %><span class="sg-tr-initial" aria-hidden="true"><%= p.initial %></span><% } %>
+          </figure>
+          <% if (p.name) { %><h3 class="sg-tr-name"><%= p.name %></h3><% } %>
+          <% if (p.role) { %><p class="sg-tr-role"><%= p.role %></p><% } %>
+        </li>
+        <% }) %>
+      </ul>
+    </section>
+  <% } %>
   <% if (blk.type === 'gradprice') { %>
     <% const pc = gradPrice.view(site, blk); %>
     <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-gradprice blk-bg-<%= bg %><%= ec %>">

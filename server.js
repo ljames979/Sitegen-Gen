@@ -67,6 +67,7 @@ const galleryWall = require('./gallerywall');
 const cardStack = require('./cardstack');
 const videoRows = require('./videorows');
 const gradPrice = require('./gradprice');
+const teamRow = require('./teamrow');
 const valueBento = require('./valuebento');
 const roundPhoto = require('./roundphoto');
 const photoPairs = require('./photopairs');
@@ -221,6 +222,7 @@ app.locals.galleryWall = galleryWall;
 app.locals.cardStack = cardStack;
 app.locals.videoRows = videoRows;
 app.locals.gradPrice = gradPrice;
+app.locals.teamRow = teamRow;
 app.locals.valueBento = valueBento;
 app.locals.roundPhoto = roundPhoto;
 app.locals.photoPairs = photoPairs;
@@ -1277,6 +1279,8 @@ function parseBlocksFromBody(b) {
         ? videoRows.cleanBody(str(col('block_body')[i], 20000))
         : type === 'gradprice'
         ? gradPrice.cleanBody(str(col('block_body')[i], 30000))
+        : type === 'teamrow'
+        ? teamRow.cleanBody(str(col('block_body')[i], 20000))
         : type === 'bentovp'
         ? valueBento.cleanBody(str(col('block_body')[i], 20000))
         : type === 'roundphoto'
@@ -1308,7 +1312,7 @@ function parseBlocksFromBody(b) {
       imgfx: imgFx.clean(col('block_imgfx')[i]),
       height: heightFx.clean(col('block_height')[i])
     };
-    if (saved || blk.heading || blk.body || blk.imageUrl || type === 'wall' || type === 'cascade' || ['collage', 'trail', 'wave', 'path', 'nodes', 'stack', 'herocard', 'aboutphone', 'thirds', 'mosaic', 'crossband', 'advice', 'photoblend', 'patterns', 'overlapcard', 'phototabs', 'reviewcard', 'twinphotos', 'ringcard', 'shapeform', 'framedphoto', 'gallerywall', 'cardstack', 'videorows', 'gradprice', 'bentovp', 'roundphoto', 'photopairs', 'offsetphoto', 'decocard'].includes(type) || !!aboutBlocks.SPECS[type]) { ids.add(id); out.push(blk); }   // a wall, cascade, collage, trail, wave, photo cards or stacked cards shows the site's own content even when empty
+    if (saved || blk.heading || blk.body || blk.imageUrl || type === 'wall' || type === 'cascade' || ['collage', 'trail', 'wave', 'path', 'nodes', 'stack', 'herocard', 'aboutphone', 'thirds', 'mosaic', 'crossband', 'advice', 'photoblend', 'patterns', 'overlapcard', 'phototabs', 'reviewcard', 'twinphotos', 'ringcard', 'shapeform', 'framedphoto', 'gallerywall', 'cardstack', 'videorows', 'gradprice', 'teamrow', 'bentovp', 'roundphoto', 'photopairs', 'offsetphoto', 'decocard'].includes(type) || !!aboutBlocks.SPECS[type]) { ids.add(id); out.push(blk); }   // a wall, cascade, collage, trail, wave, photo cards or stacked cards shows the site's own content even when empty
   });
   return out.slice(0, MAX_BLOCKS);
 }

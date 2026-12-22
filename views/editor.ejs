@@ -1251,6 +1251,21 @@
           opb.value = opl.join('\n');
           return;
         }
+        var trb = row.querySelector('textarea.tr-body');   // Team cards that scroll: words, colors, letters, then one line per person
+        if (trb) {
+          var tr1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var trl = [];
+          if (tr1(row.querySelector('.tr-label'))) trl.push('label: ' + tr1(row.querySelector('.tr-label')));
+          String(row.querySelector('.tr-text').value || '').split('\n').forEach(function (t) { t = tr1({ value: t }); if (t) trl.push('text: ' + t); });
+          if (row.querySelector('.tr-look').value !== 'teal') trl.push('look: ' + row.querySelector('.tr-look').value);
+          if (row.querySelector('.tr-font').value !== 'serif') trl.push('font: ' + row.querySelector('.tr-font').value);
+          Array.prototype.forEach.call(row.querySelectorAll('.tr-person'), function (f) {
+            var p = ['url', 'name', 'role', 'alt'].map(function (k) { return tr1(f.querySelector('.tr-' + k)); });
+            if (p[0] || p[1] || p[2]) trl.push('person: ' + p.join(' | '));
+          });
+          trb.value = trl.join('\n');
+          return;
+        }
         var vrb = row.querySelector('textarea.vr-body');   // Video windows: words, frame color, bars, then one line per row
         if (vrb) {
           var vr1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
@@ -1501,6 +1516,27 @@
       f.querySelector('.bt-sub').placeholder = k === 'logo' ? 'Small line under the logo, e.g. 3 shops in Orlando' : 'A line under the title (optional)';
     });
     document.addEventListener('click', function (e) {
+      var trAdd = e.target.closest('[data-tradd]');   // Team cards that scroll: a new empty person at the end; move or remove a person
+      var trBtn = e.target.closest('.tr-up, .tr-down, .tr-remove');
+      if (trAdd || trBtn) {
+        var trList = trAdd ? trAdd.previousElementSibling : trBtn.closest('.tr-people');
+        var trNum = function () { Array.prototype.forEach.call(trList.querySelectorAll('.tr-person'), function (f, n) { f.querySelector('.tr-num').textContent = n + 1; }); };
+        var trClear = function (f) { f.querySelectorAll('input, textarea').forEach(function (i) { if (i.type !== 'file') i.value = ''; }); };
+        if (trAdd) {
+          if (trList.children.length >= +(trAdd.dataset.max || 30)) return;
+          var trNew = trList.firstElementChild.cloneNode(true);
+          trClear(trNew);
+          trList.appendChild(trNew); trNum();
+          trNew.querySelector('.tr-name').focus();
+          return;
+        }
+        var trRow = trBtn.closest('.tr-person');
+        if (trBtn.classList.contains('tr-remove')) { if (trList.children.length > 1) trRow.remove(); else trClear(trRow); }
+        else if (trBtn.classList.contains('tr-up') && trRow.previousElementSibling) trList.insertBefore(trRow, trRow.previousElementSibling);
+        else if (trBtn.classList.contains('tr-down') && trRow.nextElementSibling) trList.insertBefore(trRow.nextElementSibling, trRow);
+        trNum(); syncStrips(); scheduleAutosave();
+        return;
+      }
       var vrAdd = e.target.closest('[data-vradd]');   // Video windows: a new empty row at the end; move or remove a row
       var vrBtn = e.target.closest('.vr-up, .vr-down, .vr-remove');
       if (vrAdd || vrBtn) {
