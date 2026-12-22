@@ -94,6 +94,7 @@ const LIST = [
   ['bentovp', 'words', 'Why pick you, on a dark bento grid: wide tiles with a big number, your customers\' logos and square photos; add or remove tiles'],
   ['gradprice', 'words', 'Price cards in bold gradients you pick, each with a frosted panel for the price, what is included and a button; as many cards as you need'],
   ['team', 'words', 'Your people, with round photos and their roles'],
+  ['archteam', 'words', 'Your team in arch-framed photos on a soft band, with names, job titles and LinkedIn links; as many people as you need'],
   ['stats', 'words', 'Big numbers that count up as they come into view'],
   ['tabs', 'words', 'A few tabs; each one shows its own text'],
   ['accordion', 'words', 'Questions or topics that open and close'],

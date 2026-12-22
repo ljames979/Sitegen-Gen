@@ -531,6 +531,14 @@
       <input type="text" class="pc-label" maxlength="60" value="<%= pcOwn.label %>" placeholder="e.g. Pricing">
       <label>Words under the heading (each line is a paragraph, up to 2)</label>
       <textarea class="pc-text" rows="2" maxlength="800" placeholder="A sentence or two, e.g. Pick the plan that fits. No hidden fees."><%= pcOwn.text.join('\n') %></textarea>
+    <% } else if (b.type === 'archteam') { %>
+      <% const atOwn = archTeam.parse(b.body); %>
+      <textarea name="block_body" class="at-body" hidden><%= b.body || '' %></textarea>
+      <p class="hint">The heading above is the big line over the photos, e.g. "The people behind the work". Put a word in [square brackets] to make it slanted.</p>
+      <label>Small line over the heading (optional)</label>
+      <input type="text" class="at-label" maxlength="60" value="<%= atOwn.label %>" placeholder="e.g. Our team">
+      <label>Words under the heading (optional; each line is a paragraph, up to 2)</label>
+      <textarea class="at-text" rows="2" maxlength="800" placeholder="A sentence about your team"><%= atOwn.text.join('\n') %></textarea>
     <% } else if (b.type === 'framedphoto') { %>
       <% const fpOwn = framedPhoto.parse(b.body); %>
       <textarea name="block_body" class="fp-body" hidden><%= b.body || '' %></textarea>
@@ -1176,6 +1184,50 @@
         <% gradPrice.PANELS.forEach(o => { %><option value="<%= o[0] %>" <%= pcOwn2.panel === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
       </select>
       <p class="hint">Pick each card's gradient from the menu or press Browse to see them all, including the 284-gradient library. "Automatic" cards take gradients made from your brand colors. A card needs at least a name, a price or a line of what is included to show. Its words pick white or dark, whichever reads best on its gradient. A card without its own button uses the Button boxes below (leave both empty for no button).</p>
+    <% } else if (b.type === 'archteam') { %>
+      <% const atOwn2 = archTeam.parse(b.body); %>
+      <input type="hidden" name="block_image" value="">
+      <label>People (as many as you like, up to <%= archTeam.MAX_PEOPLE %>; they fill the rows from left to right)</label>
+      <div class="at-people">
+        <% (atOwn2.people.length ? atOwn2.people : [{}, {}, {}, {}]).forEach((r, n) => { %>
+        <fieldset class="at-person" style="border: 1px solid #d6d9de; border-radius: 10px; padding: .6rem .8rem .8rem; margin: 0 0 .8rem;">
+          <legend style="font-size: .85rem; font-weight: 600; padding: 0 .3rem;">Person <span class="at-num"><%= n + 1 %></span></legend>
+          <div class="upload-row">
+            <input type="url" class="at-photo" value="<%= r.photo || '' %>" placeholder="Headshot: https://... or upload (a square photo fits best)">
+            <input type="file" accept="image/*" class="file-input" hidden>
+            <button type="button" class="btn-secondary upload-btn">Upload</button>
+            <button type="button" class="btn-secondary pick-btn">Choose photo</button>
+          </div>
+          <div class="upload-row">
+            <input type="text" class="at-name" maxlength="60" value="<%= r.name || '' %>" placeholder="Name, e.g. Jordan Lee">
+            <input type="text" class="at-role" maxlength="80" value="<%= r.role || '' %>" placeholder="Job title, e.g. Head of operations">
+          </div>
+          <input type="text" class="at-link" maxlength="500" value="<%= r.link || '' %>" placeholder="LinkedIn or other profile link (optional), e.g. https://www.linkedin.com/in/...">
+          <input type="text" class="at-alt" maxlength="140" value="<%= r.alt || '' %>" placeholder="What the photo shows, for Google (empty = the name and job title)">
+          <button type="button" class="btn-secondary at-up" title="Move this person up">&uarr;</button>
+          <button type="button" class="btn-secondary at-down" title="Move this person down">&darr;</button>
+          <button type="button" class="btn-secondary at-remove">Remove person</button>
+        </fieldset>
+        <% }) %>
+      </div>
+      <button type="button" class="btn-secondary" data-atadd data-max="<%= archTeam.MAX_PEOPLE %>">+ Add person</button>
+      <label>People across on wide screens</label>
+      <select class="at-cols">
+        <% archTeam.COLS.forEach(o => { %><option value="<%= o[0] %>" <%= atOwn2.cols === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <label>Photo frame</label>
+      <select class="at-shape">
+        <% archTeam.SHAPES.forEach(o => { %><option value="<%= o[0] %>" <%= atOwn2.shape === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <label>Job title style</label>
+      <select class="at-roles">
+        <% archTeam.ROLES.forEach(o => { %><option value="<%= o[0] %>" <%= atOwn2.roles === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
+      </select>
+      <div class="upload-row" style="align-items: center;">
+        <label style="font-weight: 400; margin: 0;"><input type="checkbox" class="at-band-on"<%= atOwn2.band !== 'off' ? ' checked' : '' %>> Soft color band behind the photos, starting halfway down the first row:</label>
+        <input type="color" class="at-band" value="<%= atOwn2.band !== 'off' ? atOwn2.band : archTeam.DEFAULT_BAND %>" title="Band color">
+      </div>
+      <p class="hint">Each person needs at least a photo, a name or a job title to show. Use real names and titles only. With nobody filled in, the page shows [Name] and [Job title] cards to replace before launch. Square headshots with the face near the middle fit the arch best. A LinkedIn link shows the LinkedIn mark; an email (mailto:) or any other link shows a small mail or arrow mark. Names and titles on the band turn dark or white, whichever reads best on its color. Phones show two people across, tablets three. The Button boxes below add one button under the team (optional).</p>
     <% } else if (b.type === 'framedphoto') { %>
       <label>Photo (leave empty to use your About photo, or another of your site's photos)</label>
       <div class="upload-row">
