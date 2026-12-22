@@ -6041,7 +6041,7 @@ test('Content blocks in Page sections and on the Blocks screen: fixed ids, own e
   // the add-a-block picker: every design as a card, in its group
   assert.match(editor, /<div class="blkpick-group" data-group="words"[\s\S]*?data-newblock="steps"/);
   // every design is one card, except the Decorative card: one card per card style (6), and its Invitation Reveal card
-  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 102);
+  assert.equal((editor.match(/class="blkpick-card" data-newblock=/g) || []).length, 107);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="(royal|minimal|deco|stamp|ribbon|glass)" data-find/g) || []).length, 6);
   assert.equal((editor.match(/data-newblock="decocard" data-dcstyle="royal" data-dcreveal="envelope"/g) || []).length, 1);
   const order = `hero,blk:${ids[1]},about,services,testimonials,whyChoose,gallery,faq,blog,extraPages,hours,contact,blk:${ids[0]}`;
@@ -7244,6 +7244,49 @@ test('bento grid block: dark panel, label, h2, logo / photo / stat tiles, h3 tit
   assert.match(editor, /class="bt-big bt-no-photo"[^>]*value="40%"/);
   assert.match(editor, /<option value="mint" selected>Color: mint green<\/option>/);
   assert.match(editor, /data-btadd/); assert.match(editor, /textarea\.bt-body/, 'the editor writes the block back');
+});
+test('book a call block: words and logos beside its own form; answers land in Leads; editor fields', async () => {
+  const c = makeClient();
+  const { siteId, editPath } = await basicSite(c, 'bookcall@example.com', 'Call Co', {});
+  const body = ['label: Free call', 'point: people | Real people | You talk to the owner', 'trust: Trusted by', 'logo: https://example.com/acme.png | Acme',
+    'group: About you', 'field: name | First name | 1 |  | half', 'field: last | Last name |  |  | half', 'field: email | Work email | 1 |  | full',
+    'field: select | Team size |  | Just me, 2 to 10 | half', 'field: service | Topic |  |  | half', 'field: message | Anything else? |  |  | full',
+    'check: Send me tips', 'button: Book my call', 'note: We reply within a day | privacy | /privacy', 'javascript: nope'].join('\n');
+  const f = { name: 'Call Co', hero_headline: 'Hi', contact_acceptSubmissions: '1', contact_email: 'owner@biz.test', service_title: ['Roof Repair'], service_description: ['Fix'], service_detail: [''],
+    block_id: ['bcall001'], block_type: ['bookcall'], block_heading: ['Book a call with [our team]'], block_body: [body],
+    block_image: [''], block_side: ['auto'], block_buttonText: [''], block_buttonUrl: [''],
+    block_edge: ['none'], block_bg: ['none'], block_place: ['bottom'], block_page: ['home'],
+    layout_order: 'hero,about,services,testimonials,whyChoose,gallery,faq,blog,extraPages,hours,contact' };
+  await c.post(editPath, f);
+  const html = await (await fetch(`${BASE}/site/call-co`)).text();
+  assert.match(html, /<section id="form" data-sg-bid="bcall001" class="blk blk-bookcall blk-bg-none"/);
+  assert.match(html, /<h2 class="sg-bc-h">Book a call with <em class="sg-hl">our team<\/em><\/h2>/);
+  assert.match(html, /<h3 class="sg-bc-pt">Real people<\/h3>/); assert.match(html, /alt="Acme"/);
+  assert.match(html, /<form method="POST" action="\/site\/call-co\/contact"[^>]*class="sg-bc-form"><input type="hidden" name="sg_bc" value="bcall001">/);
+  assert.match(html, /<legend class="sg-bc-legend">About you<\/legend>/);
+  assert.match(html, /<option value="Roof Repair">Roof Repair<\/option>/);
+  assert.match(html, /name="sg_bc_tick" value="1"/); assert.match(html, /Book my call<svg/); assert.match(html, /<a href="\/privacy">privacy<\/a>/);
+  // a visitor books
+  const fd = new FormData();
+  fd.append('sg_bc', 'bcall001'); fd.append('cf_0', 'Dana'); fd.append('cf_1', 'Visitor'); fd.append('cf_2', 'dana@example.com');
+  fd.append('cf_3', '2 to 10'); fd.append('cf_4', 'Roof Repair'); fd.append('cf_5', 'Mornings are best'); fd.append('sg_bc_tick', '1');
+  const res = await fetch(`${BASE}/site/call-co/contact`, { method: 'POST', body: fd, redirect: 'manual' });
+  assert.match(res.headers.get('location'), /thank-you$/);
+  const leads = await (await c.get(`/sites/${siteId}/leads`)).text();
+  assert.match(leads, /Dana Visitor/); assert.match(leads, /dana@example.com/); assert.match(leads, /Mornings are best/);
+  assert.match(leads, /<dt>Team size<\/dt><dd>2 to 10<\/dd>/); assert.match(leads, /<dt>Send me tips<\/dt><dd>Yes<\/dd>/); assert.match(leads, /<dt>Sent from<\/dt><dd>Book a call with our team<\/dd>/);
+  // required fields and an unknown block are refused
+  const bad = new FormData(); bad.append('sg_bc', 'bcall001'); bad.append('cf_0', 'Dana');
+  assert.match((await fetch(`${BASE}/site/call-co/contact`, { method: 'POST', body: bad, redirect: 'manual' })).headers.get('location'), /contact_error=1/);
+  const nob = new FormData(); nob.append('sg_bc', 'nope0000'); nob.append('cf_0', 'Dana'); nob.append('cf_2', 'd@example.com');
+  assert.match((await fetch(`${BASE}/site/call-co/contact`, { method: 'POST', body: nob, redirect: 'manual' })).headers.get('location'), /contact_error=1/);
+  assert.equal(((await (await c.get(`/sites/${siteId}/leads`)).text()).match(/id="lead-/g) || []).length, 1);
+  const editor = await (await c.get(editPath)).text();
+  assert.match(editor, /data-newblock="bookcall"/); assert.match(editor, /<template id="tpl-block-bookcall">/);
+  assert.match(editor, /<textarea name="block_body" class="bc-body" hidden>label: Free call/);
+  assert.match(editor, /class="bc-flabel"[^>]*value="Work email"/);
+  assert.match(editor, /<option value="last" selected>Last name<\/option>/);
+  assert.match(editor, /class="bc-fopts"[^>]*value="Just me, 2 to 10"/);
 });
 
 test('photo and words pairs block: label, pairs with photos and words, last tile colored, button; editor fields', async () => {
