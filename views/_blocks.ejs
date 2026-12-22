@@ -1236,6 +1236,109 @@
       </div>
     </section>
   <% } %>
+  <% if (blk.type === 'phonehand') { %>
+    <% const ph = phoneHand.view(site, blk, _mbSvc, typeof navPages !== 'undefined' ? navPages : [], typeof h1Blk !== 'undefined' && !!h1Blk && h1Blk === blk.id); const _phId = 'ph' + String(blk.id || blk._i || 0).replace(/[^a-z0-9]/gi, ''); %>
+    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-phonehand blk-bg-<%= bg %><%= ec %><%= ph.menu ? ' sg-ph-hasmenu' : '' %>" style="--ph-bg: <%= ph.bg %>; --edge: <%= ph.bg %>; --ph-ink: <%= ph.ink %>; --ph-muted: <%= ph.muted %>; --ph-accent: <%= ph.accent %>; --ph-on: <%= ph.accentInk %>; --ph-skin: <%= ph.skin %>; --ph-skin2: <%= ph.skinShade %>; --ph-sleeve: <%= ph.sleeve %>; --ph-empty: <%= ph.empty %>;"<%- ph.menu ? ' data-sg-mh-frame' : '' %>>
+      <% if (ph.menu) { %>
+      <nav class="blk-inner sg-mh-bar sg-ph-bar" aria-label="Menu">
+        <a class="sg-mh-name" href="<%= typeof basePath !== 'undefined' && basePath ? basePath : '/' %>"><% if (ph.menu.logo) { %><img src="<%= ph.menu.logo %>" alt="<%= ph.menu.name %> logo"><% } else { %><%= ph.menu.name %><% } %></a>
+        <% if (ph.menu.links.length) { %>
+        <button type="button" class="sg-mh-burger" aria-expanded="false" aria-label="Open the menu"><span></span><span></span><span></span></button>
+        <div class="sg-mh-links"><% ph.menu.links.forEach(l => { %><a href="<%= l.href %>"><%= l.label %></a><% }) %></div>
+        <% } %>
+        <div class="sg-mh-end"><% if (ph.menu.call) { %><a class="sg-mh-call" href="<%= ph.menu.call.href %>"><%= ph.menu.call.label %></a><% } %></div>
+      </nav>
+      <% } %>
+      <div class="blk-inner sg-ph-words">
+        <% if (ph.label) { %><p class="sg-ph-label"><%= ph.label %></p><% } %>
+        <% if (blk.heading) { %><<%= ph.tag %> class="sg-ph-h"><%- ph.headingHtml %></<%= ph.tag %>><% } %>
+        <% ph.text.forEach(t => { %><p class="sg-ph-text"><%= t %></p><% }) %>
+        <% if (ph.button || ph.button2) { %><div class="sg-ph-btns">
+          <% if (ph.button) { %><a class="sg-ph-btn" href="<%= ph.button.url %>"<%- /^https?:/i.test(ph.button.url) ? ' target="_blank" rel="noopener"' : '' %>><%= ph.button.text %></a><% } %>
+          <% if (ph.button2) { %><a class="sg-ph-btn2" href="<%= ph.button2.url %>"<%- /^https?:/i.test(ph.button2.url) ? ' target="_blank" rel="noopener"' : '' %>><%= ph.button2.text %></a><% } %>
+        </div><% } %>
+      </div>
+      <div class="sg-ph-scene">
+        <div class="sg-ph-photo<%= ph.photo ? '' : ' sg-ph-nophoto' %>">
+          <% if (ph.photo && ph.photo.kind === 'video') { %><video src="<%= ph.photo.src %>" muted loop playsinline autoplay preload="metadata" aria-label="<%= ph.photoAlt %>"></video><% } else if (ph.photo) { %><img src="<%= ph.photo.src %>" alt="<%= ph.photoAlt %>" width="1920" height="1080" decoding="async" loading="eager" fetchpriority="high"><% } %>
+        </div>
+        <% if (ph.hand) { %>
+        <div class="sg-ph-hand sg-ph-ownhand">
+          <% if (ph.hand.kind === 'video') { %><video src="<%= ph.hand.src %>" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video><% } else { %><img src="<%= ph.hand.src %>" alt="" width="800" height="1200" decoding="async" loading="eager"><% } %>
+        </div>
+        <% } else { %>
+        <div class="sg-ph-hand">
+          <svg class="sg-ph-back" viewBox="0 0 400 600" aria-hidden="true" focusable="false">
+            <defs><linearGradient id="<%= _phId %>s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color: var(--ph-skin2)"/><stop offset=".45" style="stop-color: var(--ph-skin)"/><stop offset="1" style="stop-color: var(--ph-skin2)"/></linearGradient></defs>
+            <g style="fill: url(#<%= _phId %>s)">
+              <rect x="240" y="266" width="70" height="44" rx="22" style="stroke: var(--ph-skin2)" stroke-width="1.5"/>
+              <rect x="240" y="222" width="80" height="48" rx="24" style="stroke: var(--ph-skin2)" stroke-width="1.5"/>
+              <rect x="240" y="178" width="84" height="48" rx="24" style="stroke: var(--ph-skin2)" stroke-width="1.5"/>
+              <rect x="240" y="134" width="78" height="48" rx="24" style="stroke: var(--ph-skin2)" stroke-width="1.5"/>
+              <path d="M128 600 C126 548 106 492 100 434 C96 388 102 350 114 322 L292 300 C306 340 312 392 306 442 C300 502 290 550 296 600 Z"/>
+            </g>
+            <path d="M120 560 Q210 576 300 558 L302 600 L122 600 Z" style="fill: var(--ph-sleeve)"/>
+          </svg>
+          <div class="sg-ph-phone">
+            <div class="sg-ph-screen<%= ph.screen ? ' sg-ph-ownscreen' : '' %>">
+              <% if (ph.screen && ph.screen.kind === 'video') { %><video src="<%= ph.screen.src %>" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video><% } else if (ph.screen) { %><img src="<%= ph.screen.src %>" alt="" width="600" height="1300" decoding="async" loading="eager"><% } else { %>
+              <div class="sg-ph-status" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 34 12" width="34" height="12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="20" y="2" width="12" height="8" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="21.6" y="3.6" width="8" height="4.8" rx="1.2"/></svg></div>
+              <div class="sg-ph-app">
+                <span class="sg-ph-logo"><% if (ph.logo) { %><img src="<%= ph.logo %>" alt=""><% } else { %><%= ph.initial %><% } %></span>
+                <span class="sg-ph-appname"><%= ph.appName %></span>
+              </div>
+              <div class="sg-ph-card">
+                <% if (ph.card) { %><% if (ph.card.small) { %><span class="sg-ph-small"><%= ph.card.small %></span><% } %><% if (ph.card.big) { %><strong class="sg-ph-big"><%= ph.card.big %></strong><% } %><% } else { %><span class="sg-ph-bar1" aria-hidden="true"></span><span class="sg-ph-bar2" aria-hidden="true"></span><% } %>
+              </div>
+              <% if (ph.rows.length) { %><ul class="sg-ph-rows" role="list"><% ph.rows.forEach(r => { %><li><span><%= r.text %></span><% if (r.value) { %><b><%= r.value %></b><% } %></li><% }) %></ul><% } else { %><ul class="sg-ph-rows sg-ph-skel" aria-hidden="true"><li><span></span><b></b></li><li><span></span><b></b></li><li><span></span><b></b></li></ul><% } %>
+              <% } %>
+              <span class="sg-ph-island" aria-hidden="true"></span>
+            </div>
+          </div>
+          <svg class="sg-ph-front" viewBox="0 0 400 600" aria-hidden="true" focusable="false">
+            <g transform="translate(0 44)">
+              <path style="fill: url(#<%= _phId %>s)" d="M100 446 C96 404 100 368 114 342 C124 324 140 308 156 302 C170 297 181 306 177 320 C173 332 159 340 149 350 C135 364 129 394 129 436 Z"/>
+              <path d="M114 342 C124 324 140 308 156 302" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="165" cy="309" rx="9" ry="5.5" transform="rotate(-28 165 309)" fill="rgba(255,255,255,.28)"/>
+            </g>
+          </svg>
+        </div>
+        <% } %>
+      </div>
+    </section>
+  <% } %>
+  <% if (blk.type === 'archteam') { %>
+    <% const at = archTeam.view(site, blk); %>
+    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-archteam blk-bg-<%= bg %><%= ec %><%= at.band ? ' sg-at-banded' : '' %>"<% if (at.band) { %> style="--at-band: <%= at.band.color %>; --at-ink: <%= at.band.ink %>; --at-muted: <%= at.band.muted %>; --at-line: <%= at.band.line %>; --at-icon: <%= at.band.icon %>;"<% } %>>
+      <div class="blk-inner sg-at sg-at-c<%= at.cols %> sg-at-s-<%= at.shape %> sg-at-r-<%= at.roles %>">
+        <% if (at.label || blk.heading || at.text.length) { %><div class="sg-at-head" data-reveal>
+          <% if (at.label) { %><p class="sg-at-label"><%= at.label %></p><% } %>
+          <% if (blk.heading) { %><h2 class="sg-at-h"><%- at.headingHtml %></h2><% } %>
+          <% at.text.forEach(t => { %><p class="sg-at-text"><%= t %></p><% }) %>
+        </div><% } %>
+        <div class="sg-at-body">
+          <% if (at.band) { %><div class="sg-at-band" aria-hidden="true"></div><% } %>
+          <ul class="sg-at-grid" role="list">
+            <% at.people.forEach(p => { %>
+            <li class="sg-at-card" data-reveal>
+              <figure class="sg-at-photo<%= p.photo ? '' : ' sg-at-empty' %>">
+                <% if (p.photo) { %><img src="<%= p.photo %>" alt="<%= p.altText %>" decoding="async"><% } else { %><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="42" r="15"/><path d="M18 100c3-22 16-34 32-34s29 12 32 34z"/></svg><% } %>
+              </figure>
+              <div class="sg-at-info">
+                <div class="sg-at-words">
+                  <% if (p.name) { %><h3 class="sg-at-name"><%= p.name %></h3><% } %>
+                  <% if (p.role) { %><p class="sg-at-role"><%= p.role %></p><% } %>
+                </div>
+                <% if (p.link) { %><a class="sg-at-link sg-at-l-<%= p.kind %>" href="<%= p.link %>" aria-label="<%= p.linkLabel %>"<%- p.external ? ' target="_blank" rel="noopener"' : '' %>><% if (p.kind === 'linkedin') { %><svg viewBox="0 0 17 17" width="13" height="13" aria-hidden="true" focusable="false"><circle cx="2.6" cy="2.6" r="1.9"/><rect x="1" y="6" width="3.2" height="10" rx=".4"/><path d="M6.4 6h3v1.4c.6-1 1.7-1.6 3.1-1.6 2.4 0 3.5 1.5 3.5 4.1V16h-3.2v-5.4c0-1.3-.5-2-1.6-2-1.2 0-1.8.9-1.8 2.2V16H6.4z"/></svg><% } else if (p.kind === 'email') { %><svg viewBox="0 0 20 16" width="15" height="12" aria-hidden="true" focusable="false"><path d="M2 1.5h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zm.6 2.2v9h14.8v-9L10 9.2z" /></svg><% } else { %><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M5 2h9v9h-2.2V5.8l-8 8L2.2 12.2l8-8H5z"/></svg><% } %></a><% } %>
+              </div>
+            </li>
+            <% }) %>
+          </ul>
+        </div>
+        <% if (blk.buttonText && blk.buttonUrl) { %><p class="blk-cta sg-at-cta"><a class="btn" href="<%= blk.buttonUrl %>"><%= blk.buttonText %></a></p><% } %>
+      </div>
+    </section>
+  <% } %>
   <% if (blk.type === 'skyhero') { %>
     <% const dk = skyHero.view(site, blk, typeof navPages !== 'undefined' ? navPages : [], typeof h1Blk !== 'undefined' && !!h1Blk && h1Blk === blk.id); %>
     <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-skyhero blk-bg-<%= bg %><%= ec %> sg-dk-<%= dk.focus %><%= dk.menu ? ' sg-dk-hasmenu' : '' %>" style="--dk-veil: <%= dk.colors.veil %>; --dk-a: <%= dk.colors.alpha %>; --dk-btn: <%= dk.colors.btn %>; --dk-btn-ink: <%= dk.colors.btnInk %>; --dk-accent: <%= dk.colors.accent %>; --dk-label: <%= dk.colors.label %>; --edge: <%= dk.colors.veil %>;"<%- dk.menu ? ' data-sg-mh-frame' : '' %>>
