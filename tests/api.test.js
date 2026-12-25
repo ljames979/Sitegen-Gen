@@ -7089,6 +7089,27 @@ test('rotating card stack: first on a Blocks home page it carries the menu and t
   assert.match(editor, /data-csadd/); assert.match(editor, /textarea\.cs-body/, 'the editor writes the block back');
 });
 
+test('styled words in a block\'s own boxes (color picked with Style these words) show on the page; the boxes show "|" again', async () => {
+  const c = makeClient();
+  const { siteId, editPath } = await basicSite(c, 'cardstack-color@example.com', 'Color Spa', {});
+  const body = ['label: {{Open daily\u00a6#ff0000}}', 'text: We {{grow\u00a6#00ff00\u00a6bold}} your traffic.', 'button2: {{See prices\u00a6#ff0000}} | #services',
+    'card: /uploads/a.jpg | {{Baths\u00a6#0000ff}} | small words | tl | Groomer'].join('\n');
+  await c.post(editPath, { name: 'Color Spa', hero_headline: 'Hi', theme_homeLayout: 'mix', theme_mix: JSON.stringify([{ k: 'blk', v: 'bcolor01' }]),
+    block_id: ['bcolor01'], block_type: ['cardstack'], block_heading: ['Grooming'], block_body: [body], block_image: [''], block_side: ['menu'],
+    block_buttonText: [''], block_buttonUrl: [''], block_edge: ['none'], block_bg: ['none'], block_place: ['top'], block_page: ['home'] });
+  const html = await (await c.get(`/sites/${siteId}/preview`)).text();
+  assert.match(html, /<p class="sg-cs-label"><span class="sg-w" style="color:#ff0000">Open daily<\/span><\/p>/);
+  assert.match(html, /We <span class="sg-w" style="color:#00ff00;font-weight:700">grow<\/span> your traffic\./);
+  assert.match(html, /href="#services"><span class="sg-w" style="color:#ff0000">See prices<\/span><\/a>/);
+  assert.match(html, /<strong class="sg-cs-big"><span class="sg-w" style="color:#0000ff">Baths<\/span><\/strong>/);
+  assert.match(html, /alt="Groomer"/);
+  assert.doesNotMatch(html, /\u00a6/, 'no marks left on the page');
+  const editor = await (await c.get(editPath)).text();
+  assert.match(editor, /var SG_MK = /, 'the editor keeps the marks when it writes the block back');
+  assert.match(editor, /\.replace\(SG_MK, sgMk\)\.replace\(\/\[\|\\r\\n\]\+\/g, ' '\)/);
+  assert.doesNotMatch(editor, /\.value\.replace\(\/\[\|\\r\\n\]\+\/g/, 'no box drops the marks');
+});
+
 test('video windows block: rows take turns, window with video or photo, pill, h3 per row, sound and pause buttons; editor fields', async () => {
   const c = makeClient();
   const { siteId, editPath } = await basicSite(c, 'videorows@example.com', 'Paws Spa', {});

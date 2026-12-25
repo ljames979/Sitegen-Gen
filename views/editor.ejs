@@ -1149,6 +1149,18 @@
     });
 
 
+    // styled words ({{words|#e11d48|bold}}, from Style these words) keep their marks in a block's saved lines: there "|"
+    // splits a line into parts, so inside the marks it is saved as "¦", which the page reads the same way (wordstyle.js).
+    // Without this the "|" was taken out, so a color or size picked for a block's words never showed (Leo, 2026-12-25)
+    var SG_MK = /\{\{[^{}<>\r\n]{1,400}?\}\}/g;
+    function sgMk(m) { return m.replace(/\|/g, '\u00a6'); }
+    // ...and the boxes the owner types in show "|" again
+    (function () {
+      var fix = function () { document.querySelectorAll('.block-row input[type=text]:not([name]), .block-row textarea:not([name])').forEach(function (i) { if (i.value.indexOf('\u00a6') >= 0 && i.value.indexOf('{{') >= 0) i.value = i.value.replace(SG_MK, function (m) { return m.replace(/\u00a6/g, '|'); }); }); };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
+      window.sgMkFix = fix;
+    })();
+
     // ---- photo strips: visible URL rows feed the hidden list that is saved ----
     function syncStrips() {
       document.querySelectorAll('.block-row').forEach(function (row) {
@@ -1168,7 +1180,7 @@
         };
         var pbb = row.querySelector('textarea.pb-body');   // Photo that blends in: the words, the photos, the owner's color
         if (pbb) {
-          var pw = function (k) { var v = row.querySelector('.pb-' + k).value.replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); return v ? [k + ': ' + v] : []; };
+          var pw = function (k) { var v = row.querySelector('.pb-' + k).value.replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); return v ? [k + ': ' + v] : []; };
           var pp = Array.prototype.map.call(row.querySelectorAll('.pb-url'), function (i) { return i.value.trim(); }).filter(Boolean);
           var pcut = row.querySelector('.pb-cuts').value.split(/\s+/).filter(function (x) { return x && pp.indexOf(x.split('|')[0]) >= 0; });   // cut-outs of the photos still listed
           pbb.value = pw('top').concat(pw('badge'), pw('note'), pp.length ? ['photos: ' + pp.join(' ')] : [], row.querySelector('.pb-own').checked ? ['color: ' + row.querySelector('.pb-color').value] : [], pcut.length ? ['cutouts: ' + pcut.join(' ')] : [], pbDiscLine(row)).join('\n');
@@ -1178,13 +1190,13 @@
         if (adb) {
           var ap = Array.prototype.map.call(row.querySelectorAll('.ad-url'), function (i) { return i.value.trim(); }).filter(Boolean);
           var al = ap.length ? ['photos: ' + ap.join(' ')] : [], aus = row.querySelectorAll('.ad-iu');
-          Array.prototype.forEach.call(row.querySelectorAll('.ad-it'), function (t, n) { var w = t.value.replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(), u = (aus[n] ? aus[n].value : '').trim(); if (w || u) al.push('item: ' + u + ' | ' + w); });
+          Array.prototype.forEach.call(row.querySelectorAll('.ad-it'), function (t, n) { var w = t.value.replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(), u = (aus[n] ? aus[n].value : '').trim(); if (w || u) al.push('item: ' + u + ' | ' + w); });
           adb.value = al.join('\n');
           return;
         }
         var cbb = row.querySelector('textarea.cb-body');   // Card over a color band: the card's words, the checklist, the photos, the colors
         if (cbb) {
-          var cf = function (sel) { return row.querySelector(sel).value.replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var cf = function (sel) { return row.querySelector(sel).value.replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var cu = function (sel) { return Array.prototype.map.call(row.querySelectorAll(sel), function (i) { return i.value.trim(); }).filter(Boolean); };
           var cl = [];
           if (cf('.cb-text')) cl.push('text: ' + cf('.cb-text'));
@@ -1199,14 +1211,14 @@
         }
         var mb = row.querySelector('textarea.mh-body');   // Photo mosaic hero: the line under the title, the photos
         if (mb) {
-          var ms = row.querySelector('.mh-sub').value.replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+          var ms = row.querySelector('.mh-sub').value.replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
           var mp = Array.prototype.map.call(row.querySelectorAll('.mh-url'), function (i) { return i.value.trim(); }).filter(Boolean);
           mb.value = (ms ? ['sub: ' + ms] : []).concat(mp.length ? ['photos: ' + mp.join(' ')] : []).join('\n');
           return;
         }
         var tb = row.querySelector('textarea.tb-body');   // Photo, words and a big letter: the words, the big box, the two photo spots
         if (tb) {
-          var tf = function (sel) { var x = row.querySelector(sel); return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var tf = function (sel) { var x = row.querySelector(sel); return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var tu = function (sel) { return Array.prototype.map.call(row.querySelectorAll(sel), function (i) { return i.value.trim(); }).filter(Boolean); };
           var tl = [];
           ['bold', 'text', 'strong', 'big'].forEach(function (k) { if (tf('.tb-' + k)) tl.push(k + ': ' + tf('.tb-' + k)); });
@@ -1217,7 +1229,7 @@
         }
         var ppb = row.querySelector('textarea.pp-body');   // Photo and words pairs: label, one line per pair, color, shapes
         if (ppb) {
-          var pp1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var pp1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var ppl = pp1(row.querySelector('.pp-label')) ? ['label: ' + pp1(row.querySelector('.pp-label'))] : [];
           Array.prototype.forEach.call(row.querySelectorAll('.pp-pair'), function (f) { var u = pp1(f.querySelector('.pp-url')), t = pp1(f.querySelector('.pp-title')), w = pp1(f.querySelector('.pp-text')); if (u || t || w) ppl.push('pair: ' + u + ' | ' + t + ' | ' + w); });
           if (row.querySelector('.pp-own-color').checked) ppl.push('color: ' + pp1(row.querySelector('.pp-color')));
@@ -1227,7 +1239,7 @@
         }
         var abb = row.querySelector('textarea.ab-body');   // About Us blocks: one line per field, in the order the fields are shown
         if (abb) {
-          var ab1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var ab1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var abl = [];
           Array.prototype.forEach.call(row.querySelectorAll('[data-abf]'), function (el) {
             var k = el.getAttribute('data-ab'), kind = el.getAttribute('data-abf');
@@ -1242,7 +1254,7 @@
         }
         var opb = row.querySelector('textarea.op-body');   // Photo on two color blocks: label, paragraphs, note, colors, shapes
         if (opb) {
-          var op1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var op1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var opl = op1(row.querySelector('.op-label')) ? ['label: ' + op1(row.querySelector('.op-label'))] : [];
           String(row.querySelector('.op-text').value || '').split('\n').map(function (t) { return op1({ value: t }); }).filter(Boolean).forEach(function (t) { opl.push('text: ' + t); });
           if (op1(row.querySelector('.op-note'))) opl.push('note: ' + op1(row.querySelector('.op-note')));
@@ -1253,7 +1265,7 @@
         }
         var trb = row.querySelector('textarea.tr-body');   // Team cards that scroll: words, colors, letters, then one line per person
         if (trb) {
-          var tr1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var tr1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var trl = [];
           if (tr1(row.querySelector('.tr-label'))) trl.push('label: ' + tr1(row.querySelector('.tr-label')));
           String(row.querySelector('.tr-text').value || '').split('\n').forEach(function (t) { t = tr1({ value: t }); if (t) trl.push('text: ' + t); });
@@ -1268,7 +1280,7 @@
         }
         var vrb = row.querySelector('textarea.vr-body');   // Video windows: words, frame color, bars, then one line per row
         if (vrb) {
-          var vr1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var vr1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var vrl = [];
           if (vr1(row.querySelector('.vr-label'))) vrl.push('label: ' + vr1(row.querySelector('.vr-label')));
           String(row.querySelector('.vr-text').value || '').split('\n').forEach(function (t) { t = vr1({ value: t }); if (t) vrl.push('text: ' + t); });
@@ -1283,7 +1295,7 @@
         }
         var btb = row.querySelector('textarea.bt-body');   // Bento grid: words, the panel, then one line per tile
         if (btb) {
-          var bt1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var bt1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var btl = [];
           if (bt1(row.querySelector('.bt-label'))) btl.push('label: ' + bt1(row.querySelector('.bt-label')));
           String(row.querySelector('.bt-text').value || '').split('\n').forEach(function (t) { t = bt1({ value: t }); if (t) btl.push('text: ' + t); });
@@ -1297,7 +1309,7 @@
         }
         var atb = row.querySelector('textarea.at-body');   // Team in arch photos: words, looks, then one line per person
         if (atb) {
-          var at1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var at1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var atl = [];
           if (at1(row.querySelector('.at-label'))) atl.push('label: ' + at1(row.querySelector('.at-label')));
           String(row.querySelector('.at-text').value || '').split('\n').forEach(function (t) { t = at1({ value: t }); if (t) atl.push('text: ' + t); });
@@ -1315,7 +1327,7 @@
         }
         var bcb = row.querySelector('textarea.bc-body');   // Book a call: words, reasons, logos, then the form (small titles and fields), the button and colors
         if (bcb) {
-          var bc1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var bc1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var bcl = [];
           if (bc1(row.querySelector('.bc-label'))) bcl.push('label: ' + bc1(row.querySelector('.bc-label')));
           String(row.querySelector('.bc-text').value || '').split('\n').forEach(function (t) { t = bc1({ value: t }); if (t) bcl.push('text: ' + t); });
@@ -1342,7 +1354,7 @@
         }
         var pcb = row.querySelector('textarea.pc-body');   // Gradient pricing cards: words, how the gradients are drawn, the panel, then each card and its list
         if (pcb) {
-          var pc1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var pc1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var pcl = [];
           if (pc1(row.querySelector('.pc-label'))) pcl.push('label: ' + pc1(row.querySelector('.pc-label')));
           String(row.querySelector('.pc-text').value || '').split('\n').forEach(function (t) { t = pc1({ value: t }); if (t) pcl.push('text: ' + t); });
@@ -1360,7 +1372,7 @@
         }
         var phb = row.querySelector('textarea.ph-body');   // Phone in a hand over a photo: words, second button, the phone screen, pictures, colors
         if (phb) {
-          var ph1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var ph1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var phl = [];
           if (ph1(row.querySelector('.ph-label'))) phl.push('label: ' + ph1(row.querySelector('.ph-label')));
           String(row.querySelector('.ph-text').value || '').split('\n').forEach(function (t) { t = ph1({ value: t }); if (t) phl.push('text: ' + t); });
@@ -1378,7 +1390,7 @@
         }
         var lsb = row.querySelector('textarea.ls-body');   // Product on a landscape: words, second button, the two pictures, device, alt, color
         if (lsb) {
-          var ls1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var ls1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var lsl = [];
           if (ls1(row.querySelector('.ls-label'))) lsl.push('label: ' + ls1(row.querySelector('.ls-label')));
           String(row.querySelector('.ls-text').value || '').split('\n').forEach(function (t) { t = ls1({ value: t }); if (t) lsl.push('text: ' + t); });
@@ -1393,7 +1405,7 @@
         }
         var dkb = row.querySelector('textarea.dk-body');   // Centered words over a full photo: words, second button, veil, button and accent colors, photo spot, description
         if (dkb) {
-          var dk1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var dk1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var dkl = [];
           if (dk1(row.querySelector('.dk-label'))) dkl.push('label: ' + dk1(row.querySelector('.dk-label')));
           String(row.querySelector('.dk-text').value || '').split('\n').forEach(function (t) { t = dk1({ value: t }); if (t) dkl.push('text: ' + t); });
@@ -1408,7 +1420,7 @@
         }
         var csb = row.querySelector('textarea.cs-body');   // Rotating card stack: words, second button, points, pace, color, then one line per card
         if (csb) {
-          var cs1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var cs1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var csl = [];
           if (cs1(row.querySelector('.cs-label'))) csl.push('label: ' + cs1(row.querySelector('.cs-label')));
           String(row.querySelector('.cs-text').value || '').split('\n').forEach(function (t) { t = cs1({ value: t }); if (t) csl.push('text: ' + t); });
@@ -1429,7 +1441,7 @@
         }
         var gwb = row.querySelector('textarea.gw-body');   // Gallery wall: label, paragraphs, the video's still, whole-video fit
         if (gwb) {
-          var gw1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var gw1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var gwl = [];
           if (gw1(row.querySelector('.gw-label'))) gwl.push('label: ' + gw1(row.querySelector('.gw-label')));
           String(row.querySelector('.gw-text').value || '').split('\n').forEach(function (t) { t = gw1({ value: t }); if (t) gwl.push('text: ' + t); });
@@ -1440,7 +1452,7 @@
         }
         var fpb = row.querySelector('textarea.fp-body');   // Photo in frames with a card: paragraphs, note, colors
         if (fpb) {
-          var fp1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var fp1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var fpl = String(row.querySelector('.fp-text').value || '').split('\n').map(function (t) { return fp1({ value: t }); }).filter(Boolean).map(function (t) { return 'text: ' + t; });
           if (fp1(row.querySelector('.fp-note'))) fpl.push('note: ' + fp1(row.querySelector('.fp-note')));
           ['color', 'bg', 'card'].forEach(function (k) { if (row.querySelector('.fp-own-' + k).checked) fpl.push(k + ': ' + fp1(row.querySelector('.fp-' + k))); });
@@ -1449,7 +1461,7 @@
         }
         var rpb = row.querySelector('textarea.rp-body');   // Round photo with a color card: paragraphs, note, colors, shapes
         if (rpb) {
-          var rp1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var rp1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var rpl = String(row.querySelector('.rp-text').value || '').split('\n').map(function (t) { return rp1({ value: t }); }).filter(Boolean).map(function (t) { return 'text: ' + t; });
           if (rp1(row.querySelector('.rp-note'))) rpl.push('note: ' + rp1(row.querySelector('.rp-note')));
           ['color', 'bg'].forEach(function (k) { if (row.querySelector('.rp-own-' + k).checked) rpl.push(k + ': ' + rp1(row.querySelector('.rp-' + k))); });
@@ -1459,7 +1471,7 @@
         }
         var sfb = row.querySelector('textarea.sf-body');   // Contact form with shapes: the line, the four colors, shapes
         if (sfb) {
-          var sf1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var sf1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var sfl = sf1(row.querySelector('.sf-text')) ? ['text: ' + sf1(row.querySelector('.sf-text'))] : [];
           ['color', 'accent', 'panel', 'bg'].forEach(function (k) { if (row.querySelector('.sf-own-' + k).checked) sfl.push(k + ': ' + sf1(row.querySelector('.sf-' + k))); });
           if (!row.querySelector('.sf-shapes').checked) sfl.push('shapes: off');
@@ -1468,7 +1480,7 @@
         }
         var rgb = row.querySelector('textarea.rg-body');   // Words and photo with rings: paragraphs, note, the two colors, shapes
         if (rgb) {
-          var rg1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var rg1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var rgl = String(row.querySelector('.rg-text').value || '').split('\n').map(function (t) { return rg1({ value: t }); }).filter(Boolean).map(function (t) { return 'text: ' + t; });
           if (rg1(row.querySelector('.rg-note'))) rgl.push('note: ' + rg1(row.querySelector('.rg-note')));
           if (row.querySelector('.rg-own-color').checked) rgl.push('color: ' + rg1(row.querySelector('.rg-color')));
@@ -1479,7 +1491,7 @@
         }
         var twb = row.querySelector('textarea.tw-body');   // Two photos and links: paragraphs, the two photos, the links, the two colors
         if (twb) {
-          var tf1 = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var tf1 = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var twl = String(row.querySelector('.tw-text').value || '').split('\n').map(function (t) { return tf1({ value: t }); }).filter(Boolean).map(function (t) { return 'text: ' + t; });
           Array.prototype.forEach.call(row.querySelectorAll('.tw-url'), function (i) { twl.push('photo: ' + tf1(i)); });
           Array.prototype.forEach.call(row.querySelectorAll('.tw-link'), function (f) { var lb = tf1(f.querySelector('.tw-label')); if (lb) twl.push('link: ' + lb + ' | ' + tf1(f.querySelector('.tw-href'))); });
@@ -1490,7 +1502,7 @@
         }
         var rcb = row.querySelector('textarea.rc-body');   // Reviews on a card: the two colors, then one line per review (photo | words | name)
         if (rcb) {
-          var rf = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var rf = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var rl = [];
           if (row.querySelector('.rc-own-bg').checked) rl.push('bg: ' + rf(row.querySelector('.rc-bg')));
           if (row.querySelector('.rc-own-card').checked) rl.push('card: ' + rf(row.querySelector('.rc-card')));
@@ -1503,7 +1515,7 @@
         }
         var ptb = row.querySelector('textarea.pt-body');   // Photo picks the words: one line per card (photo | color | title | words)
         if (ptb) {
-          var pf = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var pf = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           ptb.value = Array.prototype.map.call(row.querySelectorAll('.pt-card'), function (f) {
             var u = pf(f.querySelector('.pt-url')), t = pf(f.querySelector('.pt-title')), w = pf(f.querySelector('.pt-text')), c = f.querySelector('.pt-own').checked ? pf(f.querySelector('.pt-color')) : '';
             return u || t || w ? 'card: ' + u + ' | ' + c + ' | ' + t + ' | ' + w : '';
@@ -1512,7 +1524,7 @@
         }
         var ab = row.querySelector('textarea.ab-body');   // About with phone: the paragraphs, the bold line, the phone
         if (ab) {
-          var one = function (x) { return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var one = function (x) { return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var al = Array.prototype.map.call(row.querySelectorAll('.ab-text'), one).filter(Boolean).map(function (t) { return 'text: ' + t; });
           if (one(row.querySelector('.ab-bold'))) al.push('bold: ' + one(row.querySelector('.ab-bold')));
           if (row.querySelector('.ab-nophone').checked) al.push('phone: none'); else if (one(row.querySelector('.ab-phone'))) al.push('phone: ' + one(row.querySelector('.ab-phone')));
@@ -1521,13 +1533,13 @@
         }
         var hb = row.querySelector('textarea.hc-body');   // Hero card: words, price, detail, two buttons, the bar, the color
         if (hb) {
-          var f = function (sel, el) { var x = (el || row).querySelector(sel); return (x ? x.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var f = function (sel, el) { var x = (el || row).querySelector(sel); return (x ? x.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var hl = [];
           if (f('.hc-intro')) hl.push('intro: ' + f('.hc-intro'));
           if (f('.hc-price') || f('.hc-pnote')) hl.push('price: ' + f('.hc-price') + ' | ' + f('.hc-pnote'));
           if (f('.hc-detail') || f('.hc-dnote')) hl.push('detail: ' + f('.hc-detail') + ' | ' + f('.hc-dnote'));
           var lts = row.querySelectorAll('.hc-lt'), lus = row.querySelectorAll('.hc-lu');
-          Array.prototype.forEach.call(lts, function (t, i) { var lt = t.value.replace(/[|\r\n]+/g, ' ').trim(), lu = (lus[i] ? lus[i].value : '').trim(); if (lt && lu) hl.push('link: ' + lt + ' | ' + lu); });
+          Array.prototype.forEach.call(lts, function (t, i) { var lt = t.value.replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').trim(), lu = (lus[i] ? lus[i].value : '').trim(); if (lt && lu) hl.push('link: ' + lt + ' | ' + lu); });
           if (f('.hc-bname') || f('.hc-bopt') || f('.hc-bprice')) hl.push('bar: ' + f('.hc-bname') + ' | ' + f('.hc-bopt') + ' | ' + f('.hc-bprice'));
           if (row.querySelector('.hc-own').checked) hl.push('color: ' + row.querySelector('.hc-color').value);
           hb.value = hl.join('\n');
@@ -1535,7 +1547,7 @@
         }
         var kb = row.querySelector('textarea.sk-body');   // Stacked cards: the label, the rating, the colors, then one line per card
         if (kb) {
-          var v = function (el) { return (el ? el.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var v = function (el) { return (el ? el.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var lines = [];
           if (v(row.querySelector('.sk-label'))) lines.push('label: ' + v(row.querySelector('.sk-label')));
           if (v(row.querySelector('.sk-rating')) || v(row.querySelector('.sk-rtext'))) lines.push('rating: ' + v(row.querySelector('.sk-rating')) + ' | ' + v(row.querySelector('.sk-rtext')));
@@ -1548,7 +1560,7 @@
         }
         var nb = row.querySelector('textarea.nc-body');   // Connected photo cards: the small words, then one line per card
         if (nb) {
-          var one = function (el) { return (el ? el.value : '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var one = function (el) { return (el ? el.value : '').replace(SG_MK, sgMk).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(); };
           var tagged = function (sel, t) { var el = row.querySelector(sel); return (el ? el.value : '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) { return t + l; }); };
           var out = tagged('.nc-roll', 'roll: ').concat(tagged('.nc-sub', 'sub: '));
           row.querySelectorAll('.nc-card').forEach(function (c) {
@@ -3841,12 +3853,12 @@
   var tip = document.createElement('button'); tip.type = 'button'; tip.className = 'ws-tip'; tip.textContent = 'Aa Style words'; tip.hidden = true; document.body.appendChild(tip);
   var $ = function (id) { return document.getElementById(id); };
   var field = null, a = 0, b = 0;
-  var MARK = /\{\{([^{}|<>]{1,300}?)((?:\|[^{}|<>]{0,40}){1,6})\}\}/g;
+  var MARK = /\{\{([^{}|\u00a6<>]{1,300}?)((?:[|\u00a6][^{}|\u00a6<>]{0,40}){1,6})\}\}/g;   // (\u00a6: the same marks as saved in a block's lines)
   var styleable = function (el) { return el && form.contains(el) && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type === 'text')) && !/url|image|email|phone|color|slug|domain/i.test(el.name || ''); };
   // the marker the selection sits in, if any
   function around(v, s, e) {
     MARK.lastIndex = 0; var m;
-    while ((m = MARK.exec(v))) { var st = m.index, en = st + m[0].length; if (s >= st && e <= en) return { st: st, en: en, words: m[1], opts: m[2].split('|').filter(Boolean) }; }
+    while ((m = MARK.exec(v))) { var st = m.index, en = st + m[0].length; if (s >= st && e <= en) return { st: st, en: en, words: m[1], opts: m[2].split(/[|\u00a6]/).filter(Boolean) }; }
     return null;
   }
   function place(el, box) {

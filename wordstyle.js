@@ -15,7 +15,8 @@ const SIZE_LABELS = [['', 'Same size'], ['smaller', 'Smaller'], ['big', 'Big'], 
 const COLORS = { brand: 'var(--primary)', accent: 'var(--accent)' };
 const HEX = /^#[0-9a-f]{6}$/i;
 // words, then one or more |options; no braces inside, and short enough that it can't run across a page
-const MARK = /\{\{([^{}|<>]{1,300}?)((?:\|[^{}|<>]{0,40}){1,6})\}\}/g;
+// (in a block's saved lines, where "|" splits a line, the marks use "\u00a6" in its place: read the same)
+const MARK = /\{\{([^{}|\u00a6<>]{1,300}?)((?:[|\u00a6][^{}|\u00a6<>]{0,40}){1,6})\}\}/g;
 
 // a font on the list, or a typed name written like one (each word starting with a capital: "Open Sans")
 const isFont = (n) => fonts.FONTS.some(f => f.name.toLowerCase() === n.toLowerCase()) || (/^[A-Z][A-Za-z0-9]*( [A-Z0-9][A-Za-z0-9]*)*$/.test(n) && !!fonts.cleanFontName(n));
@@ -23,7 +24,7 @@ const isFont = (n) => fonts.FONTS.some(f => f.name.toLowerCase() === n.toLowerCa
 function read(opts) {
   const css = [];
   let font = '';
-  for (const raw of opts.split('|').map(o => o.trim()).filter(Boolean)) {
+  for (const raw of opts.split(/[|\u00a6]/).map(o => o.trim()).filter(Boolean)) {
     const o = raw.toLowerCase();
     if (SIZES[o]) css.push(`font-size:${SIZES[o]}`);
     else if (/^\d{1,3}px$/.test(o) && +o.slice(0, -2) >= 8 && +o.slice(0, -2) <= 200) css.push(`font-size:${o}`);

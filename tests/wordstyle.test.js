@@ -20,3 +20,9 @@ test('word styling: markers become styled words in the text and plain words else
   assert.equal(ws.plain('Say {{hi|big}} {{there|#000000}}'), 'Say hi there');
   assert.equal(ws.apply('<p>{{a|bad"><script>|big}}</p>'), '<p>{{a|bad"><script>|big}}</p>', 'markup inside a marker is not a marker');
 });
+
+test('word styling: the marks saved in a block\'s lines (with ¦ where "|" splits the line) read the same', () => {
+  assert.match(ws.apply('<p class="sg-cs-label">{{Open daily\u00a6#ff0000\u00a6bold}}</p>'), /<p class="sg-cs-label"><span class="sg-w" style="color:#ff0000;font-weight:700">Open daily<\/span><\/p>/);
+  assert.equal(ws.apply('<img alt="{{Baths\u00a6big}}">'), '<img alt="Baths">');
+  assert.equal(ws.plain('{{Baths\u00a6#00ff00}} and {{more|big}}'), 'Baths and more');
+});

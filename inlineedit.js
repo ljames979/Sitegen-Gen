@@ -9,7 +9,7 @@ const SECTION_OF = { hero: 'hero', about: 'about', services: 'services', why: 'w
 const SKIP = /^(id|slug|page|layout|design|align|pill|scrim|scrimLayout|focal[XY]|icon|kind|type|style|variant|href|link|ctaLink|buttonUrl|url|videoUrl|email|notifyEmail|phone|date)$/i;
 const IMG = /\.(?:jpe?g|png|gif|webp|avif|svg)(?:[?#].*)?$/i;
 
-const MARK = /\{\{([^{}|<>]{1,300}?)((?:\|[^{}|<>]{0,40}){1,6})\}\}/g;
+const MARK = /\{\{([^{}|\u00a6<>]{1,300}?)((?:[|\u00a6][^{}|\u00a6<>]{0,40}){1,6})\}\}/g;
 const plain = (t) => String(t || '').replace(MARK, '$1').replace(/[\[\]]/g, '');
 const norm = (t) => plain(t).replace(/\s+/g, ' ').trim().toLowerCase();
 const fileKey = (u) => { const m = /([^\/?#]+?)(?:-\d{2,4})?\.(?:jpe?g|png|gif|webp|avif|svg)(?:[?#].*)?$/i.exec(String(u || '')); return m ? m[1].toLowerCase() : ''; };
