@@ -54,3 +54,17 @@ test('card stack: in the catalog as a page top', () => {
   const info = catalog.info('cardstack');
   assert.equal(info.group, 'tops'); assert.match(catalog.pic('cardstack'), /<svg/);
 });
+
+test('card stack: the brand glow goes away with a picked background; own menu links join the site pages', () => {
+  const site = { name: 'TSG', theme: { primaryColor: '#f97316', hideMenu: false }, sections: { contact: { phone: '305-419-0198' } } };
+  assert.equal(cs.view(site, { body: '' }, [], [], true).glow, true, 'deep night: glow on');
+  const white = cs.view(site, { body: 'bg: #ffffff' }, [], [], true);
+  assert.equal(white.glow, false, 'own background: no glow'); assert.equal(white.ink, '#111111');
+  assert.equal(cs.view(site, { body: 'bg: #ffffff\nglow: on' }, [], [], true).glow, true, 'unless the owner ticks it');
+  const panel = cs.view(site, { bg: 'white', body: '' }, [], [], true);
+  assert.equal(panel.blockBg, true); assert.equal(panel.glow, false); assert.equal(panel.ink, '', 'the panel colors the words');
+  const m = cs.view(site, { side: 'menu', body: 'link: Services | #services\nlink: contact | #contact\nlink: Bad | javascript:x' }, [], [{ label: 'Contact', href: '/contact' }], true).menu;
+  assert.deepEqual(m.links, [{ label: 'Contact', href: '/contact' }, { label: 'Services', href: '#services' }], 'no repeats, no unsafe links');
+  assert.equal(cs.view({ ...site, theme: { hideMenu: true } }, { side: 'menu', body: '' }, [], [{ label: 'Contact', href: '/contact' }], true).menu.links.length, 0);
+  assert.equal(cs.cleanBody('glow: off\nlink: A | #a\nglow: maybe'), 'link: A | #a');
+});

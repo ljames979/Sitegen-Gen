@@ -1023,14 +1023,14 @@
   <% } %>
   <% if (blk.type === 'cardstack') { %>
     <% const cs = cardStack.view(site, blk, _mbSvc, typeof navPages !== 'undefined' ? navPages : [], typeof h1Blk !== 'undefined' && !!h1Blk && h1Blk === blk.id); %>
-    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-cardstack blk-bg-<%= bg %><%= ec %><%= cs.bg ? ' sg-cs-ownbg' : '' %><%= cs.menu ? ' sg-cs-hasmenu' : '' %>" style="--cs-ink: <%= cs.ink %>;<%= cs.bg ? ' --cs-bg: ' + cs.bg + '; --edge: ' + cs.bg + ';' : '' %>"<%- cs.menu ? ' data-sg-mh-frame' : '' %>>
-      <span class="sg-cs-glow" aria-hidden="true"></span>
+    <section<%- blk.id ? ' data-sg-bid="' + blk.id + '"' : '' %><%- _pv ? ' data-sg-blk="' + blk._i + '"' : '' %> class="blk blk-cardstack blk-bg-<%= bg %><%= ec %><%= cs.bg ? ' sg-cs-ownbg' : '' %><%= cs.blockBg ? ' sg-cs-blockbg' : '' %><%= cs.menu ? ' sg-cs-hasmenu' : '' %>"<% if (cs.ink || cs.bg) { %> style="<%= cs.ink ? '--cs-ink: ' + cs.ink + ';' : '' %><%= cs.bg ? ' --cs-bg: ' + cs.bg + '; --edge: ' + cs.bg + ';' : '' %>"<% } %><%- cs.menu ? ' data-sg-mh-frame' : '' %>>
+      <% if (cs.glow) { %><span class="sg-cs-glow" aria-hidden="true"></span><% } %>
       <% if (cs.menu) { %>
       <nav class="blk-inner sg-mh-bar sg-cs-bar" aria-label="Menu">
         <a class="sg-mh-name" href="<%= typeof basePath !== 'undefined' && basePath ? basePath : '/' %>"><% if (cs.menu.logo) { %><img src="<%= cs.menu.logo %>" alt="<%= cs.menu.name %> logo"><% } else { %><%= cs.menu.name %><% } %></a>
         <% if (cs.menu.links.length) { %>
         <button type="button" class="sg-mh-burger" aria-expanded="false" aria-label="Open the menu"><span></span><span></span><span></span></button>
-        <div class="sg-mh-links"><% cs.menu.links.forEach(l => { %><a href="<%= l.href %>"><%= l.label %></a><% }) %></div>
+        <div class="sg-mh-links"><% cs.menu.links.forEach(l => { %><a href="<%= l.href %>"<%- l.newTab ? ' target="_blank" rel="noopener"' : '' %>><%= l.label %></a><% }) %></div>
         <% } %>
         <div class="sg-mh-end"><% if (cs.menu.call) { %><a class="sg-mh-call" href="<%= cs.menu.call.href %>"><%= cs.menu.call.label %></a><% } %></div>
       </nav>

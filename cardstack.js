@@ -22,6 +22,8 @@
 //   point: Same-day service                  (up to 4 short points along the bottom)
 //   speed: 1                                 (seconds between cards: 1, 1.5, 2, 3, 4 or 5)
 //   bg: #0d0b1f                              (optional own background color; empty = deep night with a brand glow)
+//   glow: off                                (the soft brand-color glow: on | off; empty = on for the deep night only)
+//   link: Pricing | #pricing                 (up to 6 extra menu links, after the site's own pages and menu links)
 //   card: /uploads/a.jpg | Big words | Small words | spot | picture description
 //                                             (spot: bl bottom left, tl top left, c middle, br bottom right)
 // side: the menu: menu | none. The block's heading and Button boxes are the heading and first button.
@@ -29,9 +31,11 @@ const content = require('./library/content');
 const contrast = require('./contrast');
 const collageBlock = require('./collageblock');
 const { videoInfo } = require('./video');
+const siteKit = require('./sitekit');
 
 const MAX_CARDS = 30, MAX_TEXT = 2, MAX_POINTS = 4;
 const SPEEDS = ['1', '1.5', '2', '3', '4', '5'];
+const MAX_LINKS = 6;
 const SPOTS = [['bl', 'Bottom left'], ['tl', 'Top left'], ['c', 'Middle'], ['br', 'Bottom right']];
 const MENUS = [['menu', 'Menu along the top of this block'], ['none', 'No menu on this block']];
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -43,9 +47,9 @@ const media = (v) => { const u = String(v || '').trim(); return u.length <= 500 
 const link = (v) => { const u = String(v || '').trim(); return u.length <= 500 && LINK.test(u) ? u : ''; };
 
 function parse(v) {
-  const out = { label: '', text: [], button2: null, points: [], speed: '1', bg: '', cards: [] };
+  const out = { label: '', text: [], button2: null, points: [], speed: '1', bg: '', glow: '', links: [], cards: [] };
   String(v || '').split('\n').forEach(l => {
-    const m = /^(label|text|button2|point|speed|bg|card):\s?(.*)$/.exec(l.trim());
+    const m = /^(label|text|button2|point|speed|bg|glow|link|card):\s?(.*)$/.exec(l.trim());
     if (!m) return;
     const k = m[1], val = m[2];
     if (k === 'label') out.label = flat(val, 60);
@@ -54,6 +58,8 @@ function parse(v) {
     else if (k === 'point') { const t = flat(val, 60); if (t && out.points.length < MAX_POINTS) out.points.push(t); }
     else if (k === 'speed') out.speed = SPEEDS.includes(val.trim()) ? val.trim() : '1';
     else if (k === 'bg') out.bg = hex(val);
+    else if (k === 'glow') out.glow = ['on', 'off'].includes(val.trim()) ? val.trim() : '';
+    else if (k === 'link' && out.links.length < MAX_LINKS) { const [t, u] = val.split('|'); const tx = flat(t, 40), ur = link(u); if (tx && ur) out.links.push({ label: tx, href: ur }); }
     else if (k === 'card' && out.cards.length < MAX_CARDS) {
       const p = val.split('|');
       const c = { src: media(p[0]), big: flat(p[1], 60), small: flat(p[2], 120), spot: SPOTS.some(s => s[0] === String(p[3] || '').trim()) ? String(p[3]).trim() : 'bl', alt: flat(p[4], 140) };
@@ -72,6 +78,8 @@ function cleanBody(v) {
     p.points.map(t => `point: ${t}`),
     p.speed !== '1' ? [`speed: ${p.speed}`] : [],
     p.bg ? [`bg: ${p.bg}`] : [],
+    p.glow ? [`glow: ${p.glow}`] : [],
+    p.links.map(l => `link: ${l.label} | ${l.href}`),
     p.cards.map(c => `card: ${c.src} | ${c.big} | ${c.small} | ${c.spot} | ${c.alt}`)
   ).join('\n');
 }
@@ -113,6 +121,17 @@ function view(site, blk, services, navPages, isFirst) {
     if (c.media && c.media.kind === 'video') c.media.src = c.media.src + (c.media.src.includes('#') ? '' : '#t=0.1');
   });
   const bg = own.bg;
+  // a background picked in the block's own Colors and background panel (white, dark, brand, a gradient) wins over the
+  // deep night; the words then take that panel's colors
+  const blockBg = !bg && !!b.bg && b.bg !== 'none';
+  const glow = own.glow ? own.glow === 'on' : !bg && !blockBg;
+  // the menu: the site's own pages (unless the menu is hidden), its extra menu-bar links, then this block's links
+  const kit = siteKit.of(site || {});
+  const seen = new Set(), links = [];
+  ((theme.hideMenu ? [] : navPages) || []).map(p => ({ label: p.label, href: p.href }))
+    .concat((kit.links || []).map(l => ({ label: l.text, href: l.url, newTab: !!l.newTab })), own.links)
+    .forEach(l => { const k = l && String(l.label || '').toLowerCase(); if (l && l.label && l.href && !seen.has(l.href) && !seen.has(k)) { seen.add(l.href); seen.add(k); links.push(l); } });   // no link twice, by address or by name
+  const kitBtn = siteKit.navButton(site || {});
   const c = ((site && site.sections) || {}).contact || {};
   const phone = String(c.phone || '').trim();
   return {
@@ -120,16 +139,16 @@ function view(site, blk, services, navPages, isFirst) {
     tag: isFirst ? 'h1' : 'h2',
     label: own.label, text: own.text, points: own.points,
     speed: Math.round(parseFloat(own.speed) * 1000),
-    bg, ink: bg ? contrast.textOn(bg) : '#ffffff',
+    bg, blockBg, glow, ink: bg ? contrast.textOn(bg) : blockBg ? '' : '#ffffff',
     cards, filled,
     menu: cleanSide(b.side) === 'menu' ? {
       name, logo: theme.logoUrl || '',
-      links: (navPages || []).map(p => ({ label: p.label, href: p.href })),
-      call: phone ? { label: 'Call Now', href: 'tel:' + phone.replace(/[^0-9+]/g, '') } : null
+      links,
+      call: kitBtn ? { label: kitBtn.text, href: kitBtn.url } : phone ? { label: 'Call Now', href: 'tel:' + phone.replace(/[^0-9+]/g, '') } : null
     } : null,
     button: b.buttonText && b.buttonUrl ? { text: b.buttonText, url: b.buttonUrl } : null,
     button2: own.button2
   };
 }
 
-module.exports = { parse, cleanBody, cleanSide, view, cardMedia, MENUS, SPOTS, SPEEDS, MAX_CARDS, MAX_TEXT, MAX_POINTS };
+module.exports = { parse, cleanBody, cleanSide, view, cardMedia, MENUS, SPOTS, SPEEDS, MAX_CARDS, MAX_TEXT, MAX_POINTS, MAX_LINKS };
