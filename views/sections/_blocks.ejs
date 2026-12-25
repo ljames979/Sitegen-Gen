@@ -1292,7 +1292,9 @@
       <select name="block_side">
         <% cardStack.MENUS.forEach(o => { %><option value="<%= o[0] %>" <%= cardStack.cleanSide(b.side) === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %>
       </select>
-      <p class="hint">With the menu on and this block first on a Blocks home page, it fills the screen and your usual menu bar slides in once visitors scroll past it.</p>
+      <p class="hint">The menu runs across the very top: your name or logo on the left, your site's menu links in the middle and your call button on the right. With this block first on a Blocks home page it fills the screen and your usual menu bar slides in once visitors scroll past it.</p>
+      <label>Extra menu links (optional; one per line as Words | link, up to <%= cardStack.MAX_LINKS %>; they come after your site's own pages)</label>
+      <textarea class="cs-links" rows="3" maxlength="600" placeholder="Services | #services&#10;Pricing | #pricing&#10;Blog | https://..."><%= csOwn2.links.map(l => l.label + ' | ' + l.href).join('\n') %></textarea>
       <label>Cards (as many as you like; the first card is in front)</label>
       <div class="cs-cards">
         <% (csOwn2.cards.length ? csOwn2.cards : [{}, {}, {}]).forEach((c, n) => { %>
@@ -1325,6 +1327,8 @@
       </select>
       <label style="font-weight: 400;"><input type="checkbox" class="cs-own-bg"<%= csOwn2.bg ? ' checked' : '' %>> My own background color (unticked = deep night blue with a glow in your brand color)</label>
       <input type="color" class="cs-bg" value="<%= csOwn2.bg || '#0c0a1d' %>">
+      <label style="font-weight: 400;"><input type="checkbox" class="cs-glow"<%= (csOwn2.glow ? csOwn2.glow === 'on' : !csOwn2.bg && (!b.bg || b.bg === 'none')) ? ' checked' : '' %>> Soft glow in my brand color behind the words</label>
+      <p class="hint">A background picked under Colors and background (white, dark, a gradient) also works: it replaces the deep night blue and the words take its colors.</p>
       <p class="hint">Each card takes a photo or a short video (.mp4 or .webm, up to 60 MB; it plays silently on a loop when its card is in front). Landscape pictures (about 16:10) fit best. Fill in "What the picture shows" so Google and screen readers know what is on each card. With no cards, your site's own photos fill them. Visitors who turn motion off see the stack standing still, and everyone gets a pause button.</p>
     <% } else if (b.type === 'bookcall') { %>
       <input type="hidden" name="block_image" value=""><input type="hidden" name="block_side" value="auto">
@@ -2202,12 +2206,14 @@
     }
     const csBody = row.querySelector('.cs-body');
     if (csBody) {   // Rotating card stack: the words, then one card box per card
-      const cv = { text: [], points: [], cards: [], label: '', button2: '', speed: '1', bg: '' };
-      String(item.block.body || '').split('\n').forEach(function (l) { const m = /^(label|text|button2|point|speed|bg|card):\s?(.*)$/.exec(l.trim()); if (!m) return; if (m[1] === 'text') cv.text.push(m[2]); else if (m[1] === 'point') cv.points.push(m[2]); else if (m[1] === 'card') cv.cards.push(m[2].split('|').map(function (x) { return x.trim(); })); else cv[m[1]] = m[2].trim(); });
+      const cv = { text: [], points: [], cards: [], link: [], label: '', button2: '', speed: '1', bg: '', glow: '' };
+      String(item.block.body || '').split('\n').forEach(function (l) { const m = /^(label|text|button2|point|speed|bg|glow|link|card):\s?(.*)$/.exec(l.trim()); if (!m) return; if (m[1] === 'text') cv.text.push(m[2]); else if (m[1] === 'point') cv.points.push(m[2]); else if (m[1] === 'link') cv.link.push(m[2]); else if (m[1] === 'card') cv.cards.push(m[2].split('|').map(function (x) { return x.trim(); })); else cv[m[1]] = m[2].trim(); });
       row.querySelector('.cs-label').value = cv.label; row.querySelector('.cs-text').value = cv.text.join('\n'); row.querySelector('.cs-points').value = cv.points.join('\n');
       const b2 = cv.button2.split('|'); row.querySelector('.cs-b2t').value = (b2[0] || '').trim(); row.querySelector('.cs-b2u').value = (b2[1] || '').trim();
       row.querySelector('.cs-speed').value = cv.speed || '1';
       row.querySelector('.cs-own-bg').checked = !!cv.bg; if (cv.bg) row.querySelector('.cs-bg').value = cv.bg;
+      row.querySelector('.cs-glow').checked = cv.glow ? cv.glow === 'on' : !cv.bg;
+      row.querySelector('.cs-links').value = cv.link.join('\n');
       const list = row.querySelector('.cs-cards'), first = list.querySelector('.cs-card');
       while (list.children.length < cv.cards.length) list.appendChild(first.cloneNode(true));
       Array.prototype.forEach.call(list.querySelectorAll('.cs-card'), function (f, n) {

@@ -2192,12 +2192,24 @@ a.sg-so-count:hover .sg-so-ring { transform: scale(1.06); }
 /* Rotating card stack (cardstack.js): a dark hero with the menu along the top, big words and two buttons on the left and
    a fanned stack of tilted photo/video cards on the right; sg-fx.js moves a new card to the front every second.
    data-pos 0 is the front card; 1-3 fan out behind it to the right; 4 waits hidden at the back. */
-.blk-cardstack { --cs-bg: #0c0a1d; position: relative; overflow: hidden; isolation: isolate; box-sizing: border-box; min-height: min(100svh, 980px); padding: clamp(.8rem, 2.5svh, 1.6rem) 0 clamp(1.4rem, 4svh, 2.4rem); display: flex; flex-direction: column; color: var(--cs-ink, #fff); background: radial-gradient(120% 90% at 18% 70%, color-mix(in srgb, var(--primary, #4f46e5) 34%, transparent), transparent 60%), var(--cs-bg); --edge: #0c0a1d; }
+.blk-cardstack { --cs-bg: #0c0a1d; position: relative; overflow: hidden; isolation: isolate; box-sizing: border-box; min-height: min(100svh, 980px); padding: clamp(.8rem, 2.5svh, 1.6rem) 0 clamp(1.4rem, 4svh, 2.4rem); display: flex; flex-direction: column; color: var(--cs-ink, #fff); }
+/* the deep night: only when no background is picked (own color = plain own color; a Colors and background pick = that) */
+.blk-cardstack.blk-bg-none:not(.sg-cs-ownbg) { background: radial-gradient(120% 90% at 18% 70%, color-mix(in srgb, var(--primary, #4f46e5) 34%, transparent), transparent 60%), var(--cs-bg); --edge: #0c0a1d; }
 .blk-cardstack.sg-cs-ownbg { background: var(--cs-bg); }
+/* a background from the block's Colors and background panel: words in that panel's text color, buttons in the brand color */
+.blk-cardstack.sg-cs-blockbg { --cs-ink: currentColor; --cs-bg: var(--page-bg, #fff); }
+.blk-cardstack.sg-cs-blockbg .sg-cs-btn, .blk-cardstack.sg-cs-blockbg .sg-mh-call { background: var(--primary); color: var(--on-primary, #fff); }
+.blk-cardstack.sg-cs-blockbg .sg-mh-links { --cs-bg: var(--page-bg, #fff); }
 .blk-cardstack[data-sg-mh-frame] { min-height: max(560px, calc(100svh - var(--mh-top, 0px))); }
 .sg-cs-glow { position: absolute; z-index: -1; left: -10%; top: 25%; width: 55%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--primary, #4f46e5) 28%, transparent); filter: blur(90px); pointer-events: none; }
-.sg-cs-ownbg .sg-cs-glow { opacity: .55; }
-.blk-cardstack .sg-cs-bar { flex: none; z-index: 10; margin-bottom: clamp(1rem, 4svh, 2.6rem); }
+.sg-cs-ownbg .sg-cs-glow, .sg-cs-blockbg .sg-cs-glow { opacity: .55; }
+/* the menu across the very top of the block: name or logo on the left, the links in the middle, the button on the right */
+.blk-cardstack.sg-cs-hasmenu { padding-top: clamp(.5rem, 1.6svh, 1rem); }
+.blk-cardstack .sg-cs-bar { flex: none; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; width: 100%; max-width: none; box-sizing: border-box; padding: 0 clamp(16px, 3vw, 48px); margin: 0 0 clamp(1rem, 4svh, 2.6rem); }
+.blk-cardstack .sg-cs-bar .sg-mh-name { flex: 1 1 0; text-align: left; font-size: 1.25rem; }
+.blk-cardstack .sg-cs-bar .sg-mh-links { flex: 0 1 auto; justify-content: center; gap: .3rem 2rem; }
+.blk-cardstack .sg-cs-bar .sg-mh-links a { font-size: 1rem; }
+.blk-cardstack .sg-cs-bar .sg-mh-end { flex: 1 1 0; display: flex; justify-content: flex-end; }
 .blk-cardstack .sg-mh-name, .blk-cardstack .sg-mh-links a { color: var(--cs-ink, #fff); }
 .blk-cardstack .sg-mh-links a:hover { color: var(--cs-ink, #fff); opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
 .blk-cardstack .sg-mh-call { background: var(--cs-ink, #fff); color: var(--cs-bg); border-radius: 999px; }

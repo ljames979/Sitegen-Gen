@@ -1416,6 +1416,10 @@
           String(row.querySelector('.cs-points').value || '').split('\n').forEach(function (t) { t = cs1({ value: t }); if (t) csl.push('point: ' + t); });
           if (row.querySelector('.cs-speed').value !== '1') csl.push('speed: ' + row.querySelector('.cs-speed').value);
           if (row.querySelector('.cs-own-bg').checked) csl.push('bg: ' + row.querySelector('.cs-bg').value);
+          // the glow: written only when it differs from what the block would do by itself (on for the deep night only)
+          var csBgSel = row.querySelector('[name=block_bg]'), csNight = !row.querySelector('.cs-own-bg').checked && (!csBgSel || !csBgSel.value || csBgSel.value === 'none');
+          if (row.querySelector('.cs-glow').checked !== csNight) csl.push('glow: ' + (row.querySelector('.cs-glow').checked ? 'on' : 'off'));
+          String(row.querySelector('.cs-links').value || '').split('\n').forEach(function (t) { var lp = t.split('|'), lw = cs1({ value: lp[0] }), lu = cs1({ value: lp.slice(1).join('|') }); if (lw && lu) csl.push('link: ' + lw + ' | ' + lu); });
           Array.prototype.forEach.call(row.querySelectorAll('.cs-card'), function (c) {
             var u = cs1(c.querySelector('.cs-url')), bw = cs1(c.querySelector('.cs-big')), sw = cs1(c.querySelector('.cs-small'));
             if (u || bw || sw) csl.push('card: ' + u + ' | ' + bw + ' | ' + sw + ' | ' + c.querySelector('.cs-spot').value + ' | ' + cs1(c.querySelector('.cs-alt')));
@@ -1595,6 +1599,15 @@
       if (window.MutationObserver) new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) all(n); }); }); }).observe(document.body, { childList: true, subtree: true });
       all(document);
     })();
+    // Rotating card stack: picking a background (own color or Colors and background) turns the brand glow off, and
+    // going back to the deep night turns it on again; the owner can still tick it either way afterwards
+    document.addEventListener('change', function (e) {
+      var t = e.target; if (!t.closest) return;
+      var row = t.closest('.block-row'); if (!row || !row.querySelector('.cs-body')) return;
+      if (!t.classList.contains('cs-own-bg') && t.name !== 'block_bg') return;
+      var sel = row.querySelector('[name=block_bg]');
+      row.querySelector('.cs-glow').checked = !row.querySelector('.cs-own-bg').checked && (!sel || !sel.value || sel.value === 'none');
+    });
     // Stacked cards: the card boxes shown follow "How many cards"
     // Book a call: a small title's row gets a purple edge; and the boxes refilled from a saved body (a block from the library)
     document.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('select.bc-ftype')) e.target.closest('.bc-fld').style.borderLeftColor = e.target.value === 'group' ? '#7c3aed' : '#d6d9de'; });
